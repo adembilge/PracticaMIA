@@ -191,7 +191,7 @@ sources:
     max_pages: 30
     portal_url: https://www.agenziaentrate.gov.it/
     urls:
-      - https://www.agenziaentrate.gov.it/
+      - https://www.agenziaentrate.gov.it/portale/home
     keywords:
       - codice fiscale
       - dichiarazione
@@ -301,7 +301,7 @@ sources:
     max_pages: 30
     portal_url: https://www.cimea.it/
     urls:
-      - https://www.cimea.it/
+      - https://www.cimea.it/pagina-procedure-riconoscimento-titoli
     keywords:
       - riconoscimento
       - titolo
@@ -340,7 +340,7 @@ sources:
     max_pages: 30
     portal_url: https://www.agenziaentrate.gov.it/
     urls:
-      - https://www.agenziaentrate.gov.it/
+      - https://www.agenziaentrate.gov.it/portale/web/guest/aree-tematiche/casa/affitto/contratto-di-locazione-regime-ordinario
     keywords:
       - locazione
       - registrazione
