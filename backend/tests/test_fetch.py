@@ -11,6 +11,7 @@ from ingest.fetch import (
     FetchResult,
     fetch_url,
     host_allowed,
+    robots_parser,
 )
 
 
@@ -352,3 +353,23 @@ def test_fetch_uses_request_timeout_constant():
         sleep=lambda _s: None,
     )
     assert observed == [TIMEOUT_SECONDS]
+
+
+def test_robots_4xx_leaves_the_site_open():
+    parser = robots_parser(403, "<HTML><TITLE>Access Denied</TITLE></HTML>")
+    assert parser is not None
+    assert parser.can_fetch(USER_AGENT, "https://www.agenziaentrate.gov.it/portale/home")
+    missing = robots_parser(404, "Not Found")
+    assert missing is not None
+    assert missing.can_fetch(USER_AGENT, "https://sister.agenziaentrate.gov.it/")
+
+
+def test_robots_5xx_is_unreadable():
+    assert robots_parser(503, "") is None
+
+
+def test_robots_200_still_applies_disallow():
+    parser = robots_parser(200, "User-agent: *\nDisallow: /secret\n")
+    assert parser is not None
+    assert parser.can_fetch(USER_AGENT, "https://www.salute.gov.it/secret") is False
+    assert parser.can_fetch(USER_AGENT, "https://www.salute.gov.it/public") is True
