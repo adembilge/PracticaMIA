@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from urllib.parse import urlparse
+from urllib.robotparser import RobotFileParser
 
 import httpx
 from pydantic import BaseModel
@@ -38,6 +39,22 @@ class FetchResult(BaseModel):
     content_type: str
     body: bytes
     skipped_reason: str | None
+
+
+def robots_parser(status_code: int, body: str) -> RobotFileParser | None:
+    """A 4xx robots.txt is unavailable (RFC 9309), so the site has no rules.
+
+    A 5xx response or any other status means the file could not be read.
+    """
+    if 400 <= status_code <= 499:
+        parser = RobotFileParser()
+        parser.allow_all = True
+        return parser
+    if status_code != 200:
+        return None
+    parser = RobotFileParser()
+    parser.parse(body.splitlines())
+    return parser
 
 
 def host_allowed(url: str) -> bool:

@@ -13,12 +13,13 @@ from app.rag.embed import Embedder
 from ingest.catalog import load_sources
 from ingest.discover import discover
 from ingest.extract import extract_html, extract_pdf
+from ingest.chain import open_client
 from ingest.fetch import (
-    MAX_REDIRECTS,
     TIMEOUT_SECONDS,
     USER_AGENT,
     FetchResult,
     fetch_url,
+    robots_parser,
 )
 from ingest.models import SourceSpec
 from ingest.upsert import finish_source, upsert_document
@@ -125,6 +126,14 @@ class SupabaseIngestStore:
             }
         ).eq("id", source_id).execute()
 
+    def count_chunks(self) -> int:
+        resp = (
+            self._client.table("chunks")
+            .select("id", count="exact", head=True)
+            .execute()
+        )
+        return resp.count or 0
+
 
 def _source_status(outcomes: list[str]) -> str:
     if any(item in ("inserted", "unchanged") for item in outcomes):
@@ -176,6 +185,11 @@ def run_batch(
                     outcomes.append("skipped")
                     continue
 
+                if len(text.split()) >= 200 and store.count_chunks() >= 40000:
+                    errors.append("corpus cap")
+                    outcomes.append("skipped")
+                    continue
+
                 outcomes.append(
                     upsert_document(
                         source,
@@ -184,6 +198,7 @@ def run_batch(
                         text,
                         embedder,
                         store,
+                        count_chunks=store.count_chunks,
                     )
                 )
         except Exception as exc:
@@ -207,7 +222,6 @@ def _build_fetch(client: httpx.Client) -> Callable[[str], FetchResult]:
 
     def robots_for(host: str) -> RobotFileParser | None:
         if host not in robots_cache:
-            parser = RobotFileParser()
             robots_url = f"https://{host}/robots.txt"
             try:
                 response = client.get(
@@ -215,11 +229,7 @@ def _build_fetch(client: httpx.Client) -> Callable[[str], FetchResult]:
                     headers={"User-Agent": USER_AGENT},
                     timeout=TIMEOUT_SECONDS,
                 )
-                if response.status_code == 200:
-                    parser.parse(response.text.splitlines())
-                    robots_cache[host] = parser
-                else:
-                    robots_cache[host] = None
+                robots_cache[host] = robots_parser(response.status_code, response.text)
             except Exception:
                 robots_cache[host] = None
         return robots_cache[host]
@@ -254,12 +264,14 @@ def main(argv: list[str]) -> int:
     try:
         store = SupabaseIngestStore(client)
         embedder = Embedder()
-        with httpx.Client(
-            follow_redirects=True,
-            max_redirects=MAX_REDIRECTS,
-        ) as http_client:
+        with open_client() as http_client:
             fetch = _build_fetch(http_client)
-            return run_batch(args.batch, fetch, embedder, store)
+            batch_code = run_batch(args.batch, fetch, embedder, store)
+        chunk_count = store.count_chunks()
+        print(f"chunk_count={chunk_count}")
+        if chunk_count > 40000:
+            return 1
+        return batch_code
     except Exception as exc:
         print(str(exc), file=sys.stderr)
         return 1
