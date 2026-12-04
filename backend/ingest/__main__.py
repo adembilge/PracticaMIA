@@ -13,12 +13,13 @@ from app.rag.embed import Embedder
 from ingest.catalog import load_sources
 from ingest.discover import discover
 from ingest.extract import extract_html, extract_pdf
+from ingest.chain import open_client
 from ingest.fetch import (
-    MAX_REDIRECTS,
     TIMEOUT_SECONDS,
     USER_AGENT,
     FetchResult,
     fetch_url,
+    robots_parser,
 )
 from ingest.models import SourceSpec
 from ingest.upsert import finish_source, upsert_document
@@ -221,7 +222,6 @@ def _build_fetch(client: httpx.Client) -> Callable[[str], FetchResult]:
 
     def robots_for(host: str) -> RobotFileParser | None:
         if host not in robots_cache:
-            parser = RobotFileParser()
             robots_url = f"https://{host}/robots.txt"
             try:
                 response = client.get(
@@ -229,11 +229,7 @@ def _build_fetch(client: httpx.Client) -> Callable[[str], FetchResult]:
                     headers={"User-Agent": USER_AGENT},
                     timeout=TIMEOUT_SECONDS,
                 )
-                if response.status_code == 200:
-                    parser.parse(response.text.splitlines())
-                    robots_cache[host] = parser
-                else:
-                    robots_cache[host] = None
+                robots_cache[host] = robots_parser(response.status_code, response.text)
             except Exception:
                 robots_cache[host] = None
         return robots_cache[host]
@@ -268,10 +264,7 @@ def main(argv: list[str]) -> int:
     try:
         store = SupabaseIngestStore(client)
         embedder = Embedder()
-        with httpx.Client(
-            follow_redirects=True,
-            max_redirects=MAX_REDIRECTS,
-        ) as http_client:
+        with open_client() as http_client:
             fetch = _build_fetch(http_client)
             batch_code = run_batch(args.batch, fetch, embedder, store)
         chunk_count = store.count_chunks()
