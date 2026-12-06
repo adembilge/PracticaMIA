@@ -23,6 +23,7 @@ def test_host_allowed_accepts_official_suffixes():
     assert host_allowed("https://www.poliziadistato.it/page") is True
     assert host_allowed("https://www.anagrafenazionale.interno.it/area-cittadino/") is True
     assert host_allowed("https://cittadinanza.dlci.interno.it/faq") is True
+    assert host_allowed("https://sistemats1.sanita.finanze.it/portale/cittadini-hp") is True
 
 
 def test_allowed_host_suffixes_match_controller_resolution():
@@ -38,6 +39,7 @@ def test_allowed_host_suffixes_match_controller_resolution():
         "inps.it",
         "inail.it",
         "salute.gov.it",
+        "sanita.finanze.it",
         "lavoro.gov.it",
         "giustizia.it",
         "registroimprese.it",

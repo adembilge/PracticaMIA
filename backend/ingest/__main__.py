@@ -59,6 +59,12 @@ class SupabaseIngestStore:
             }
         ).execute()
 
+    def prune_sources(self, keep: set[str]) -> None:
+        rows = self._client.table("sources").select("id").execute().data or []
+        stale = [row["id"] for row in rows if row["id"] not in keep]
+        if stale:
+            self._client.table("sources").delete().in_("id", stale).execute()
+
     def find_document(self, url: str) -> dict | None:
         resp = (
             self._client.table("documents")
@@ -284,6 +290,7 @@ def main(argv: list[str]) -> int:
         store = SupabaseIngestStore(client)
         embedder = Embedder()
         seed_topic_profiles(embedder, store)
+        store.prune_sources({source.id for source in load_sources("all")})
         with open_client() as http_client:
             fetch = _build_fetch(http_client)
             batch_code = run_batch(args.batch, fetch, embedder, store)
