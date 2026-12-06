@@ -231,3 +231,35 @@ def test_messages_not_found_for_other_user(monkeypatch):
     response = client.post(f"/api/conversations/{conv_id}/messages", json={"content": "Hi"})
     assert response.status_code == 404
     assert response.json() == {"code": "not_found", "message": "Chat not found."}
+
+def test_turn_context_loads_the_embedding_model_once(monkeypatch):
+    from app.api import messages as messages_api
+    from app.rag import embed
+
+    made: list[object] = []
+
+    class CountingModel:
+        def __init__(self) -> None:
+            made.append(self)
+
+    class EmptyClient:
+        def table(self, _name):
+            return self
+
+        def select(self, _columns):
+            return self
+
+        def execute(self):
+            return type("Result", (), {"data": []})()
+
+    monkeypatch.setattr(embed, "Embedder", CountingModel)
+    monkeypatch.setattr("app.db.get_supabase", lambda: EmptyClient())
+    embed.shared_embedder.cache_clear()
+    try:
+        first = messages_api.build_turn_context()
+        second = messages_api.build_turn_context()
+    finally:
+        embed.shared_embedder.cache_clear()
+
+    assert first["embedder"] is second["embedder"]
+    assert len(made) == 1
