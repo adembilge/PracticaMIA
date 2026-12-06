@@ -1,12 +1,25 @@
+import ssl
 from datetime import datetime, timedelta, timezone
 
+import certifi
 import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-from ingest.chain import issued_by_trusted_root
+from ingest.chain import build_context, issued_by_trusted_root
+
+
+def test_context_trusts_only_the_certifi_bundle():
+    """The Windows store holds expired certificates that break valid chains."""
+    expected = ssl.create_default_context(cafile=certifi.where())
+    context = build_context()
+    assert sorted(context.get_ca_certs(binary_form=True)) == sorted(
+        expected.get_ca_certs(binary_form=True)
+    )
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname is True
 
 
 @pytest.mark.filterwarnings(

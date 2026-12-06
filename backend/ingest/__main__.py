@@ -10,6 +10,7 @@ from supabase import Client
 
 from app.db import get_supabase
 from app.rag.embed import Embedder
+from app.rag.topics import seed_topic_profiles
 from ingest.catalog import load_sources
 from ingest.discover import discover
 from ingest.extract import extract_html, extract_pdf
@@ -37,6 +38,24 @@ class SupabaseIngestStore:
                 "name": source.name,
                 "batch": source.batch,
                 "portal_url": source.portal_url,
+            }
+        ).execute()
+
+    def upsert_profile(
+        self,
+        topic: str,
+        description: str,
+        portal_url: str,
+        portal_name: str,
+        embedding: list[float],
+    ) -> None:
+        self._client.table("topic_profiles").upsert(
+            {
+                "topic": topic,
+                "description": description,
+                "portal_url": portal_url,
+                "portal_name": portal_name,
+                "embedding": embedding,
             }
         ).execute()
 
@@ -264,6 +283,7 @@ def main(argv: list[str]) -> int:
     try:
         store = SupabaseIngestStore(client)
         embedder = Embedder()
+        seed_topic_profiles(embedder, store)
         with open_client() as http_client:
             fetch = _build_fetch(http_client)
             batch_code = run_batch(args.batch, fetch, embedder, store)

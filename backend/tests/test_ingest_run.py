@@ -222,3 +222,27 @@ def test_main_prints_error_to_stderr_on_failure(capsys, monkeypatch):
     assert code == 1
     assert captured.err.strip() == "db down"
     assert captured.out == ""
+
+def test_main_seeds_topic_profiles_before_crawling(monkeypatch):
+    class ProfileStore(MemoryIngestStore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.profiles: list[str] = []
+
+        def upsert_profile(self, topic, description, portal_url, portal_name, embedding) -> None:
+            self.profiles.append(topic)
+
+    store = ProfileStore()
+    seen_at_crawl: list[int] = []
+
+    def fake_run_batch(*_args):
+        seen_at_crawl.append(len(store.profiles))
+        return 0
+
+    monkeypatch.setattr("ingest.__main__.get_supabase", lambda: object())
+    monkeypatch.setattr("ingest.__main__.SupabaseIngestStore", lambda _client: store)
+    monkeypatch.setattr("ingest.__main__.Embedder", FakeEmbedder)
+    monkeypatch.setattr("ingest.__main__.run_batch", fake_run_batch)
+
+    assert main(["run", "--batch", "a"]) == 0
+    assert seen_at_crawl == [13]
