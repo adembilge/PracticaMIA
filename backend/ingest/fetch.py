@@ -17,6 +17,7 @@ ALLOWED_HOST_SUFFIXES: tuple[str, ...] = (
     "inps.it",
     "inail.it",
     "salute.gov.it",
+    "sanita.finanze.it",
     "lavoro.gov.it",
     "giustizia.it",
     "registroimprese.it",
