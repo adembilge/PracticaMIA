@@ -24,6 +24,7 @@
 
 - `Dockerfile`
 - `.dockerignore`
+- `.gcloudignore`
 - `.github/workflows/weekly-ingest.yml`
 
 ---
@@ -33,49 +34,26 @@
 **Files:**
 - Create: `Dockerfile`
 - Create: `.dockerignore`
+- Create: `.gcloudignore`
 
 **Interfaces:**
 - `docker build -t practica-mia .` sonrası `8080` sağlık ve kabuk verir.
 
-- [ ] **Step 1: `Dockerfile` yaz**
+- [x] **Step 1: `Dockerfile` yaz**
 
-```dockerfile
-FROM node:22-bookworm-slim AS web
-WORKDIR /web
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend ./
-RUN npm run build
+Depodaki `Dockerfile` geçerlidir. Plandaki ilk taslaktan üç farkı vardır:
 
-FROM python:3.12-slim
-WORKDIR /app
-COPY backend /app
-COPY --from=web /web/dist /app/app/static
-RUN pip install --no-cache-dir .
-RUN python -c "from fastembed import TextEmbedding; TextEmbedding('intfloat/multilingual-e5-small')"
-ENV PORT=8080
-EXPOSE 8080
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
-```
+- Model `from app.rag.embed import Embedder; Embedder()` ile indirilir. fastembed `intfloat/multilingual-e5-small` adını tanımaz; `TextEmbedding(...)` tek başına hata verir.
+- `FASTEMBED_CACHE_PATH=/opt/fastembed` ve `HF_HOME=/opt/fastembed/hf`. Aksi halde model `/tmp` altına iner.
+- Süreç `app` kullanıcısıyla çalışır. Model bu kullanıcıyla indirilir; sonradan `chown` modeli ikinci katmana kopyalardı.
 
-`backend` paketi `/app` altında `app` ve `ingest` dizinlerini görür. `pip install .` çalışma dizini `/app` ve `pyproject.toml` oradadır. `COPY backend /app` bu dosyayı taşır.
+- [x] **Step 2: `.dockerignore` ve `.gcloudignore` yaz**
 
-- [ ] **Step 2: `.dockerignore` yaz**
+İkisi aynı listeyi tutar. `.gcloudignore` olmazsa `gcloud run deploy --source .` yüklemeyi `.gitignore` ile süzer ve `frontend/.env.production` gitmez; kabuk Supabase adresi olmadan derlenir.
 
-```text
-.venv
-frontend/node_modules
-frontend/dist
-.git
-.env
-frontend/.env.local
-backend/tests
-**/__pycache__
-```
+`frontend/.env.production` iki listede de yoktur. `.gitignore` onu depodan uzak tutar. Dosya yerelde durur ve `COPY frontend` ile yalnız derleme aşamasına girer; son imajda yalnız `dist` vardır. İçinde servis rolü bulunmaz.
 
-`frontend/.env.production` bu listede yoktur. `.gitignore` onu depodan uzak tutar. Dosya yerelde durur ve `COPY frontend` ile imaja girer. İçinde servis rolü bulunmaz.
-
-- [ ] **Step 3: Yerel imaj**
+- [x] **Step 3: Yerel imaj**
 
 ```powershell
 docker build -t practica-mia .
@@ -84,10 +62,10 @@ docker run --rm -p 8080:8080 --env-file .env practica-mia
 
 `http://localhost:8080/api/health` JSON döner. `http://localhost:8080/` kabuğu açar.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```powershell
-git add Dockerfile .dockerignore
+git add Dockerfile .dockerignore .gcloudignore
 git commit -m "feat: package the shell and API in one image"
 ```
 
@@ -141,7 +119,9 @@ Servis URL’sine `GET /api/health`. Beklenen `{"status":"ok","db":"ok"}`.
 - Cron `0 6 * * 1` ve `workflow_dispatch`.
 - Secrets: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SERVICE_URL`.
 
-- [ ] **Step 1: İş akışını yaz**
+- [x] **Step 1: İş akışını yaz**
+
+Depodaki `.github/workflows/weekly-ingest.yml` geçerlidir. Tarama `backend/` içinden çalışır; `sources.yaml` kurulu pakete girmez. Sağlık adımı gövdede `"db":"ok"` arar.
 
 ```yaml
 name: weekly-ingest
@@ -170,7 +150,7 @@ jobs:
 
 GitHub Actions içinden `workflow_dispatch`. Beklenen: yeşil iş. Sağlık gövdesinde `db` değeri `ok`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```powershell
 git add .github/workflows/weekly-ingest.yml

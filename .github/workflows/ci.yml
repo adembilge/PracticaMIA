@@ -45,3 +45,23 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  image:
+    name: Container image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build -t practica-mia .
+
+      - name: Serve the shell and health from the image
+        run: |
+          docker run -d --name app -p 8080:8080 --read-only --tmpfs /tmp practica-mia
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/api/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:8080/api/health | grep -q '"db":"unconfigured"'
+          curl -fs http://127.0.0.1:8080/ | grep -qi '<div id="root">'
+          test "$(curl -s -o /dev/null -w '%{http_code}' --path-as-is 'http://127.0.0.1:8080/api/nope')" = 404

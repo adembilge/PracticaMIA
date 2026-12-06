@@ -55,9 +55,11 @@ def register_spa(application: FastAPI) -> None:
     @application.get("/{full_path:path}", include_in_schema=False)
     def spa_fallback(full_path: str):
         if full_path.startswith("api/"):
-            return {"code": "not_found", "message": "Not found."}
-        candidate = STATIC_DIR / full_path
-        if full_path and candidate.is_file():
+            return JSONResponse(status_code=404, content={"code": "not_found", "message": "Not found."})
+        root = STATIC_DIR.resolve()
+        candidate = (root / full_path).resolve()
+        # %2e%2e reaches here decoded; without this check /proc/self/environ leaks the keys.
+        if full_path and candidate.is_relative_to(root) and candidate.is_file():
             return FileResponse(candidate)
         return FileResponse(index)
 

@@ -1,0 +1,21 @@
+# Without this file gcloud uploads by .gitignore, which drops
+# frontend/.env.production and builds a shell with no Supabase address.
+# Keep it in step with .dockerignore. The root .env holds server secrets.
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/*.egg-info
+.git
+.github
+.cursor
+.superpowers
+graphify-out
+docs
+supabase
+.env
+.env.local
+frontend/.env.local
+frontend/dist
+backend/tests
+backend/app/static
