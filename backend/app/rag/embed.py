@@ -1,3 +1,4 @@
+import functools
 import math
 
 from fastembed import TextEmbedding
@@ -56,3 +57,9 @@ class Embedder:
         if normalized is None:
             raise ValueError("zero-norm embedding")
         return normalized
+
+
+@functools.cache
+def shared_embedder() -> Embedder:
+    """One model per process: loading it takes seconds and much memory."""
+    return Embedder()
