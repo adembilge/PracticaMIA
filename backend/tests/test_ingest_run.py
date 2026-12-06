@@ -222,3 +222,54 @@ def test_main_prints_error_to_stderr_on_failure(capsys, monkeypatch):
     assert code == 1
     assert captured.err.strip() == "db down"
     assert captured.out == ""
+
+def test_main_seeds_topic_profiles_before_crawling(monkeypatch):
+    class ProfileStore(MemoryIngestStore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.profiles: list[str] = []
+
+        def upsert_profile(self, topic, description, portal_url, portal_name, embedding) -> None:
+            self.profiles.append(topic)
+
+        def prune_sources(self, _keep) -> None:
+            pass
+
+    store = ProfileStore()
+    seen_at_crawl: list[int] = []
+
+    def fake_run_batch(*_args):
+        seen_at_crawl.append(len(store.profiles))
+        return 0
+
+    monkeypatch.setattr("ingest.__main__.get_supabase", lambda: object())
+    monkeypatch.setattr("ingest.__main__.SupabaseIngestStore", lambda _client: store)
+    monkeypatch.setattr("ingest.__main__.Embedder", FakeEmbedder)
+    monkeypatch.setattr("ingest.__main__.run_batch", fake_run_batch)
+
+    assert main(["run", "--batch", "a"]) == 0
+    assert seen_at_crawl == [13]
+
+
+def test_main_removes_sources_that_left_the_catalog(monkeypatch):
+    class PruneStore(MemoryIngestStore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.kept: set[str] | None = None
+
+        def upsert_profile(self, *_args) -> None:
+            pass
+
+        def prune_sources(self, keep: set[str]) -> None:
+            self.kept = keep
+
+    store = PruneStore()
+    monkeypatch.setattr("ingest.__main__.get_supabase", lambda: object())
+    monkeypatch.setattr("ingest.__main__.SupabaseIngestStore", lambda _client: store)
+    monkeypatch.setattr("ingest.__main__.Embedder", FakeEmbedder)
+    monkeypatch.setattr("ingest.__main__.run_batch", lambda *_args: 0)
+
+    assert main(["run", "--batch", "a"]) == 0
+    assert store.kept is not None
+    assert "sistema-ts" in store.kept
+    assert "salute" not in store.kept

@@ -225,19 +225,26 @@ sources:
       - malattia professionale
       - premio
 
-  - id: salute
+  # www.salute.gov.it answers every bot request with a Gcore challenge page,
+  # so the health topic is read from the national health card system (MEF).
+  - id: sistema-ts
     topic: sanita
-    name: Ministero della Salute
+    name: Sistema Tessera Sanitaria
     batch: b
     max_pages: 30
-    portal_url: https://www.salute.gov.it/
+    portal_url: https://sistemats1.sanita.finanze.it/portale/
     urls:
-      - https://www.salute.gov.it/
+      - https://sistemats1.sanita.finanze.it/portale/cittadini-hp
+      - https://sistemats1.sanita.finanze.it/portale/anagrafe-nazionale-assistiti-ana-
     keywords:
-      - SSN
-      - tessera sanitaria
+      - tessera
+      - cittadini
+      - assistiti
+      - assistenza
       - medico
-      - stranieri
+      - fascicolo
+      - spese-sanitarie
+      - esenzion
 
   - id: lavoro
     topic: lavoro_previdenza

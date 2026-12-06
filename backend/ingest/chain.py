@@ -16,8 +16,14 @@ from ingest.fetch import MAX_REDIRECTS, TIMEOUT_SECONDS
 _ROOTS: list[x509.Certificate] | None = None
 
 
+def build_context() -> ssl.SSLContext:
+    # Pin the roots to certifi: the Windows store can build a chain through an
+    # expired certificate and reject sites whose certificates are valid.
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def open_client() -> httpx.Client:
-    context = ssl.create_default_context()
+    context = build_context()
     return httpx.Client(
         transport=ChainCompletingTransport(context),
         follow_redirects=True,

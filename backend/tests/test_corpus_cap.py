@@ -152,6 +152,12 @@ def test_main_chunk_count_exit_code(monkeypatch, capsys):
         def count_chunks(self) -> int:
             return self._n
 
+        def upsert_profile(self, *_args) -> None:
+            pass
+
+        def prune_sources(self, _keep) -> None:
+            pass
+
     def make_main_test(n: int) -> int:
         store = StubStore(n)
 

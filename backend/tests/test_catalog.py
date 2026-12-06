@@ -85,7 +85,7 @@ def test_load_sources_batch_b_official_catalog_returns_five():
         "agenzia-entrate",
         "inps",
         "inail",
-        "salute",
+        "sistema-ts",
         "lavoro",
     }
     sources = load_sources("b")
