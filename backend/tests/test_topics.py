@@ -71,7 +71,7 @@ EXPECTED_PROFILES: dict[str, dict[str, str]] = {
     "famiglia": {
         "description": (
             "Matrimonio, unione civile, nascita, stato civile e separazione. "
-            "Marriage, civil union, birth and civil status."
+            "Marriage, civil union, birth and civil status. Assegno unico per i figli a carico. Child benefit."
         ),
         "portal_url": "https://www.anagrafenazionale.interno.it/area-cittadino/",
         "portal_name": "ANPR",
@@ -86,7 +86,7 @@ EXPECTED_PROFILES: dict[str, dict[str, str]] = {
     "istruzione": {
         "description": (
             "Riconoscimento del titolo di studio, equipollenza, iscrizione scolastica e università. "
-            "Recognition of a foreign qualification and school enrolment."
+            "Recognition of a foreign qualification and school enrolment. Studenti stranieri e visto per studio. International students. Iscrizione dei figli alla scuola primaria e secondaria. Enrolling a child in school."
         ),
         "portal_url": "https://www.cimea.it/",
         "portal_name": "CIMEA",

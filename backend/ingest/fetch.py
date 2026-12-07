@@ -27,6 +27,9 @@ ALLOWED_HOST_SUFFIXES: tuple[str, ...] = (
     "ilportaledellautomobilista.it",
     "anagrafenazionale.interno.it",
     "dlci.interno.it",
+    "mit.gov.it",
+    "universitaly.it",
+    "unica.istruzione.gov.it",
 )
 
 USER_AGENT = "PracticaMIA-bot/0.1 (public administration study assistant)"

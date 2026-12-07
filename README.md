@@ -33,7 +33,7 @@ An answer with its citation cards:
 - **Honest fallback.** When retrieval finds nothing, the app says so and points to the responsible
   official portal.
 - **Two languages.** English and Italian, for both questions and the interface.
-- **13 topics, 25 official sources.** Each question is routed to a topic before searching.
+- **13 topics, 29 official sources.** Each question is routed to a topic before searching.
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
   reciprocal rank fusion.
 - **Streaming chat with history.** Tokens arrive over server-sent events; conversations can be
@@ -109,6 +109,8 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e "backend[dev]"
 python -m ingest run --batch all
 ```
+
+Add `--dry-run` to see what a run would write and delete without changing the database.
 
 **4. Run**
 
