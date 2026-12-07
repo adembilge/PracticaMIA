@@ -153,6 +153,15 @@ registry, digital identity).
 - [ ] Deploy to a public HTTPS address
 - [ ] Run the weekly ingest job against production
 
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to propose a change and [SECURITY.md](SECURITY.md) to report a
+vulnerability.
+
+## License
+
+[MIT](LICENSE)
+
 ## Disclaimer
 
 Practica MIA is not a government service and does not give legal advice. Check the cited official
