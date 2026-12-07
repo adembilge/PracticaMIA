@@ -1,5 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Alert } from "../components/Alert";
+import { Icon } from "../components/Icons";
+import { LangToggle } from "../components/LangToggle";
 import { deleteAccount } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
@@ -8,7 +11,12 @@ export function AccountPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [email, setEmail] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? ""));
+  }, []);
 
   async function handleDelete() {
     setDeleteError(null);
@@ -24,29 +32,50 @@ export function AccountPage() {
   }
 
   return (
-    <section>
-      <p>
-        <button
-          type="button"
-          onClick={() => {
-            setDeleteError(null);
-            dialogRef.current?.showModal();
-          }}
-        >
-          {t("deleteAccount")}
-        </button>
-      </p>
-      <dialog ref={dialogRef} onClose={() => setDeleteError(null)}>
+    <section className="account-sheet sheet sheet--pile">
+      <span className="label">{t("accountLabel")}</span>
+      <h1>{t("account")}</h1>
+      <dl className="account-list">
+        <div>
+          <dt className="label">{t("email")}</dt>
+          <dd>{email}</dd>
+        </div>
+        <div>
+          <dt className="label">{t("language")}</dt>
+          <dd>
+            <LangToggle />
+          </dd>
+        </div>
+      </dl>
+      <button type="button" className="btn-ink" onClick={() => supabase.auth.signOut()}>
+        <Icon name="door" />
+        {t("signOut")}
+      </button>
+      <hr className="perf-rule" />
+      <p className="lead">{t("deleteLead")}</p>
+      <button
+        type="button"
+        className="btn-danger"
+        onClick={() => {
+          setDeleteError(null);
+          dialogRef.current?.showModal();
+        }}
+      >
+        <Icon name="scissors" />
+        {t("deleteAccount")}
+      </button>
+      <dialog ref={dialogRef} className="slip" onClose={() => setDeleteError(null)}>
+        <span className="label">{t("confirmLabel")}</span>
         <p>{t("deleteConfirm")}</p>
-        {deleteError ? <p role="alert">{deleteError}</p> : null}
-        <p>
-          <button type="button" onClick={() => dialogRef.current?.close()}>
+        {deleteError ? <Alert>{deleteError}</Alert> : null}
+        <div className="dialog-actions">
+          <button type="button" className="btn-ghost" onClick={() => dialogRef.current?.close()}>
             {t("cancel")}
           </button>
-          <button type="button" onClick={() => void handleDelete()}>
+          <button type="button" className="btn-danger" onClick={() => void handleDelete()}>
             {t("deleteAccount")}
           </button>
-        </p>
+        </div>
       </dialog>
     </section>
   );

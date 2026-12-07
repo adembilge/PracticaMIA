@@ -8,6 +8,8 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { ForgotPage } from "./pages/ForgotPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { Shell } from "./components/Shell";
+import { MarcaDaBollo } from "./components/MarcaDaBollo";
+import { StampFilters } from "./components/StampFilters";
 import { ChatPage } from "./pages/ChatPage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { AccountPage } from "./pages/AccountPage";
@@ -21,10 +23,18 @@ export function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (session === undefined) return <p>…</p>;
+  if (session === undefined) {
+    return (
+      <div className="boot" aria-busy="true">
+        <MarcaDaBollo size={72} />
+        <span className="visually-hidden">Loading</span>
+      </div>
+    );
+  }
 
   return (
     <I18nProvider>
+      <StampFilters />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />

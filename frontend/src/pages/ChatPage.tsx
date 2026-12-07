@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Alert } from "../components/Alert";
 import { Composer } from "../components/Composer";
-import { MessageList } from "../components/MessageList";
-import {
-  createConversation,
-  listMessages,
-  streamMessage,
-  type ChatMessage,
-} from "../lib/api";
+import { MessageList, type UiMessage } from "../components/MessageList";
+import { createConversation, listMessages, streamMessage } from "../lib/api";
+import { formatDate, protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { pageTurn, reducedMotion } from "../lib/motion";
 
 const EXAMPLES: Record<"en" | "it", string[]> = {
   en: [
@@ -27,21 +25,43 @@ export function ChatPage() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { conversationId } = useParams();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<UiMessage[]>([]);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [streamingId, setStreamingId] = useState<string | null>(null);
   const sendingRef = useRef(false);
   const flight = useRef(0);
   const conversationRef = useRef(conversationId);
   conversationRef.current = conversationId;
+  const followRef = useRef(true);
+
+  // keep the newest text in view unless the reader has scrolled away from it
+  useEffect(() => {
+    function onScroll() {
+      const root = document.documentElement;
+      followRef.current = root.scrollHeight - root.scrollTop - root.clientHeight < 120;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!followRef.current || messages.length === 0) return;
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: sending || reducedMotion() ? "auto" : "smooth",
+    });
+  }, [messages, sending]);
 
   useEffect(() => {
     flight.current += 1;
     sendingRef.current = false;
     setSending(false);
+    setStreamingId(null);
+    followRef.current = true;
     if (!conversationId) {
       setMessages([]);
       setLoadError(null);
@@ -85,7 +105,7 @@ export function ChatPage() {
     setCreateError(null);
     try {
       const conv = await createConversation("New chat");
-      navigate(`/app/c/${conv.id}`);
+      pageTurn(() => navigate(`/app/c/${conv.id}`));
     } catch (err) {
       if (err instanceof Error && err.message === "Sign in again.") {
         navigate("/");
@@ -105,8 +125,10 @@ export function ChatPage() {
     flight.current = ticket;
     sendingRef.current = true;
     setSending(true);
+    followRef.current = true;
     const stamp = Date.now();
     const assistantId = `pending-assistant-${stamp}`;
+    setStreamingId(assistantId);
     setMessages((prev) => [
       ...prev,
       { id: `pending-user-${stamp}`, role: "user", content: trimmed, citations: [] },
@@ -117,10 +139,10 @@ export function ChatPage() {
       return conversationRef.current === requestConversation && flight.current === ticket;
     }
 
-    function replaceAssistant(text: string) {
+    function replaceAssistant(text: string, notice?: UiMessage["notice"]) {
       if (!stillHere()) return;
       setMessages((prev) =>
-        prev.map((row) => (row.id === assistantId ? { ...row, content: text } : row)),
+        prev.map((row) => (row.id === assistantId ? { ...row, content: text, notice } : row)),
       );
     }
 
@@ -147,8 +169,9 @@ export function ChatPage() {
             replaceAssistant(answer);
           },
           onError: (code, message) => {
-            if (code === "quota_user" || code === "quota_global") replaceAssistant(t("quota"));
-            else replaceAssistant(message);
+            if (code === "quota_user" || code === "quota_global") {
+              replaceAssistant(t("quota"), "quota");
+            } else replaceAssistant(message, "error");
           },
         },
         lang,
@@ -158,26 +181,40 @@ export function ChatPage() {
         navigate("/");
         return;
       }
-      replaceAssistant(err instanceof Error ? err.message : "API unreachable");
+      replaceAssistant(err instanceof Error ? err.message : "API unreachable", "error");
     } finally {
       if (flight.current === ticket) {
         sendingRef.current = false;
         setSending(false);
+        setStreamingId(null);
       }
     }
   }
 
   if (!conversationId) {
     return (
-      <section>
-        <p>{t("emptyChat")}</p>
-        <p className="disclaimer">{t("disclaimer")}</p>
-        {createError ? <p role="alert">{createError}</p> : null}
-        <p>
+      <section className="counter">
+        <span className="label">{t("counterLabel")}</span>
+        <h1>{t("emptyChat")}</h1>
+        <div className="note">
+          <span className="label">{t("noticeLabel")}</span>
+          {t("disclaimer")}
+        </div>
+        {createError ? <Alert>{createError}</Alert> : null}
+        <div className="dispenser">
+          <div className="slot" aria-hidden="true" />
+          <div className="slot-mouth" aria-hidden="true">
+            {creating ? (
+              <div className="ticket">
+                <span className="label">{t("ticketLabel")}</span>
+                <b>{formatDate(new Date().toISOString(), lang)}</b>
+              </div>
+            ) : null}
+          </div>
           <button type="button" className="seal" disabled={creating} onClick={() => void startNewChat()}>
             {t("newChat")}
           </button>
-        </p>
+        </div>
       </section>
     );
   }
@@ -186,26 +223,46 @@ export function ChatPage() {
   const examples = EXAMPLES[lang];
 
   return (
-    <section>
-      {loadError ? <p role="alert">{loadError}</p> : null}
-      <MessageList messages={messages} />
-      {messages.length === 0 && loadError === null && !loading ? (
-        <p>
-          {examples.map((question) => (
-            <button
-              key={question}
-              type="button"
-              className="seal"
-              disabled={sending}
-              onClick={() => void submit(question)}
-            >
-              {question}
-            </button>
-          ))}
-        </p>
-      ) : null}
+    <section className="chat">
+      <h1 className="visually-hidden">{t("chatHeading")}</h1>
+      <div className="chat-sheet sheet sheet--pile">
+        <header className="chat-head">
+          <span className="protocol">Prot. n. {protocolOf(conversationId)}</span>
+          <span className="label">{t("chatHeading")}</span>
+        </header>
+        {loadError ? <Alert>{loadError}</Alert> : null}
+        {loading ? (
+          <div className="skeleton" aria-busy="true" aria-label={t("loading")}>
+            <span />
+            <span />
+            <span />
+          </div>
+        ) : null}
+        <MessageList messages={messages} streamingId={streamingId} />
+        {messages.length === 0 && loadError === null && !loading ? (
+          <div className="examples">
+            <span className="label">{t("examplesLabel")}</span>
+            {examples.map((question, index) => (
+              <button
+                key={question}
+                type="button"
+                className="example"
+                disabled={sending}
+                onClick={() => void submit(question)}
+              >
+                <span className="example-mod" aria-hidden="true">
+                  MOD. {index + 1}
+                </span>
+                <span>{question}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
       <p className="disclaimer">{t("disclaimer")}</p>
-      <Composer disabled={composerBlocked || sending} onSubmit={(content) => void submit(content)} />
+      <div className="composer-dock">
+        <Composer disabled={composerBlocked || sending} onSubmit={(content) => void submit(content)} />
+      </div>
     </section>
   );
 }

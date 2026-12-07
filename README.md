@@ -112,6 +112,9 @@ npm run dev
 
 Open <http://localhost:5173>.
 
+To work on the interface without Supabase or the API, run `npm run dev:mock` in `frontend/`. It
+serves fake sign-in and sample data, and is left out of production builds.
+
 ### Docker
 
 The interface and the API ship in one image on port 8080:

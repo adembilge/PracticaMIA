@@ -1,0 +1,174 @@
+@keyframes pulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes drop-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-14deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+@keyframes ticket-out {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes slip-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ink-in {
+  from {
+    opacity: 0.2;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes digit-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dots {
+  from {
+    width: 0;
+  }
+  to {
+    width: 4ch;
+  }
+}
+@keyframes swing {
+  0% {
+    transform: rotate(-14deg);
+  }
+  30% {
+    transform: rotate(9deg);
+  }
+  55% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes flash {
+  30% {
+    background-color: var(--sheet);
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translate(-1.5%, -10px) rotate(-1deg);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* page turn between routes */
+::view-transition-old(page) {
+  animation: page-out 260ms var(--e-in) both;
+}
+::view-transition-new(page) {
+  animation: page-in var(--d-turn) var(--e-paper) 60ms both;
+}
+
+/* entrance choreography on the public pages */
+.cover-head > * {
+  animation: fade-up var(--d-turn) var(--e-out) backwards;
+}
+.cover-head > h1 {
+  animation-delay: 80ms;
+}
+.cover-head > p {
+  animation-delay: 160ms;
+}
+.cover-index li {
+  animation: fade-up var(--d-slip) var(--e-out) backwards;
+  animation-delay: calc(200ms + var(--i) * 35ms);
+}
+.form-sheet {
+  animation: rise var(--d-turn) var(--e-out) 60ms backwards;
+  view-transition-name: page;
+}
+.form-sheet .field-line {
+  border-bottom-color: transparent;
+  background: linear-gradient(var(--rule-strong), var(--rule-strong)) bottom / 100% 1px no-repeat;
+  animation: line-draw 420ms var(--e-out) 240ms backwards;
+}
+.form-sheet .field + .field .field-line {
+  animation-delay: 320ms;
+}
+@keyframes line-draw {
+  from {
+    background-size: 0 1px;
+  }
+}
+.public-bar .marca-wrap {
+  transform: rotate(-4deg);
+  animation: drop-stamp 380ms var(--e-stamp) 420ms backwards;
+}
+.boot .marca-wrap {
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .dots::after {
+    width: 3ch;
+  }
+  .caret {
+    opacity: 1;
+  }
+}

@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
+import { Icon } from "./Icons";
+import { LangToggle } from "./LangToggle";
+import { MarcaDaBollo } from "./MarcaDaBollo";
 import { Sidebar } from "./Sidebar";
 
 function useMobileSidebar() {
@@ -23,25 +26,74 @@ function useMobileSidebar() {
 
 export function Shell() {
   const { t } = useI18n();
+  const { pathname } = useLocation();
   const { mobile, sidebarHidden, setSidebarHidden } = useMobileSidebar();
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const open = mobile && !sidebarHidden;
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (mobile) setSidebarHidden(true);
+  }, [pathname, mobile, setSidebarHidden]);
+
+  useEffect(() => {
+    if (open) document.querySelector<HTMLButtonElement>(".sidebar-close")?.focus();
+    else if (wasOpen.current) menuRef.current?.focus();
+    wasOpen.current = open;
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      // an open dialog takes Escape for itself
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
+        setSidebarHidden(true);
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, setSidebarHidden]);
+
+  const wide = pathname === "/app/sources";
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#content">
+        {t("skipToContent")}
+      </a>
       <Sidebar
         hidden={mobile && sidebarHidden}
-        showClose={mobile && !sidebarHidden}
+        showClose={open}
         onClose={() => setSidebarHidden(true)}
       />
-      <main>
-        {mobile && sidebarHidden ? (
-          <p>
-            <button type="button" onClick={() => setSidebarHidden(false)}>
-              {t("menu")}
+      {mobile ? (
+        <div
+          className={open ? "backdrop is-open" : "backdrop"}
+          aria-hidden="true"
+          onClick={() => setSidebarHidden(true)}
+        />
+      ) : null}
+      <div className="main">
+        {mobile ? (
+          <header className="topbar">
+            <button
+              ref={menuRef}
+              type="button"
+              className="icon-btn"
+              aria-label={t("menu")}
+              aria-expanded={open}
+              onClick={() => setSidebarHidden(false)}
+            >
+              <Icon name="menu" />
             </button>
-          </p>
+            <span className="brand">
+              <MarcaDaBollo size={26} />
+              {t("appName")}
+            </span>
+            <LangToggle />
+          </header>
         ) : null}
-        <Outlet />
-      </main>
+        <main id="content" tabIndex={-1} className={wide ? "page page--wide" : "page"}>
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

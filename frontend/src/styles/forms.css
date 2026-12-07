@@ -1,0 +1,214 @@
+.field {
+  display: block;
+  margin-bottom: var(--s5);
+}
+.field-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.field-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-quick) var(--e-out);
+}
+.field-line:focus-within::after {
+  transform: scaleX(1);
+}
+.field-line input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 var(--s1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.seal,
+.btn-ink,
+.btn-ghost,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 46px;
+  padding: var(--s2) var(--s5);
+  border-radius: var(--r1);
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform var(--d-press) var(--e-out), box-shadow var(--d-press) var(--e-out),
+    background-color var(--d-quick);
+}
+.seal {
+  background: var(--seal);
+  color: var(--sheet);
+  border: 1px solid var(--seal-press);
+  box-shadow: 0 3px 0 var(--seal-press);
+}
+.btn-ink {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+}
+.btn-danger {
+  background: transparent;
+  color: var(--alert-ink);
+  border: 1px solid var(--alert-ink);
+}
+@media (hover: hover) {
+  .seal:hover:not(:disabled) {
+    background: var(--seal-press);
+  }
+  .btn-ink:hover {
+    background: var(--sheet);
+    text-decoration: none;
+  }
+  .btn-ghost:hover {
+    background: var(--folder-hi);
+  }
+  .btn-danger:hover {
+    background: var(--alert-bg);
+  }
+}
+.seal:active:not(:disabled) {
+  transform: translateY(2px) scale(0.99);
+  box-shadow: 0 1px 0 var(--seal-press);
+}
+.btn-ink:active,
+.btn-ghost:active,
+.btn-danger:active {
+  transform: translateY(1px) scale(0.98);
+}
+.seal:disabled {
+  opacity: 0.5;
+  box-shadow: 0 1px 0 var(--seal-press);
+}
+.block {
+  width: 100%;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r1);
+  background: transparent;
+  color: var(--ink-2);
+}
+@media (hover: hover) {
+  .icon-btn:hover {
+    color: var(--ink);
+    background: rgb(28 25 21 / 0.07);
+  }
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  background: var(--alert-bg);
+  color: var(--alert-ink);
+  border-left: 4px solid var(--alert-ink);
+  font-size: var(--fs-meta);
+}
+.alert .icon {
+  margin-top: 2px;
+}
+
+.lang {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r1);
+  font-family: var(--font-type);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.lang::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  background: var(--ink);
+  transition: transform var(--d-quick) var(--e-out);
+}
+.lang[data-lang="it"]::before {
+  transform: translateX(100%);
+}
+.lang button {
+  position: relative;
+  min-width: 40px;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  transition: color var(--d-quick);
+}
+.lang button[aria-pressed="true"] {
+  color: var(--sheet);
+}
+
+dialog.slip {
+  width: min(420px, calc(100vw - 32px));
+  padding: var(--s6) var(--s5) var(--s5);
+  border: 0;
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--sh-lift);
+  opacity: 0;
+  transform: translateY(24px) rotate(-0.6deg);
+  transition: opacity 160ms var(--e-in), transform 160ms var(--e-in),
+    overlay 160ms allow-discrete, display 160ms allow-discrete;
+}
+dialog.slip[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 260ms;
+  transition-timing-function: var(--e-out);
+}
+@starting-style {
+  dialog.slip[open] {
+    opacity: 0;
+    transform: translateY(24px) rotate(-0.6deg);
+  }
+}
+dialog.slip::backdrop {
+  background: rgb(28 25 21 / 0.45);
+}
+dialog.slip .alert {
+  margin-top: var(--s4);
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
