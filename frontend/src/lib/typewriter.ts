@@ -26,5 +26,5 @@ export function useTypewriter(content: string, live: boolean) {
     const open = text.lastIndexOf("**");
     text = text.slice(0, open) + text.slice(open + 2);
   }
-  return { text, typing };
+  return { text, typing, skip: () => setShown(Infinity) };
 }

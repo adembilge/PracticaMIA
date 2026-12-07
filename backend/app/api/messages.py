@@ -150,10 +150,15 @@ def save_turn(
 
     store = get_store()
     prior = store.list_messages(conversation_id)
+    # A retry asks the question that failed again: it is already stored.
+    retry = bool(prior) and prior[-1]["role"] == "user" and prior[-1]["content"] == content
+    if retry:
+        prior = prior[:-1]
     history = trim_history(
         [{"role": row["role"], "content": row["content"]} for row in prior]
     )
-    store.insert_message(conversation_id, "user", content, [])
+    if not retry:
+        store.insert_message(conversation_id, "user", content, [])
     answer = ""
     citations: list[dict] = []
     try:

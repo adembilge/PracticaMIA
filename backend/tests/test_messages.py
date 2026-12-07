@@ -263,3 +263,18 @@ def test_turn_context_loads_the_embedding_model_once(monkeypatch):
 
     assert first["embedder"] is second["embedder"]
     assert len(made) == 1
+
+
+def test_retry_after_a_failure_stores_the_question_once(monkeypatch):
+    _install_title_path(monkeypatch)
+    user_id = uuid4()
+    client, store = _client(monkeypatch, user_id)
+    conv_id = store.insert_conversation(str(user_id), "New chat")["id"]
+    question = "Come cambio residenza oggi subito?"
+    # what a failed turn leaves behind: the question without an answer
+    store.insert_message(conv_id, "user", question, [])
+
+    client.post(f"/api/conversations/{conv_id}/messages", json={"content": question})
+
+    rows = store.list_messages(conv_id)
+    assert [row["role"] for row in rows] == ["user", "assistant"]

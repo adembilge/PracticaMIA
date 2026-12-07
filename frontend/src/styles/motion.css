@@ -33,11 +33,6 @@
     transform: scale(1) rotate(-4deg);
   }
 }
-@keyframes ticket-out {
-  from {
-    transform: translateY(-100%);
-  }
-}
 @keyframes slip-in {
   from {
     opacity: 0;

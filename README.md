@@ -179,28 +179,20 @@ registry, digital identity).
 ## TODO
 
 - [ ] Let users add documents
-- [x] Redesign the privacy page
-- [x] Add more, better-looking interface effects
 - [ ] Point `practicamia.eu.org` at the app once the domain is approved
 
-### Security hardening
+### Search and sources
 
-- [x] Reserve quota atomically in Postgres before the model call
-- [x] Require email verification for sign-up
-- [x] Add CAPTCHA to sign-up, sign-in and password reset (see [CAPTCHA](#captcha))
-- [x] Revoke direct table access from the `anon` and `authenticated` roles
-- [x] Add security headers (CSP, HSTS, `X-Frame-Options`, `nosniff`)
-- [x] Turn off `/docs` and `/openapi.json` in production
-- [x] Limit request body size and request rate
-- [x] Crawler: check every redirect and certificate URL before requesting it, and cap download size
-- [x] Lock Python dependencies and pin GitHub Actions to commit SHAs
-- [x] Turn on [CodeQL](https://github.com/github/codeql) code scanning
-- [x] Turn on Dependabot
-- [x] Add [Trivy](https://github.com/aquasecurity/trivy) image scanning to CI, pinned to a commit SHA
-- [x] Scan the git history for secrets once with [TruffleHog](https://github.com/trufflesecurity/trufflehog)
-- [x] Run a [ZAP](https://github.com/zaproxy/zaproxy) scan
-- [x] Check the token issuer
-- [x] Add prompt injection tests
+- [ ] Merge the best unfiltered matches into topic-filtered results, so an answer filed under another
+  topic is still found
+- [ ] Add [ISEE](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.Portale-unico-ISEE.html) (INPS)
+- [ ] Add [online resignation](https://www.lavoro.gov.it/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default)
+  and [D.lgs. 66/2003](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2003-04-08;66) on paid leave
+- [ ] Add [hiring a domestic worker](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.formalizzare-l-assunzione-di-un-lavoratore-domestico.html) (INPS)
+- [ ] Add [marriage with a foreign citizen](https://www.giustizia.it/giustizia/page/it/coppie_di_nazionalita_diverse_matrimonio)
+  (last updated 2020, check it is still current)
+- [ ] Add the [flat-rate tax scheme](https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-) for a partita IVA
+- [ ] Add the [passport](https://www.poliziadistato.it/articolo/passaporto) page
 
 ## Contributing and security
 

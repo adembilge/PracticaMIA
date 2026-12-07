@@ -15,19 +15,23 @@ export type UiMessage = ChatMessage & { notice?: "quota" | "error" };
 type MessageListProps = {
   messages: UiMessage[];
   streamingId: string | null;
+  /** Asks the question of a failed turn again. Left out while another is being sent. */
+  onRetry?: (question: string) => void;
 };
 
-export function MessageList({ messages, streamingId }: MessageListProps) {
+export function MessageList({ messages, streamingId, onRetry }: MessageListProps) {
   let question = 0;
   let asked = "";
   return (
     <div>
-      {messages.map((message) => {
+      {messages.map((message, index) => {
         if (message.role === "user") {
           question += 1;
           asked = message.content;
           return <Question key={message.id} number={question} content={message.content} />;
         }
+        const last = index === messages.length - 1;
+        const failed = asked;
         return (
           <Answer
             key={message.id}
@@ -35,6 +39,7 @@ export function MessageList({ messages, streamingId }: MessageListProps) {
             number={question}
             question={asked}
             streaming={message.id === streamingId}
+            onRetry={last && onRetry ? () => onRetry(failed) : undefined}
           />
         );
       })}
@@ -60,16 +65,18 @@ function Answer({
   number,
   question,
   streaming,
+  onRetry,
 }: {
   message: UiMessage;
   number: number;
   question: string;
   streaming: boolean;
+  onRetry?: () => void;
 }) {
   const { t, lang } = useI18n();
   const live = message.id.startsWith("pending-assistant-");
   const count = visibleCitations(message.citations).length;
-  const { text, typing } = useTypewriter(message.content, live);
+  const { text, typing, skip } = useTypewriter(message.content, live);
   const writing = streaming || typing;
   const end = useRef<HTMLSpanElement>(null);
 
@@ -93,6 +100,11 @@ function Answer({
     return (
       <article className="turn">
         <Alert>{message.content}</Alert>
+        {onRetry ? (
+          <button type="button" className="btn-ghost retry" onClick={onRetry}>
+            {t("retry")}
+          </button>
+        ) : null}
       </article>
     );
   }
@@ -107,7 +119,8 @@ function Answer({
         </span>
         <p>{question}</p>
       </header>
-      <div className="answer ruled">
+      {/* a click anywhere on the sheet finishes the typing; the button below does it by keyboard */}
+      <div className={typing ? "answer ruled is-typing" : "answer ruled"} onClick={typing ? skip : undefined}>
         <span className="label">{t("answerLabel")}</span>
         {waiting ? (
           <QueueTicket number={number} />
@@ -116,7 +129,13 @@ function Answer({
         )}
         {count > 0 && !typing ? <AnswerStamp count={count} animate={live} /> : null}
       </div>
-      {typing ? null : <CitationList citations={message.citations} animateIn={live} />}
+      {typing ? (
+        <button type="button" className="skip-btn" onClick={skip}>
+          {t("showAll")}
+        </button>
+      ) : (
+        <CitationList citations={message.citations} animateIn={live} />
+      )}
       {!writing && message.content ? (
         <AnswerActions content={message.content} citations={visibleCitations(message.citations)} />
       ) : null}

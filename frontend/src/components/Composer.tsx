@@ -10,7 +10,8 @@ const MAX_LENGTH = 8000;
 
 type ComposerProps = {
   disabled?: boolean;
-  onSubmit: (content: string) => void;
+  /** Resolving to false puts the question back in the box. */
+  onSubmit: (content: string) => void | Promise<boolean>;
 };
 
 export function Composer({ disabled = false, onSubmit }: ComposerProps) {
@@ -21,14 +22,14 @@ export function Composer({ disabled = false, onSubmit }: ComposerProps) {
 
   useEffect(() => pendingQuestion.clear(), []);
 
-  function send(checked = false) {
+  async function send(checked = false) {
     const content = draft.trim();
     if (!content || disabled) return;
     const risky = checked ? [] : findPersonalData(content);
     setFound(risky);
     if (risky.length) return;
     setDraft("");
-    onSubmit(content);
+    if ((await onSubmit(content)) === false) setDraft(content);
   }
 
   return (
@@ -51,7 +52,7 @@ export function Composer({ disabled = false, onSubmit }: ComposerProps) {
               >
                 {t("piiEdit")}
               </button>
-              <button type="button" className="btn-danger" onClick={() => send(true)}>
+              <button type="button" className="btn-danger" onClick={() => void send(true)}>
                 {t("piiSend")}
               </button>
             </span>
@@ -74,7 +75,7 @@ export function Composer({ disabled = false, onSubmit }: ComposerProps) {
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
-              send();
+              void send();
             }
           }}
         />
@@ -84,7 +85,7 @@ export function Composer({ disabled = false, onSubmit }: ComposerProps) {
           aria-label={t("send")}
           title={t("send")}
           disabled={disabled || !draft.trim()}
-          onClick={() => send()}
+          onClick={() => void send()}
         >
           <Icon name="send" />
         </button>

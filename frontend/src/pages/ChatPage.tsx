@@ -4,9 +4,8 @@ import { Alert } from "../components/Alert";
 import { Composer } from "../components/Composer";
 import { MessageList, type UiMessage } from "../components/MessageList";
 import { createConversation, listMessages, streamMessage } from "../lib/api";
-import { formatDate, protocolOf } from "../lib/format";
+import { protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
-import { pendingQuestion } from "../lib/pending";
 import { pageTurn, reducedMotion } from "../lib/motion";
 
 const EXAMPLES: Record<"en" | "it", string[]> = {
@@ -21,6 +20,9 @@ const EXAMPLES: Record<"en" | "it", string[]> = {
     "Come chiedo la cittadinanza per residenza?",
   ],
 };
+
+/** The question that opened a chat, handed from the counter to the new conversation. */
+let opening: { conversationId: string; content: string } | null = null;
 
 export function ChatPage() {
   const { t, lang } = useI18n();
@@ -70,6 +72,16 @@ export function ChatPage() {
     }
     setMessages([]);
     setLoadError(null);
+    if (opening?.conversationId === conversationId) {
+      // a chat just made has no history to load; the timer survives a repeated effect
+      setLoading(false);
+      const timer = window.setTimeout(() => {
+        const content = opening?.content;
+        opening = null;
+        if (content) void submit(content);
+      });
+      return () => window.clearTimeout(timer);
+    }
     let cancelled = false;
     setLoading(true);
     (async () => {
@@ -100,19 +112,23 @@ export function ChatPage() {
     };
   }, [conversationId, navigate]);
 
-  async function startNewChat() {
-    if (creating) return;
+  /** Returns false when no chat could be made, so the composer keeps the question. */
+  async function openChat(content: string): Promise<boolean> {
+    if (creating) return false;
     setCreating(true);
     setCreateError(null);
     try {
       const conv = await createConversation("New chat");
+      opening = { conversationId: conv.id, content };
       pageTurn(() => navigate(`/app/c/${conv.id}`));
+      return true;
     } catch (err) {
       if (err instanceof Error && err.message === "Sign in again.") {
         navigate("/");
-        return;
+        return false;
       }
       setCreateError(err instanceof Error ? err.message : "Request failed");
+      return false;
     } finally {
       setCreating(false);
     }
@@ -192,37 +208,47 @@ export function ChatPage() {
     }
   }
 
+  function retry(question: string) {
+    // drop the failed pair; submit adds it again
+    setMessages((prev) => prev.slice(0, -2));
+    void submit(question);
+  }
+
+  const examples = EXAMPLES[lang];
+  const exampleList = (ask: (question: string) => void, disabled: boolean) => (
+    <div className="examples">
+      <span className="label">{t("examplesLabel")}</span>
+      {examples.map((question, index) => (
+        <button
+          key={question}
+          type="button"
+          className="example"
+          disabled={disabled}
+          onClick={() => ask(question)}
+        >
+          <span className="example-mod" aria-hidden="true">
+            MOD. {index + 1}
+          </span>
+          <span>{question}</span>
+        </button>
+      ))}
+    </div>
+  );
+
   if (!conversationId) {
     return (
       <section className="counter">
         <span className="label">{t("counterLabel")}</span>
         <h1>{t("emptyChat")}</h1>
-        <div className="note">
-          <span className="label">{t("noticeLabel")}</span>
-          {t("disclaimer")}
-        </div>
-        {pendingQuestion.read() ? <p className="typed">{t("pendingReady")}</p> : null}
         {createError ? <Alert>{createError}</Alert> : null}
-        <div className="dispenser">
-          <div className="slot" aria-hidden="true" />
-          <div className="slot-mouth" aria-hidden="true">
-            {creating ? (
-              <div className="ticket">
-                <span className="label">{t("ticketLabel")}</span>
-                <b>{formatDate(new Date().toISOString(), lang)}</b>
-              </div>
-            ) : null}
-          </div>
-          <button type="button" className="seal" disabled={creating} onClick={() => void startNewChat()}>
-            {t("newChat")}
-          </button>
-        </div>
+        <Composer disabled={creating} onSubmit={openChat} />
+        {exampleList((question) => void openChat(question), creating)}
+        <p className="disclaimer">{t("disclaimer")}</p>
       </section>
     );
   }
 
   const composerBlocked = loading || loadError !== null;
-  const examples = EXAMPLES[lang];
 
   return (
     <section className="chat">
@@ -239,26 +265,14 @@ export function ChatPage() {
             <span />
           </div>
         ) : null}
-        <MessageList messages={messages} streamingId={streamingId} />
-        {messages.length === 0 && loadError === null && !loading ? (
-          <div className="examples">
-            <span className="label">{t("examplesLabel")}</span>
-            {examples.map((question, index) => (
-              <button
-                key={question}
-                type="button"
-                className="example"
-                disabled={sending}
-                onClick={() => void submit(question)}
-              >
-                <span className="example-mod" aria-hidden="true">
-                  MOD. {index + 1}
-                </span>
-                <span>{question}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <MessageList
+          messages={messages}
+          streamingId={streamingId}
+          onRetry={sending ? undefined : retry}
+        />
+        {messages.length === 0 && loadError === null && !loading
+          ? exampleList((question) => void submit(question), sending)
+          : null}
       </div>
       <p className="disclaimer">{t("disclaimer")}</p>
       <div className="composer-dock">
