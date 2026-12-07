@@ -3,6 +3,9 @@ import re
 from app.agent.state import Citation
 
 
+_MIN_PREFIX = 8
+
+
 def strip_urls(text: str) -> str:
     return re.sub(r"https?://\S+", "", text)
 
@@ -33,10 +36,17 @@ def parse_generation(raw: str) -> tuple[str, list[str], str | None]:
 def validate_citations(ids: list[str], chunks: list[dict]) -> list[Citation]:
     by_id = {chunk["id"]: chunk for chunk in chunks}
     cites: list[Citation] = []
-    for chunk_id in ids:
-        chunk = by_id.get(chunk_id)
-        if chunk is None:
+    seen: set[str] = set()
+    for raw_id in ids:
+        chunk = by_id.get(raw_id)
+        if chunk is None and len(raw_id) >= _MIN_PREFIX:
+            # Models often shorten a UUID to its first characters; accept a unique prefix.
+            matches = [c for c in chunks if c["id"].startswith(raw_id)]
+            chunk = matches[0] if len(matches) == 1 else None
+        if chunk is None or chunk["id"] in seen:
             continue
+        chunk_id = chunk["id"]
+        seen.add(chunk_id)
         cites.append(
             Citation(
                 chunk_id=chunk_id,

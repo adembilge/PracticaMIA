@@ -72,11 +72,13 @@ def test_http_portal_url_raises_value_error():
         )
 
 
-def test_load_sources_batch_a_official_catalog_returns_fourteen():
+def test_load_sources_batch_a_official_catalog_returns_thirteen():
     sources = load_sources("a")
-    assert len(sources) == 14
+    assert len(sources) == 13
     normattiva = [s for s in sources if s.id.startswith("normattiva-")]
-    assert len(normattiva) == 5
+    assert len(normattiva) == 4
+    # The 1954 anagrafe law page holds under 200 words, so it never indexes.
+    assert "normattiva-anagrafe-legge" not in {s.id for s in sources}
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
 
 

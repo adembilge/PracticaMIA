@@ -300,10 +300,10 @@ git commit -am "feat: embed chunks and skip unchanged documents"
 - Modify: `backend/tests/test_catalog.py`
 
 **Interfaces:**
-- `load_sources("a")` 14 kayıt döner.
+- `load_sources("a")` 13 kayıt döner. (`normattiva-anagrafe-legge` 154 kelimelik sayfası 200 kelime eşiğinin altında kaldığı için 2026-12-07’de çıkarıldı.)
 - `discover(html: str, page_url: str, source: SourceSpec, seen: set[str]) -> list[str]`
 
-- [ ] **Step 1: 14 kaydı yaz**
+- [ ] **Step 1: 13 kaydı yaz**
 
 Her kayıtta `batch: a` ve `max_pages: 30`. Portal, tek tohum URL ve anahtarlar:
 
@@ -318,7 +318,6 @@ Her kayıtta `batch: a` ve `max_pages: 30`. Portal, tek tohum URL ve anahtarlar:
 | portale-cittadinanza | cittadinanza | https://cittadinanza.dlci.interno.it | cittadinanza, SPID, CIE |
 | normattiva-cittadinanza | cittadinanza | https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-02-05;91 | cittadinanza, matrimonio, residenza |
 | anpr-cittadino | anagrafe | https://www.anagrafenazionale.interno.it/area-cittadino/ | residenza, cambio, certificato, autocertificazione |
-| normattiva-anagrafe-legge | anagrafe | https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1954-12-24;1228 | anagrafe, popolazione |
 | normattiva-anagrafe-regolamento | anagrafe | https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1989-05-30;223 | residenza, dimora, famiglia |
 | normattiva-autocertificazione | anagrafe | https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:2000-12-28;445 | autocertificazione, dichiarazione sostitutiva |
 | spid | identita_digitale | https://www.spid.gov.it/ | SPID, identità, gestore |
