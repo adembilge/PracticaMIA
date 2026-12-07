@@ -312,15 +312,16 @@
 .examples {
   display: flex;
   flex-direction: column;
-  gap: var(--s3);
+  gap: var(--s2);
   margin-top: var(--s3);
 }
 .example {
   display: flex;
   align-items: center;
-  gap: var(--s4);
-  min-height: 60px;
-  padding: 0 var(--s4) 0 0;
+  gap: var(--s3);
+  min-height: 40px;
+  padding: 0 var(--s3) 0 0;
+  font-size: var(--fs-meta);
   background: var(--sheet);
   border: 1px solid var(--rule-strong);
   border-radius: 0;
@@ -339,7 +340,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 72px;
+  width: 56px;
   background: var(--folder);
   font-family: var(--font-type);
   font-size: var(--fs-label);
@@ -369,22 +370,61 @@
   line-height: 1.5;
   color: var(--ink-2);
 }
+/* one box: the field, with the send button inside it */
 .composer-row {
   display: flex;
   align-items: flex-end;
-  gap: var(--s3);
+  gap: var(--s2);
+  padding: var(--s1) var(--s1) var(--s1) var(--s3);
+  border: 1px solid var(--rule-strong);
+  border-radius: 22px;
+  background: var(--sheet);
+}
+.composer-row:focus-within {
+  border-color: var(--ink);
+}
+.send-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--seal);
+  color: var(--sheet);
+  transition: transform var(--d-press) var(--e-out), opacity var(--d-quick);
+}
+.send-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+.send-btn:disabled {
+  opacity: 0.35;
+}
+.send-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+@media (pointer: coarse) {
+  .send-btn,
+  .text-btn {
+    width: 44px;
+    height: 44px;
+  }
 }
 .composer textarea {
   flex: 1;
   min-width: 0;
-  min-height: 56px;
+  min-height: 34px;
   max-height: 40dvh;
   field-sizing: content;
-  resize: vertical;
-  padding: var(--s3) var(--s4);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r1);
-  background: var(--sheet);
+  resize: none;
+  padding: 5px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  line-height: 1.5;
 }
 .composer textarea:disabled {
   opacity: 0.6;
@@ -397,9 +437,6 @@
   color: var(--ink-3);
 }
 @media (max-width: 500px) {
-  .composer .seal {
-    padding: var(--s2) var(--s3);
-  }
   .chat-sheet {
     padding: var(--s4) var(--s3) var(--s5);
   }
@@ -437,19 +474,25 @@
   gap: var(--s2);
   margin-top: var(--s3);
 }
+.action-note {
+  align-self: center;
+  font-size: var(--fs-label);
+  color: var(--alert-ink);
+}
 .text-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 40px;
-  padding: 0 var(--s3);
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: var(--r1);
   background: transparent;
-  color: var(--ink-2);
-  font-family: var(--font-type);
-  font-size: var(--fs-label);
-  font-weight: 700;
+  color: var(--ink-3);
+}
+.text-btn .icon {
+  width: 16px;
+  height: 16px;
 }
 @media (hover: hover) {
   .text-btn:hover {

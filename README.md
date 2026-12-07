@@ -179,8 +179,8 @@ registry, digital identity).
 ## TODO
 
 - [ ] Let users add documents
-- [ ] Redesign the privacy page
-- [ ] Add more, better-looking interface effects
+- [x] Redesign the privacy page
+- [x] Add more, better-looking interface effects
 - [ ] Point `practicamia.eu.org` at the app once the domain is approved
 
 ### Security hardening

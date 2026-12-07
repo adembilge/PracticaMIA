@@ -3,6 +3,7 @@ import { useI18n } from "../lib/i18n";
 import { pendingQuestion } from "../lib/pending";
 import { findPersonalData } from "../lib/personal";
 import { Alert } from "./Alert";
+import { Icon } from "./Icons";
 
 /** Matches _MAX_QUESTION_LEN in backend/app/api/messages.py. */
 const MAX_LENGTH = 8000;
@@ -63,7 +64,7 @@ export function Composer({ disabled = false, onSubmit }: ComposerProps) {
           aria-label={t("askPlaceholder")}
           placeholder={t("askPlaceholder")}
           value={draft}
-          rows={2}
+          rows={1}
           maxLength={MAX_LENGTH}
           disabled={disabled}
           onChange={(event) => {
@@ -77,8 +78,15 @@ export function Composer({ disabled = false, onSubmit }: ComposerProps) {
             }
           }}
         />
-        <button type="button" className="seal" disabled={disabled} onClick={() => send()}>
-          {t("send")}
+        <button
+          type="button"
+          className="send-btn"
+          aria-label={t("send")}
+          title={t("send")}
+          disabled={disabled || !draft.trim()}
+          onClick={() => send()}
+        >
+          <Icon name="send" />
         </button>
       </div>
       {draft.length > 7000 ? (

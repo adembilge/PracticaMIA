@@ -41,14 +41,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  min-height: 46px;
-  padding: var(--s2) var(--s5);
-  border-radius: var(--r1);
-  font-family: var(--font-type);
-  font-weight: 700;
+  min-height: 34px;
+  padding: var(--s1) var(--s3);
+  border-radius: 6px;
+  font-weight: 600;
   font-size: var(--fs-meta);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-decoration: none;
   transition: transform var(--d-press) var(--e-out), box-shadow var(--d-press) var(--e-out),
     background-color var(--d-quick);
@@ -57,7 +54,7 @@
   background: var(--seal);
   color: var(--sheet);
   border: 1px solid var(--seal-press);
-  box-shadow: 0 3px 0 var(--seal-press);
+  box-shadow: 0 2px 0 var(--seal-press);
 }
 .btn-ink {
   background: transparent;
@@ -103,6 +100,20 @@
 }
 .block {
   width: 100%;
+}
+.btn-ink .icon,
+.btn-danger .icon {
+  width: 16px;
+  height: 16px;
+}
+/* fingers need a larger target than a mouse */
+@media (pointer: coarse) {
+  .seal,
+  .btn-ink,
+  .btn-ghost,
+  .btn-danger {
+    min-height: 44px;
+  }
 }
 
 .icon-btn {
@@ -164,8 +175,8 @@
 }
 .lang button {
   position: relative;
-  min-width: 40px;
-  min-height: 34px;
+  min-width: 32px;
+  min-height: 26px;
   border: 0;
   background: transparent;
   transition: color var(--d-quick);
