@@ -12,6 +12,18 @@
 
 **Sonraki:** Yok. Bu son fazdır.
 
+## Durum (2026-12-07)
+
+Bu fazın yayın tarafı (Task 10.2, Task 10.3 Adım 2) yapılmadı. Kart gerektirmeyen bir bulut bulunamadı: Cloud Run ve Firebase Blaze kart ister, Hugging Face ücretsiz CPU bu hesapta kapalı. Doğrulama yerel imajla, `http://localhost:8080` üzerinde yapıldı. Tek HTTPS adresi ve haftalık işin elle çalıştırılması açıktır.
+
+Yerel doğrulamada bulunan ve düzeltilen hatalar:
+
+- Derleme argümanları boş geldiğinde `frontend/.env.production` değerlerini eziyordu ve kabuk boş sayfa veriyordu. Dockerfile değerleri yalnız doluysa dosyaya yazar.
+- `max_tokens=700` yanıtın sonundaki `CITATIONS:` satırını kesiyordu. Sınır `1600` yapıldı.
+- Model chunk kimliğini bazen ilk 8 karaktere kısaltıyordu. `validate_citations` tek ve en az 8 karakterlik ön eki kabul eder.
+
+`SERVICE_URL` yoksa haftalık işin sağlık adımı atlanır.
+
 ## Global Constraints
 
 - Port `8080`.
