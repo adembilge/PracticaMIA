@@ -149,6 +149,70 @@
   animation: pulse 1.2s ease-in-out infinite alternate;
 }
 
+/* inside the app: slips of paper landing on the desk */
+.counter > * {
+  animation: fade-up var(--d-turn) var(--e-out) backwards;
+}
+.counter > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.counter > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.counter > :nth-child(n + 4) {
+  animation-delay: 210ms;
+}
+.turn {
+  animation: slip-in var(--d-slip) var(--e-out) backwards;
+}
+.account-sheet {
+  animation: rise var(--d-turn) var(--e-out) backwards;
+}
+.source-row {
+  animation: fade-up var(--d-slip) var(--e-out) backwards;
+}
+.source-row:nth-child(2) {
+  animation-delay: 60ms;
+}
+.source-row:nth-child(n + 3) {
+  animation-delay: 120ms;
+}
+.source-row .stamp {
+  animation: stamp-settle var(--d-slip) var(--e-stamp) 220ms backwards;
+}
+/* "scale" leaves the stamp's own rotation alone */
+@keyframes stamp-settle {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* folders open and close instead of jumping, where the browser can animate it */
+.folder {
+  interpolate-size: allow-keywords;
+}
+.folder::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height var(--d-slip) var(--e-out), content-visibility var(--d-slip) allow-discrete;
+}
+.folder[open]::details-content {
+  height: auto;
+}
+
+.topic-index span:first-child {
+  transition: translate var(--d-quick) var(--e-out);
+}
+@media (hover: hover) {
+  .topic-index button:hover span:first-child {
+    translate: 4px 0;
+  }
+  .topic-index button:hover::after {
+    border-bottom-color: var(--ink);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

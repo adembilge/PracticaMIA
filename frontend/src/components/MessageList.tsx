@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ChatMessage } from "../lib/api";
+import { formatDate } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { nudge, stampThud } from "../lib/motion";
 import { Alert } from "./Alert";
+import { AnswerActions } from "./AnswerActions";
 import { AnswerText } from "./AnswerText";
 import { CitationList, visibleCitations } from "./CitationList";
 import { RoundStamp } from "./Stamp";
@@ -16,11 +18,13 @@ type MessageListProps = {
 
 export function MessageList({ messages, streamingId }: MessageListProps) {
   let question = 0;
+  let asked = "";
   return (
     <div>
       {messages.map((message) => {
         if (message.role === "user") {
           question += 1;
+          asked = message.content;
           return <Question key={message.id} number={question} content={message.content} />;
         }
         return (
@@ -28,6 +32,7 @@ export function MessageList({ messages, streamingId }: MessageListProps) {
             key={message.id}
             message={message}
             number={question}
+            question={asked}
             streaming={message.id === streamingId}
           />
         );
@@ -52,13 +57,15 @@ function Question({ number, content }: { number: number; content: string }) {
 function Answer({
   message,
   number,
+  question,
   streaming,
 }: {
   message: UiMessage;
   number: number;
+  question: string;
   streaming: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const live = message.id.startsWith("pending-assistant-");
   const count = visibleCitations(message.citations).length;
 
@@ -80,6 +87,13 @@ function Answer({
   const waiting = streaming && message.content === "";
   return (
     <article className="turn turn--answer" aria-busy={streaming}>
+      <header className="print-only">
+        <strong>{t("appName")}</strong>
+        <span>
+          {t("printDate")} {formatDate(new Date().toISOString(), lang)}
+        </span>
+        <p>{question}</p>
+      </header>
       <div className="answer ruled">
         <span className="label">{t("answerLabel")}</span>
         {waiting ? (
@@ -90,6 +104,10 @@ function Answer({
         {count > 0 ? <AnswerStamp count={count} animate={live} /> : null}
       </div>
       <CitationList citations={message.citations} animateIn={live} />
+      {!streaming && message.content ? (
+        <AnswerActions content={message.content} citations={visibleCitations(message.citations)} />
+      ) : null}
+      <p className="print-only">{t("disclaimer")}</p>
       {live && !streaming && message.content ? (
         <span className="visually-hidden" role="status">
           {t("answerReady")}
