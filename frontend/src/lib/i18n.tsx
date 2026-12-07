@@ -42,8 +42,8 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "PracticaMIA spiega procedure ufficiali pubblicate. Non è un avvocato, un patronato o una questura. Controlla la pagina collegata.",
   },
   privacyBody: {
-    en: "Do not paste a permit number, codice fiscale, passport number, or a photo of a document. Chats are stored in the EU Supabase project. Deleting the account deletes the chats.",
-    it: "Non incollare numero di permesso, codice fiscale, numero di passaporto o foto di un documento. Le chat restano nel progetto Supabase nell'UE. Eliminare l'account elimina le chat.",
+    en: "Do not paste a permit number, codice fiscale, passport number, or a photo of a document. Chats are stored in the EU Supabase project. Deleting the account deletes the chats. Sign-in and sign-up use Cloudflare Turnstile to block bots; Cloudflare receives your IP address and browser details for that check.",
+    it: "Non incollare numero di permesso, codice fiscale, numero di passaporto o foto di un documento. Le chat restano nel progetto Supabase nell'UE. Eliminare l'account elimina le chat. L'accesso e la registrazione usano Cloudflare Turnstile per bloccare i bot; per questo controllo Cloudflare riceve il tuo indirizzo IP e i dati del browser.",
   },
   apiDown: { en: "API unreachable", it: "API non raggiungibile" },
   checkEmail: { en: "Check your email", it: "Controlla l'email" },
