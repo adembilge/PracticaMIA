@@ -14,8 +14,8 @@ class FakeEmbedder:
 
     @staticmethod
     def _unit_vector() -> list[float]:
-        component = 1 / math.sqrt(384)
-        return [component] * 384
+        component = 1 / math.sqrt(1024)
+        return [component] * 1024
 
 
 class CountingEmbedder:
@@ -147,7 +147,7 @@ def test_hash_change_deletes_old_chunks_and_inserts():
         assert "content" in row
         assert "content_hash" in row
         assert "embedding" in row
-        assert len(row["embedding"]) == 384
+        assert len(row["embedding"]) == 1024
 
 
 def test_short_text_skipped():

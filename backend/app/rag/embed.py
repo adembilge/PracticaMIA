@@ -1,32 +1,18 @@
 import functools
 import math
 
-from fastembed import TextEmbedding
-from fastembed.common.model_description import ModelSource, PoolingType
+import httpx
 
-E5_SMALL = "intfloat/multilingual-e5-small"
+from app.config import get_settings
 
-
-def register_e5_small() -> None:
-    known = {item["model"] for item in TextEmbedding.list_supported_models()}
-    if E5_SMALL in known:
-        return
-    TextEmbedding.add_custom_model(
-        model=E5_SMALL,
-        pooling=PoolingType.MEAN,
-        normalization=True,
-        sources=ModelSource(hf=E5_SMALL),
-        dim=384,
-        model_file="onnx/model.onnx",
-    )
-
-
-def as_passage(text: str) -> str:
-    return "passage: " + text
-
-
-def as_query(text: str) -> str:
-    return "query: " + text
+# Not a setting: the vector size is fixed by the database schema.
+MODEL = "@cf/baai/bge-m3"
+DIM = 1024
+_BATCH = 50
+# Workers AI pads a batch to its longest text and rejects more than 60,000 tokens in total.
+# A token is at least one character, so this bound on characters is safe.
+_PADDED_CHARS = 60_000
+_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/" + MODEL
 
 
 def l2_normalize(vector: list[float]) -> list[float] | None:
@@ -36,24 +22,52 @@ def l2_normalize(vector: list[float]) -> list[float] | None:
     return [float(item) / norm for item in vector]
 
 
+def _batches(texts: list[str]):
+    batch: list[str] = []
+    longest = 0
+    for text in texts:
+        size = max(longest, len(text))
+        if batch and (len(batch) == _BATCH or size * (len(batch) + 1) > _PADDED_CHARS):
+            yield batch
+            batch, size = [], len(text)
+        batch.append(text)
+        longest = size
+    if batch:
+        yield batch
+
+
 class Embedder:
-    def __init__(self) -> None:
-        register_e5_small()
-        self._model = TextEmbedding(E5_SMALL)
+    """bge-m3 on Cloudflare Workers AI, so the server holds no model in memory."""
+
+    def __init__(self, client: httpx.Client | None = None) -> None:
+        settings = get_settings()
+        if not settings.cloudflare_account_id or not settings.cloudflare_api_token:
+            raise RuntimeError("cloudflare is not configured")
+        self._url = _URL.format(account=settings.cloudflare_account_id)
+        self._headers = {"Authorization": f"Bearer {settings.cloudflare_api_token}"}
+        self._client = client or httpx.Client(
+            timeout=30.0, transport=httpx.HTTPTransport(retries=2)
+        )
+
+    def _run(self, texts: list[str]) -> list[list[float]]:
+        response = self._client.post(self._url, headers=self._headers, json={"text": texts})
+        response.raise_for_status()
+        vectors = response.json()["result"]["data"]
+        if len(vectors) != len(texts) or any(len(vector) != DIM for vector in vectors):
+            raise ValueError("unexpected embedding response")
+        return vectors
 
     def embed_passages(self, texts: list[str]) -> list[list[float]]:
-        prefixed = [as_passage(text) for text in texts]
         vectors: list[list[float]] = []
-        for embedding in self._model.embed(prefixed):
-            normalized = l2_normalize(list(embedding))
-            if normalized is not None:
-                vectors.append(normalized)
+        for batch in _batches(texts):
+            for embedding in self._run(batch):
+                normalized = l2_normalize(embedding)
+                if normalized is not None:
+                    vectors.append(normalized)
         return vectors
 
     def embed_query(self, text: str) -> list[float]:
-        prefixed = as_query(text)
-        embedding = next(iter(self._model.embed([prefixed])))
-        normalized = l2_normalize(list(embedding))
+        normalized = l2_normalize(self._run([text])[0])
         if normalized is None:
             raise ValueError("zero-norm embedding")
         return normalized
@@ -61,5 +75,5 @@ class Embedder:
 
 @functools.cache
 def shared_embedder() -> Embedder:
-    """One model per process: loading it takes seconds and much memory."""
+    """One client per process, so connections to Cloudflare are reused."""
     return Embedder()
