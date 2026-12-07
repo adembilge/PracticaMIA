@@ -185,7 +185,7 @@ registry, digital identity).
 
 - [x] Reserve quota atomically in Postgres before the model call
 - [x] Require email verification for sign-up
-- [ ] Turn on the CAPTCHA (the code is ready; see [CAPTCHA](#captcha))
+- [x] Add CAPTCHA to sign-up, sign-in and password reset (see [CAPTCHA](#captcha))
 - [x] Revoke direct table access from the `anon` and `authenticated` roles
 - [x] Add security headers (CSP, HSTS, `X-Frame-Options`, `nosniff`)
 - [x] Turn off `/docs` and `/openapi.json` in production
