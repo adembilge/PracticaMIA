@@ -2,7 +2,7 @@ from typing import Callable, Literal
 
 from langgraph.graph import END, StateGraph
 
-from app.agent.parse import parse_generation, strip_urls, validate_citations
+from app.agent.parse import parse_generation, strip_urls, unwrap, validate_citations
 from app.agent.prompt import build_prompt
 from app.agent.state import AgentState
 from app.agent.stream import split_stream_chunk
@@ -157,9 +157,10 @@ def iter_model_chunks(messages: list[dict], complete: Callable):
 def _visible_tail(held: str) -> str:
     if not held:
         return ""
-    if held.startswith("CITATIONS:") or held.startswith("REFINE:"):
+    marker = unwrap(held)
+    if marker.startswith(("CITATIONS:", "REFINE:")):
         return ""
-    if "CITATIONS:".startswith(held) or "REFINE:".startswith(held):
+    if "CITATIONS:".startswith(marker) or "REFINE:".startswith(marker):
         return ""
     return held
 

@@ -32,9 +32,10 @@ sources:
     name: portale immigrazione
     batch: a
     max_pages: 30
-    portal_url: https://portaleimmigrazione.it/
+    portal_url: https://www.portaleimmigrazione.it/
     urls:
-      - https://portaleimmigrazione.it/
+      - https://www.portaleimmigrazione.it/ITA/ilportale.html
+      - https://www.portaleimmigrazione.it/ITA/compilazioneRicevuta.html
     keywords:
       - permesso
       - kit
@@ -86,9 +87,9 @@ sources:
     name: portale cittadinanza
     batch: a
     max_pages: 30
-    portal_url: https://cittadinanza.dlci.interno.it
+    portal_url: https://portaleservizi.dlci.interno.it/AliCittadinanza/ali/home.htm
     urls:
-      - https://cittadinanza.dlci.interno.it
+      - https://portaleservizi.dlci.interno.it/AliCittadinanza/ali/home.htm
     keywords:
       - cittadinanza
       - SPID

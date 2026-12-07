@@ -47,14 +47,14 @@ class RecordingRpc:
         return []
 
 
-def test_retrieve_genel_uses_empty_topic_filter_and_match_count_four():
+def test_retrieve_genel_uses_empty_topic_filter_and_match_count_with_spares():
     rpc = RecordingRpc([[]])
     embedder = FakeEmbedder()
     result = retrieve_chunks("Come cambio residenza?", "genel", embedder, rpc)
     assert result == []
     assert len(rpc.calls) == 1
     assert rpc.calls[0][2] == ""
-    assert rpc.calls[0][3] == 4
+    assert rpc.calls[0][3] == 12
     assert embedder.queries == ["Come cambio residenza?"]
 
 
@@ -90,7 +90,7 @@ def test_retrieve_rpc_retry_short_query_on_exception():
     assert len(rpc.calls) == 2
     assert rpc.calls[0][0] == long_query
     assert rpc.calls[1][0] == short_query
-    assert rpc.calls[1][2] == 4
+    assert rpc.calls[1][2] == 12
 
 
 def test_retrieve_rpc_second_exception_returns_empty():
@@ -151,3 +151,12 @@ def test_portal_reply_unknown_topic_uses_general_portal():
     text, cites = portal_reply("nonexistent", "en")
     assert "https://www.interno.gov.it/" in text
     assert cites[0]["title"] == "Ministero dell'Interno"
+
+
+def test_repeated_text_does_not_take_two_places():
+    rows = [
+        {"id": str(i), "content": content, "cosine_similarity": 0.9}
+        for i, content in enumerate(["uno", "uno  ", "due", "tre", "quattro", "cinque"])
+    ]
+    result = retrieve_chunks("q", "fisco", FakeEmbedder(), lambda *_args: rows)
+    assert [row["id"] for row in result] == ["0", "2", "3", "4"]
