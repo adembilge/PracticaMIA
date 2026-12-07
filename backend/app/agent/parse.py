@@ -6,6 +6,7 @@ from app.agent.state import Citation
 _MIN_PREFIX = 8
 _DECORATION = re.compile(r"^[\s>#*_`]+")
 _WRAPPING = " *_`[]"
+_URL = re.compile(r"(?:https?://|\bwww\.)\S+", re.IGNORECASE)
 
 
 def unwrap(line: str) -> str:
@@ -14,7 +15,7 @@ def unwrap(line: str) -> str:
 
 
 def strip_urls(text: str) -> str:
-    return re.sub(r"https?://\S+", "", text)
+    return _URL.sub("", text)
 
 
 def _parse_ids(value: str) -> list[str]:

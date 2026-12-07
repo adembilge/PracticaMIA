@@ -17,6 +17,7 @@ def test_responses_carry_security_headers():
     assert "frame-ancestors 'none'" in headers["content-security-policy"]
     assert headers["x-content-type-options"] == "nosniff"
     assert headers["x-frame-options"] == "DENY"
+    assert "camera=()" in headers["permissions-policy"]
     assert headers["strict-transport-security"].startswith("max-age=")
 
 

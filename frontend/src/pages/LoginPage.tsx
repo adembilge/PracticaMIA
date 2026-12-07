@@ -1,5 +1,6 @@
 import { FormEvent, useRef, useState } from "react";
 import { Alert } from "../components/Alert";
+import { useCaptcha } from "../components/Captcha";
 import { EmailField, PasswordField } from "../components/Fields";
 import { PublicFrame } from "../components/PublicFrame";
 import { TransitionLink } from "../components/TransitionLink";
@@ -9,6 +10,7 @@ import { supabase } from "../lib/supabase";
 
 export function LoginPage() {
   const { t } = useI18n();
+  const captcha = useCaptcha();
   const formRef = useRef<HTMLFormElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,8 +21,13 @@ export function LoginPage() {
     e.preventDefault();
     setShowBadCredentials(false);
     setSubmitting(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken: captcha.token },
+    });
     setSubmitting(false);
+    captcha.reset();
     if (error) {
       setShowBadCredentials(true);
       if (formRef.current) void shake(formRef.current);
@@ -37,7 +44,8 @@ export function LoginPage() {
           onChange={setPassword}
           autoComplete="current-password"
         />
-        <button type="submit" className="seal block" disabled={submitting}>
+        {captcha.widget}
+        <button type="submit" className="seal block" disabled={submitting || captcha.blocked}>
           {submitting ? <span className="dots">{t("signingIn")}</span> : t("signIn")}
         </button>
         {showBadCredentials ? <Alert>{t("badCredentials")}</Alert> : null}

@@ -140,6 +140,16 @@ docker build -t practica-mia \
 docker run --env-file .env -p 8080:8080 practica-mia
 ```
 
+### CAPTCHA
+
+Sign-in, sign-up and password reset can require [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/).
+It is off unless a site key is set.
+
+1. Create a Turnstile widget for your domain.
+2. Build with `VITE_TURNSTILE_SITE_KEY` (in `frontend/.env.production` or as a `--build-arg`) and deploy.
+3. Only then turn on CAPTCHA protection in Supabase under Authentication, with the secret key.
+   Turning it on first locks everyone out.
+
 ## Tests
 
 ```bash
@@ -175,20 +185,20 @@ registry, digital identity).
 
 - [x] Reserve quota atomically in Postgres before the model call
 - [x] Require email verification for sign-up
-- [ ] Add CAPTCHA to sign-up
+- [ ] Turn on the CAPTCHA (the code is ready; see [CAPTCHA](#captcha))
 - [x] Revoke direct table access from the `anon` and `authenticated` roles
 - [x] Add security headers (CSP, HSTS, `X-Frame-Options`, `nosniff`)
 - [x] Turn off `/docs` and `/openapi.json` in production
 - [x] Limit request body size and request rate
-- [ ] Crawler: check every redirect and certificate URL before requesting it, and cap download size
-- [ ] Lock Python dependencies and pin GitHub Actions to commit SHAs
-- [ ] Turn on [CodeQL](https://github.com/github/codeql) code scanning
-- [ ] Turn on Dependabot
-- [ ] Add [Trivy](https://github.com/aquasecurity/trivy) image scanning to CI, pinned to a commit SHA
-- [ ] Scan the git history for secrets once with [TruffleHog](https://github.com/trufflesecurity/trufflehog)
-- [ ] Run a [ZAP](https://github.com/zaproxy/zaproxy) scan
+- [x] Crawler: check every redirect and certificate URL before requesting it, and cap download size
+- [x] Lock Python dependencies and pin GitHub Actions to commit SHAs
+- [x] Turn on [CodeQL](https://github.com/github/codeql) code scanning
+- [x] Turn on Dependabot
+- [x] Add [Trivy](https://github.com/aquasecurity/trivy) image scanning to CI, pinned to a commit SHA
+- [x] Scan the git history for secrets once with [TruffleHog](https://github.com/trufflesecurity/trufflehog)
+- [x] Run a [ZAP](https://github.com/zaproxy/zaproxy) scan
 - [x] Check the token issuer
-- [ ] Add prompt injection tests
+- [x] Add prompt injection tests
 
 ## Contributing and security
 
