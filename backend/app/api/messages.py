@@ -136,10 +136,9 @@ def save_turn(
     accept_language: str | None,
     conv: dict,
 ):
-    decision = quota_mod.check_quota(
-        user_id,
-        quota_mod.rome_today(),
-        quota_mod.SupabaseQuotaStore(db_mod.get_supabase()),
+    day = quota_mod.rome_today()
+    decision = quota_mod.reserve_quota(
+        user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
     )
     if not decision["allowed"]:
         code = _QUOTA_CODES.get(decision["reason"], "quota_global")
@@ -173,17 +172,16 @@ def save_turn(
                 answer = payload["answer"]
                 citations = _jsonable_citations(payload["citations"])
     except Exception:
+        # A client that disconnects is still charged: the model call has already been spent.
+        quota_mod.release_quota(
+            user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
+        )
         yield sse("error", {"code": "upstream", "message": _UPSTREAM})
         return
 
     message = store.insert_message(conversation_id, "assistant", answer, citations)
     title = _title_from_question(content) if conv["title"] == "New chat" else None
     store.touch(conversation_id, title)
-    quota_mod.increment_quota(
-        user_id,
-        quota_mod.rome_today(),
-        quota_mod.SupabaseQuotaStore(db_mod.get_supabase()),
-    )
     yield sse("citations", {"citations": citations})
     yield sse("done", {"message_id": message["id"], "answer": answer})
 

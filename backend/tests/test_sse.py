@@ -86,17 +86,19 @@ def _client(
 
 
 def _patch_quota(monkeypatch, decision: dict, increments: list | None = None) -> None:
-    def check_quota(*_args, **_kwargs):
+    """increments holds the questions still charged when the request ends."""
+
+    def reserve_quota(*args, **kwargs):
+        if increments is not None and decision["allowed"]:
+            increments.append((args, kwargs))
         return decision
 
-    def increment_quota(*args, **kwargs):
+    def release_quota(*_args, **_kwargs):
         if increments is not None:
-            increments.append((args, kwargs))
+            increments.pop()
 
-    monkeypatch.setattr("app.quota.check_quota", check_quota)
-    monkeypatch.setattr("app.quota.increment_quota", increment_quota)
-    monkeypatch.setattr("app.api.messages.check_quota", check_quota, raising=False)
-    monkeypatch.setattr("app.api.messages.increment_quota", increment_quota, raising=False)
+    monkeypatch.setattr("app.quota.reserve_quota", reserve_quota)
+    monkeypatch.setattr("app.quota.release_quota", release_quota)
     monkeypatch.setattr("app.db.get_supabase", lambda: object())
     monkeypatch.setattr("app.api.messages.get_supabase", lambda: object(), raising=False)
 
