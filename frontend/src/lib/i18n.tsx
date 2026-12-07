@@ -240,10 +240,6 @@ const copy: Record<string, { en: string; it: string }> = {
     en: "Sign in and it will be waiting in the question box.",
     it: "Accedi e la troverai nel campo della domanda.",
   },
-  pendingReady: {
-    en: "Your question is ready. Start a new chat to send it.",
-    it: "La tua domanda è pronta. Apri una nuova chat per inviarla.",
-  },
   piiTitle: {
     en: "Check before sending",
     it: "Controlla prima di inviare",
@@ -268,6 +264,8 @@ const copy: Record<string, { en: string; it: string }> = {
     en: "Send anyway",
     it: "Invia comunque",
   },
+  retry: { en: "Try again", it: "Riprova" },
+  showAll: { en: "Show all", it: "Mostra tutto" },
   historyLabel: { en: "Your files", it: "Le tue pratiche" },
   historyEmpty: { en: "No chats yet.", it: "Nessuna chat." },
   renameChat: { en: "Rename", it: "Rinomina" },
@@ -275,7 +273,6 @@ const copy: Record<string, { en: string; it: string }> = {
   stampSaved: { en: "Saved", it: "Salvato" },
   confirmLabel: { en: "Please confirm", it: "Conferma richiesta" },
   counterLabel: { en: "Counter · Sportello", it: "Sportello" },
-  ticketLabel: { en: "New file", it: "Nuova pratica" },
   chatHeading: { en: "Chat", it: "Chat" },
   questionN: { en: "Question no. {n}", it: "Istanza n. {n}" },
   answerLabel: { en: "Answer", it: "Risposta" },

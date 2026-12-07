@@ -11,43 +11,31 @@
   margin: 0 auto;
   text-align: center;
 }
-.counter .note {
+.counter .composer,
+.counter .examples {
+  width: 100%;
   text-align: left;
 }
-.dispenser {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: var(--s4);
+.counter .disclaimer {
+  font-size: var(--fs-label);
+  color: var(--ink-2);
 }
-.slot {
-  width: 240px;
-  height: 10px;
-  background: var(--ink);
-  border-radius: var(--r2);
-  position: relative;
-  z-index: 1;
+.retry {
+  margin-top: var(--s3);
 }
-.slot-mouth {
-  width: 200px;
-  height: 80px;
-  margin-top: -5px;
-  overflow: hidden;
+.answer.is-typing {
+  cursor: pointer;
 }
-.ticket {
-  height: 72px;
-  padding: var(--s3) var(--s3) var(--s1);
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  font-family: var(--font-type);
-  text-align: center;
-  animation: ticket-out var(--d-slip) var(--e-out) both;
-}
-.ticket b {
+.skip-btn {
   display: block;
-  font-size: var(--fs-title);
+  margin: var(--s2) 0 0 auto;
+  padding: var(--s1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  text-decoration: underline;
 }
-
 /* ---------- conversation ---------- */
 .chat {
   flex: 1;
