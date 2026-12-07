@@ -82,32 +82,36 @@ def test_load_sources_batch_a_official_catalog_returns_thirteen():
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
 
 
-def test_load_sources_batch_b_official_catalog_returns_five():
+def test_load_sources_batch_b_official_catalog_returns_six():
     expected_ids = {
         "agenzia-entrate",
         "inps",
         "inail",
         "sistema-ts",
         "lavoro",
+        "agenzia-codice-fiscale",
     }
     sources = load_sources("b")
-    assert len(sources) == 5
+    assert len(sources) == 6
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "b" for s in sources)
 
 
-def test_load_sources_batch_c_official_catalog_returns_seven():
+def test_load_sources_batch_c_official_catalog_returns_ten():
     expected_ids = {
         "giustizia",
-        "anpr-famiglia",
+        "inps-assegno-unico",
         "registro-imprese",
         "cimea",
         "mur",
         "automobilista",
         "locazione",
+        "mit-patente",
+        "universitaly",
+        "unica-iscrizioni",
     }
     sources = load_sources("c")
-    assert len(sources) == 7
+    assert len(sources) == 10
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "c" for s in sources)
 
@@ -211,3 +215,9 @@ def test_discover_keyword_match_is_case_insensitive():
     html = '<a href="https://www.poliziadistato.it/page">PERMESSO</a>'
     found = discover(html, page_url, source, set())
     assert found == ["https://www.poliziadistato.it/page"]
+
+
+def test_discover_does_not_follow_links_to_laws():
+    html = '<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992;91">permesso</a>'
+    page_url = "https://www.poliziadistato.it/articolo/225"
+    assert discover(html, page_url, _discover_source(), set()) == []

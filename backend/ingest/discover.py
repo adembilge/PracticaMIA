@@ -3,6 +3,7 @@ from urllib.parse import urldefrag, urljoin
 
 from ingest.fetch import FORBIDDEN_URL_SUBSTRING, host_allowed
 from ingest.models import SourceSpec
+from ingest.normattiva import is_act_url
 
 
 class _AnchorParser(HTMLParser):
@@ -63,6 +64,9 @@ def discover(html: str, page_url: str, source: SourceSpec, seen: set[str]) -> li
         if FORBIDDEN_URL_SUBSTRING in absolute:
             continue
         if not host_allowed(absolute):
+            continue
+        # A law is read in full, so only the ones listed in the catalog are taken.
+        if is_act_url(absolute):
             continue
         if not _keyword_match(absolute, text, source.keywords):
             continue

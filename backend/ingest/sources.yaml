@@ -57,7 +57,7 @@ sources:
 
   - id: normattiva-tu-immigrazione
     topic: immigrazione
-    name: normattiva tu immigrazione
+    name: D.lgs. 286/1998 - Testo unico immigrazione
     batch: a
     max_pages: 30
     portal_url: https://www.normattiva.it/
@@ -97,7 +97,7 @@ sources:
 
   - id: normattiva-cittadinanza
     topic: cittadinanza
-    name: normattiva cittadinanza
+    name: Legge 91/1992 - Cittadinanza italiana
     batch: a
     max_pages: 30
     portal_url: https://www.normattiva.it/
@@ -124,7 +124,7 @@ sources:
 
   - id: normattiva-anagrafe-regolamento
     topic: anagrafe
-    name: normattiva anagrafe regolamento
+    name: DPR 223/1989 - Regolamento anagrafico
     batch: a
     max_pages: 30
     portal_url: https://www.normattiva.it/
@@ -137,7 +137,7 @@ sources:
 
   - id: normattiva-autocertificazione
     topic: anagrafe
-    name: normattiva autocertificazione
+    name: DPR 445/2000 - Documentazione amministrativa
     batch: a
     max_pages: 30
     portal_url: https://www.normattiva.it/
@@ -255,26 +255,23 @@ sources:
     max_pages: 30
     portal_url: https://www.giustizia.it/
     urls:
-      - https://www.giustizia.it/
+      - https://www.giustizia.it/giustizia/page/it/casellario_giudiziale
+      - https://www.giustizia.it/giustizia/page/it/patrocinio_a_spese_dello_stato_nei_giudizi_civili_e_amministrativi
+      - https://www.giustizia.it/giustizia/page/it/patrocinio_a_spese_dello_stato_nei_giudizi_penali
     keywords:
       - patrocinio
       - casellario
-      - notifica
-      - processo
 
-  - id: anpr-famiglia
+  - id: inps-assegno-unico
     topic: famiglia
-    name: ANPR stato civile
+    name: INPS Assegno unico
     batch: c
-    max_pages: 30
-    portal_url: https://www.anagrafenazionale.interno.it/area-cittadino/
+    max_pages: 5
+    portal_url: https://www.inps.it/
     urls:
-      - https://www.anagrafenazionale.interno.it/area-cittadino/
+      - https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.assegno-unico-e-universale-per-i-figli-a-carico-55984.assegno-unico-e-universale-per-i-figli-a-carico.html
     keywords:
-      - matrimonio
-      - nascita
-      - stato civile
-      - unione
+      - assegno-unico
 
   - id: registro-imprese
     topic: impresa
@@ -342,3 +339,48 @@ sources:
       - registrazione
       - cedolare
       - contratto
+
+  - id: agenzia-codice-fiscale
+    topic: fisco
+    name: Codice fiscale per stranieri
+    batch: b
+    max_pages: 5
+    portal_url: https://www.agenziaentrate.gov.it/portale/mini-guida-codice-fiscale-per-stranieri
+    urls:
+      - https://www.agenziaentrate.gov.it/portale/documents/20143/233505/Folder_CodiceFiscaleStranieri_08+03+23.pdf/218dc638-ced1-3b2d-f5f2-912686b1f7fe
+      - https://www.agenziaentrate.gov.it/portale/documents/20143/233505/Folder_CodiceFiscaleStranieri_ING.pdf/23b9c5b2-4713-155c-9e18-07e60798dbfa
+    keywords:
+      - codice-fiscale-per-stranieri
+
+  - id: mit-patente
+    topic: mobilita
+    name: MIT conversione patente estera
+    batch: c
+    max_pages: 5
+    portal_url: https://www.mit.gov.it/conversione-patente-estera
+    urls:
+      - https://www.mit.gov.it/come-fare-per/patenti-mezzi-e-abilitazioni/patenti-mezzi-stradali/conversione-patente-estera
+    keywords:
+      - conversione-patente
+
+  - id: universitaly
+    topic: istruzione
+    name: Universitaly studenti stranieri
+    batch: c
+    max_pages: 5
+    portal_url: https://www.universitaly.it/studenti-stranieri
+    urls:
+      - https://www.universitaly.it/studenti-stranieri
+    keywords:
+      - studenti-stranieri
+
+  - id: unica-iscrizioni
+    topic: istruzione
+    name: Unica iscrizioni scolastiche
+    batch: c
+    max_pages: 10
+    portal_url: https://unica.istruzione.gov.it/it/orientamento/iscrizioni
+    urls:
+      - https://unica.istruzione.gov.it/it/orientamento/iscrizioni
+    keywords:
+      - guida-alle-iscrizioni

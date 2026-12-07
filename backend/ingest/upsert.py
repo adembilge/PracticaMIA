@@ -10,10 +10,10 @@ from ingest.models import SourceSpec
 Outcome = Literal["inserted", "unchanged", "skipped"]
 
 # Sites answer a blocked request with status 200 and a page of menus under one of these titles.
-_BLOCKED_TITLES = {"accesso negato", "access denied"}
+BLOCKED_TITLES = {"accesso negato", "access denied"}
 
 
-def _content_hash(text: str) -> str:
+def text_hash(text: str) -> str:
     normalized = " ".join(text.split())
     return hashlib.sha256(normalized.encode()).hexdigest()
 
@@ -32,13 +32,13 @@ def upsert_document(
     *,
     count_chunks: Callable[[], int] | None = None,
 ) -> Outcome:
-    if len(text.split()) < 200 or title.strip().casefold() in _BLOCKED_TITLES:
+    if len(text.split()) < 200 or title.strip().casefold() in BLOCKED_TITLES:
         return "skipped"
 
     if count_chunks is not None and count_chunks() >= 20000:
         return "skipped"
 
-    content_hash = _content_hash(text)
+    content_hash = text_hash(text)
     existing = store.find_document(url)
     if (
         existing is not None

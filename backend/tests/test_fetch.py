@@ -49,6 +49,9 @@ def test_allowed_host_suffixes_match_controller_resolution():
         "ilportaledellautomobilista.it",
         "anagrafenazionale.interno.it",
         "dlci.interno.it",
+        "mit.gov.it",
+        "universitaly.it",
+        "unica.istruzione.gov.it",
     )
 
 
