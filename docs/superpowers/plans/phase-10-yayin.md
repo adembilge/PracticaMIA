@@ -173,33 +173,33 @@ git commit -m "feat: recrawl batch A and wake the service every Monday"
 
 ### Task 10.4: Tarayıcı senaryosu
 
-Kod commit’i yok. Üretim URL’sinde iki hesapla yapılır.
+Kod commit’i yok. Üretim URL’sinde iki hesapla yapılır. Üretim olmadığı için 2026-12-07’de yerel imajda (`localhost:8080`) yapıldı; Adım 5 dar ekranı 390 px’lik iframe ile, Adım 3 için A’nın sohbetine B’nin anahtarıyla erişimin 404 vermesi ile doğrulandı.
 
-- [ ] **Step 1: Hesap A**
+- [x] **Step 1: Hesap A**
 
 Kayıt ol. E-postayı doğrula. Gir. Boş sohbette `How do I renew a residence permit?` düğmesine tıkla. Akan metin bitsin. En az bir kart açılsın. Kartın hostu izin listesinde olsun. Sayfayı yenile. Aynı sohbet ve kart duruyor olsun.
 
-- [ ] **Step 2: Geçmiş**
+- [x] **Step 2: Geçmiş**
 
 `Come cambio residenza?` gönder. Yeni sohbet aç. Kenar çubuğunda iki satır olsun. Birini yeniden adlandır, yenile, ad duruyor olsun. Diğerini sil, listeden kalksın.
 
-- [ ] **Step 3: Hesap B**
+- [x] **Step 3: Hesap B**
 
 Başka bir tarayıcı profilinde ikinci hesap aç. A’nın sohbet başlığı listede olmasın.
 
-- [ ] **Step 4: Kaynaklar ve gizlilik**
+- [x] **Step 4: Kaynaklar ve gizlilik**
 
 Kaynaklar sayfasında A, B ve C grupları ve en az bir tarih görünsün. Gizlilik metni permit numarası yapıştırmamayı söylesin.
 
-- [ ] **Step 5: Dar ekran**
+- [x] **Step 5: Dar ekran**
 
 Görünümü `390x844` yap. Kenar çubuğu kapalı gelsin. Menüden sohbet seçilebilsin. Composer görünür kalsın ve bir soru gönderilebilsin.
 
-- [ ] **Step 6: Red yolları**
+- [x] **Step 6: Red yolları**
 
 Oturumu kapatıp `/app` aç. Giriş sayfasına dönsün. Kota için test hesabında `usage_daily.request_count` değerini `15` yap ve bir soru gönder. Ekranda yarın yeniden deneme cümlesi görünsün. Yeni asistan satırı oluşmasın.
 
-- [ ] **Step 7: Hesap silme**
+- [x] **Step 7: Hesap silme**
 
 Hesap B’yi diyalogdan sil. Aynı e-posta ile giriş olmasın. Supabase’de B’nin `conversations` satırı kalmasın.
 
@@ -211,5 +211,5 @@ Hesap B’yi diyalogdan sil. Aynı e-posta ile giriş olmasın. Supabase’de B�
 - [ ] `gcloud run services describe practica-mia --region europe-west1` içinde `maxScale` `2` olur.
 - [ ] Haftalık iş elle çalıştırmada yeşildir.
 - [ ] Task 10.4 adımlarının her biri üretimde görülmüştür.
-- [ ] `git status` içinde `.env` ve `.env.production` yoktur.
-- [ ] Depo metninde servis rolü yoktur: `Select-String -Path . -Pattern "service_role" -Exclude *.md` uygulama kodunda eşleşme vermez. Eşleşme yalnız ortam örneğindeki boş anahtar adında durabilir. Değer satırı boş olmalıdır.
+- [x] `git status` içinde `.env` ve `.env.production` yoktur.
+- [x] Depo metninde servis rolü yoktur: `Select-String -Path . -Pattern "service_role" -Exclude *.md` uygulama kodunda eşleşme vermez. Eşleşme yalnız ortam örneğindeki boş anahtar adında durabilir. Değer satırı boş olmalıdır.
