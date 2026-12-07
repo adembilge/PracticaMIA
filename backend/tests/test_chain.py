@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-from ingest.chain import build_context, issued_by_trusted_root
+from ingest.chain import build_context, issued_by_trusted_root, public_url
 
 
 def test_context_trusts_only_the_certifi_bundle():
@@ -40,3 +40,23 @@ def test_self_signed_certificate_is_not_a_trusted_issuer():
         .sign(key, hashes.SHA256())
     )
     assert issued_by_trusted_root(certificate) is False
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1/ca.crt",
+        "http://169.254.169.254/latest/meta-data",
+        "http://10.0.0.5/ca.crt",
+        "http://[::1]/ca.crt",
+        "http://93.184.215.14:8080/ca.crt",
+        "http://user@93.184.215.14/ca.crt",
+        "file:///etc/passwd",
+    ],
+)
+def test_certificate_url_must_be_public(url: str):
+    assert public_url(url) is False
+
+
+def test_public_certificate_url_is_accepted():
+    assert public_url("http://93.184.215.14/ca.crt") is True

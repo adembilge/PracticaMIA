@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import NamedTuple
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -31,6 +32,7 @@ ALLOWED_HOST_SUFFIXES: tuple[str, ...] = (
 USER_AGENT = "PracticaMIA-bot/0.1 (public administration study assistant)"
 TIMEOUT_SECONDS = 20
 MAX_REDIRECTS = 3
+MAX_BODY_BYTES = 20 * 1024 * 1024
 FORBIDDEN_URL_SUBSTRING = "0554_initaliainregola"
 
 
@@ -40,6 +42,55 @@ class FetchResult(BaseModel):
     content_type: str
     body: bytes
     skipped_reason: str | None
+
+
+class BlockedURL(Exception):
+    """A URL, or a redirect target, failed the check and was not requested."""
+
+
+class TooLarge(Exception):
+    """The response body went over the size limit."""
+
+
+class Download(NamedTuple):
+    url: str
+    status: int
+    content_type: str
+    body: bytes
+
+
+def get_checked(
+    client: httpx.Client,
+    url: str,
+    *,
+    allowed: Callable[[str], bool],
+    max_bytes: int = MAX_BODY_BYTES,
+    headers: dict[str, str] | None = None,
+) -> Download:
+    """GET that checks every hop before requesting it and caps the decoded body."""
+    request = client.build_request("GET", url, headers=headers, timeout=TIMEOUT_SECONDS)
+    for _ in range(MAX_REDIRECTS + 1):
+        if not allowed(str(request.url)):
+            raise BlockedURL(str(request.url))
+        response = client.send(request, stream=True, follow_redirects=False)
+        try:
+            if response.next_request is not None:
+                request = response.next_request
+                continue
+            body = bytearray()
+            for piece in response.iter_bytes(65536):
+                body += piece
+                if len(body) > max_bytes:
+                    raise TooLarge(str(request.url))
+            return Download(
+                url=str(request.url),
+                status=response.status_code,
+                content_type=response.headers.get("content-type", ""),
+                body=bytes(body),
+            )
+        finally:
+            response.close()
+    raise httpx.TooManyRedirects("too many redirects", request=request)
 
 
 def robots_parser(status_code: int, body: str) -> RobotFileParser | None:
@@ -61,7 +112,10 @@ def robots_parser(status_code: int, body: str) -> RobotFileParser | None:
 def host_allowed(url: str) -> bool:
     if FORBIDDEN_URL_SUBSTRING in url:
         return False
-    host = (urlparse(url).hostname or "").casefold()
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return False
+    host = (parsed.hostname or "").casefold()
     for suffix in ALLOWED_HOST_SUFFIXES:
         s = suffix.casefold()
         if host == s or host.endswith("." + s):
@@ -103,43 +157,35 @@ def fetch_url(
         sleep(wait_until - current)
         current = now()
 
-    response = client.get(
-        url,
-        headers={"User-Agent": USER_AGENT},
-        timeout=TIMEOUT_SECONDS,
-    )
-    host_next[host] = current + 1.0
-
-    final_url = str(response.url)
-    if not host_allowed(final_url):
+    try:
+        response = get_checked(
+            client,
+            url,
+            allowed=host_allowed,
+            headers={"User-Agent": USER_AGENT},
+        )
+    except BlockedURL:
         return _skip(url, "host")
+    except TooLarge:
+        return _skip(url, "size")
+    finally:
+        host_next[host] = current + 1.0
 
-    final_path = urlparse(final_url).path.casefold()
+    media = _media_type(response.content_type)
+    final_path = urlparse(response.url).path.casefold()
     if "login" in final_path or "accedi" in final_path:
-        return FetchResult(
-            url=url,
-            status=response.status_code,
-            content_type=_media_type(response.headers.get("content-type", "")),
-            body=b"",
-            skipped_reason="login",
-        )
-
-    media = _media_type(response.headers.get("content-type", ""))
-    if media.casefold() not in ("text/html", "application/pdf"):
-        return FetchResult(
-            url=url,
-            status=response.status_code,
-            content_type=media,
-            body=b"",
-            skipped_reason="type",
-        )
+        reason = "login"
+    elif media.casefold() not in ("text/html", "application/pdf"):
+        reason = "type"
+    else:
+        reason = None
 
     return FetchResult(
         url=url,
-        status=response.status_code,
+        status=response.status,
         content_type=media,
-        body=response.content,
-        skipped_reason=None,
+        body=b"" if reason else response.body,
+        skipped_reason=reason,
     )
 
 

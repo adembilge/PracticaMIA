@@ -1,7 +1,9 @@
+import ipaddress
 import socket
 import ssl
 import warnings
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import certifi
 import httpx
@@ -11,7 +13,9 @@ from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.serialization import Encoding
 from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
 
-from ingest.fetch import MAX_REDIRECTS, TIMEOUT_SECONDS
+from ingest.fetch import TIMEOUT_SECONDS, BlockedURL, TooLarge, get_checked
+
+MAX_CERTIFICATE_BYTES = 64 * 1024
 
 _ROOTS: list[x509.Certificate] | None = None
 
@@ -26,8 +30,8 @@ def open_client() -> httpx.Client:
     context = build_context()
     return httpx.Client(
         transport=ChainCompletingTransport(context),
-        follow_redirects=True,
-        max_redirects=MAX_REDIRECTS,
+        # get_checked follows redirects itself, one checked hop at a time.
+        follow_redirects=False,
         timeout=TIMEOUT_SECONDS,
     )
 
@@ -140,13 +144,38 @@ def _issuer_uris(leaf: x509.Certificate) -> list[str]:
     return uris
 
 
+def public_url(url: str) -> bool:
+    """True for a plain web URL whose host resolves only to public addresses.
+
+    The issuer URL comes from a certificate that is not verified yet, so it must
+    not be able to point the crawler at the machine or network it runs in.
+    """
+    try:
+        parsed = urlsplit(url)
+        if parsed.scheme not in ("http", "https") or parsed.username or parsed.password:
+            return False
+        if parsed.port not in (None, 80, 443) or not parsed.hostname:
+            return False
+        found = socket.getaddrinfo(parsed.hostname, None, type=socket.SOCK_STREAM)
+        addresses = [ipaddress.ip_address(entry[4][0]) for entry in found]
+    except (OSError, ValueError):
+        return False
+    return bool(addresses) and all(
+        address.is_global and not address.is_multicast for address in addresses
+    )
+
+
 def _download_certificate(uri: str) -> x509.Certificate | None:
     try:
-        response = httpx.get(uri, timeout=TIMEOUT_SECONDS, follow_redirects=True)
-        response.raise_for_status()
-    except httpx.HTTPError:
+        with httpx.Client() as client:
+            response = get_checked(
+                client, uri, allowed=public_url, max_bytes=MAX_CERTIFICATE_BYTES
+            )
+    except (httpx.HTTPError, httpx.InvalidURL, BlockedURL, TooLarge):
         return None
-    payload = response.content
+    if response.status != 200:
+        return None
+    payload = response.body
     try:
         if b"-----BEGIN" in payload:
             return x509.load_pem_x509_certificate(payload)

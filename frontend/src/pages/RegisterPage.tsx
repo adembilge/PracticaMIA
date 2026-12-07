@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Alert } from "../components/Alert";
+import { useCaptcha } from "../components/Captcha";
 import { EmailField, PasswordField, SentReceipt } from "../components/Fields";
 import { PublicFrame } from "../components/PublicFrame";
 import { TransitionLink } from "../components/TransitionLink";
@@ -8,6 +9,7 @@ import { supabase } from "../lib/supabase";
 
 export function RegisterPage() {
   const { t } = useI18n();
+  const captcha = useCaptcha();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showBadCredentials, setShowBadCredentials] = useState(false);
@@ -19,8 +21,13 @@ export function RegisterPage() {
     setShowBadCredentials(false);
     setShowCheckEmail(false);
     setSubmitting(true);
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { captchaToken: captcha.token },
+    });
     setSubmitting(false);
+    captcha.reset();
     if (error) {
       setShowBadCredentials(true);
       return;
@@ -41,7 +48,8 @@ export function RegisterPage() {
             onChange={setPassword}
             autoComplete="new-password"
           />
-          <button type="submit" className="seal block" disabled={submitting}>
+          {captcha.widget}
+          <button type="submit" className="seal block" disabled={submitting || captcha.blocked}>
             {t("createAccount")}
           </button>
           {showBadCredentials ? <Alert>{t("badCredentials")}</Alert> : null}

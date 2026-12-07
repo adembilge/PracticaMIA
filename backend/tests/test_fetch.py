@@ -5,6 +5,7 @@ import pytest
 
 from ingest.fetch import (
     ALLOWED_HOST_SUFFIXES,
+    MAX_BODY_BYTES,
     MAX_REDIRECTS,
     TIMEOUT_SECONDS,
     USER_AGENT,
@@ -109,7 +110,7 @@ def test_fetch_skips_when_redirect_leaves_allowed_host():
     )
     assert result.skipped_reason == "host"
     assert result.body == b""
-    assert call_count >= 1
+    assert call_count == 1  # the redirect target is never requested
 
 
 def test_fetch_blocks_disallowed_host_without_http_call():
@@ -375,3 +376,51 @@ def test_robots_200_still_applies_disallow():
     assert parser is not None
     assert parser.can_fetch(USER_AGENT, "https://www.salute.gov.it/secret") is False
     assert parser.can_fetch(USER_AGENT, "https://www.salute.gov.it/public") is True
+
+def _fetch(handler) -> FetchResult:
+    return fetch_url(
+        "https://www.poliziadistato.it/start",
+        httpx.Client(transport=httpx.MockTransport(handler)),
+        robots_for=lambda _host: robots_parser(404, ""),
+        now=lambda: 0.0,
+        host_next={},
+        sleep=lambda _s: None,
+    )
+
+
+def test_fetch_follows_a_redirect_between_allowed_hosts():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/start":
+            return httpx.Response(302, headers={"location": "/end"})
+        return httpx.Response(200, content=b"<p/>", headers={"content-type": "text/html"})
+
+    assert _fetch(handler).body == b"<p/>"
+
+
+def test_fetch_stops_after_the_redirect_limit():
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(302, headers={"location": "/again"})
+
+    with pytest.raises(httpx.TooManyRedirects):
+        _fetch(handler)
+    assert len(calls) == MAX_REDIRECTS + 1
+
+
+def test_fetch_caps_the_download_size():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            content=b"x" * (MAX_BODY_BYTES + 1),
+            headers={"content-type": "application/pdf"},
+        )
+
+    result = _fetch(handler)
+    assert result.skipped_reason == "size"
+    assert result.body == b""
+
+
+def test_host_allowed_rejects_other_schemes():
+    assert host_allowed("ftp://www.inps.it/a") is False

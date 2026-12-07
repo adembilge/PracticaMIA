@@ -28,6 +28,17 @@ Follow [Getting started](README.md#getting-started) in the README.
 
 `main` is protected: changes arrive through pull requests and CI has to pass.
 
+## Python dependencies
+
+CI and the image install exact, hashed versions. After editing `backend/pyproject.toml`, regenerate
+both files with [uv](https://docs.astral.sh/uv/):
+
+```bash
+cd backend
+uv pip compile pyproject.toml --universal --python-version 3.12 --generate-hashes -o requirements.txt
+uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 --generate-hashes -c requirements.txt -o requirements-dev.txt
+```
+
 ## Adding a source
 
 Sources live in [`backend/ingest/sources.yaml`](backend/ingest/sources.yaml). Only official public

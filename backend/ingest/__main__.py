@@ -16,10 +16,11 @@ from ingest.discover import discover
 from ingest.extract import extract_html, extract_pdf
 from ingest.chain import open_client
 from ingest.fetch import (
-    TIMEOUT_SECONDS,
     USER_AGENT,
     FetchResult,
     fetch_url,
+    get_checked,
+    host_allowed,
     robots_parser,
 )
 from ingest.models import SourceSpec
@@ -255,12 +256,14 @@ def _build_fetch(client: httpx.Client) -> Callable[[str], FetchResult]:
         if host not in robots_cache:
             robots_url = f"https://{host}/robots.txt"
             try:
-                response = client.get(
+                response = get_checked(
+                    client,
                     robots_url,
+                    allowed=host_allowed,
                     headers={"User-Agent": USER_AGENT},
-                    timeout=TIMEOUT_SECONDS,
                 )
-                robots_cache[host] = robots_parser(response.status_code, response.text)
+                text = response.body.decode("utf-8", errors="replace")
+                robots_cache[host] = robots_parser(response.status, text)
             except Exception:
                 robots_cache[host] = None
         return robots_cache[host]

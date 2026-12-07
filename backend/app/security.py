@@ -6,10 +6,15 @@ from app.config import get_settings
 MAX_BODY_BYTES = 64 * 1024
 
 
+# Turnstile, the sign-in CAPTCHA, loads a script and a frame from this origin.
+_CAPTCHA = "https://challenges.cloudflare.com"
+
+
 def _headers() -> list[tuple[bytes, bytes]]:
     connect = " ".join(filter(None, ["'self'", get_settings().supabase_url.rstrip("/")]))
     policy = (
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        f"default-src 'self'; script-src 'self' {_CAPTCHA}; frame-src {_CAPTCHA}; "
+        "style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; font-src 'self' data:; "
         f"connect-src {connect}; "
         "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
@@ -20,6 +25,7 @@ def _headers() -> list[tuple[bytes, bytes]]:
         (b"x-content-type-options", b"nosniff"),
         (b"x-frame-options", b"DENY"),
         (b"referrer-policy", b"strict-origin-when-cross-origin"),
+        (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
     ]
 
 
