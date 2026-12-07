@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 type Lang = "en" | "it";
 const KEY = "practica.lang";
@@ -56,6 +56,86 @@ const copy: Record<string, { en: string; it: string }> = {
   cancel: { en: "Cancel", it: "Annulla" },
   menu: { en: "Menu", it: "Menu" },
   close: { en: "Close", it: "Chiudi" },
+  skipToContent: { en: "Skip to content", it: "Vai al contenuto" },
+  loading: { en: "Loading", it: "Caricamento" },
+  language: { en: "Language", it: "Lingua" },
+  coverLabel: { en: "Case file · Fascicolo", it: "Fascicolo" },
+  heroTitle: {
+    en: "Italian paperwork, answered from the official page.",
+    it: "Burocrazia italiana, con la pagina ufficiale accanto.",
+  },
+  heroLead: {
+    en: "Ask in English or Italian. Each source behind an answer comes with its link.",
+    it: "Chiedi in italiano o in inglese. Ogni fonte di una risposta ha il suo link.",
+  },
+  topicIndexTitle: { en: "Subject index", it: "Indice delle materie" },
+  noticeLabel: { en: "Please note", it: "Avvertenza" },
+  "topic.immigrazione": { en: "Immigration", it: "Immigrazione" },
+  "topic.cittadinanza": { en: "Citizenship", it: "Cittadinanza" },
+  "topic.anagrafe": { en: "Civil registry", it: "Anagrafe" },
+  "topic.identita_digitale": { en: "Digital identity", it: "Identità digitale" },
+  "topic.lavoro_previdenza": { en: "Work and welfare", it: "Lavoro e previdenza" },
+  "topic.fisco": { en: "Tax", it: "Fisco" },
+  "topic.sanita": { en: "Health care", it: "Sanità" },
+  "topic.giustizia": { en: "Justice", it: "Giustizia" },
+  "topic.famiglia": { en: "Family", it: "Famiglia" },
+  "topic.impresa": { en: "Business", it: "Impresa" },
+  "topic.istruzione": { en: "Education", it: "Istruzione" },
+  "topic.mobilita": { en: "Driving and vehicles", it: "Mobilità" },
+  "topic.casa": { en: "Housing", it: "Casa" },
+  showPassword: { en: "Show password", it: "Mostra la password" },
+  hidePassword: { en: "Hide password", it: "Nascondi la password" },
+  signingIn: { en: "Signing in", it: "Accesso in corso" },
+  checkEmailHint: {
+    en: "Open the link we sent to continue.",
+    it: "Apri il link che abbiamo inviato per continuare.",
+  },
+  stampSent: { en: "Sent", it: "Inviato" },
+  forgotLead: {
+    en: "Enter your email to receive a reset link.",
+    it: "Inserisci la tua email per ricevere il link di ripristino.",
+  },
+  privacyLabel: { en: "Information notice", it: "Informativa" },
+  historyLabel: { en: "Your files", it: "Le tue pratiche" },
+  historyEmpty: { en: "No chats yet.", it: "Nessuna chat." },
+  renameChat: { en: "Rename", it: "Rinomina" },
+  renameFailed: { en: "The name was not saved.", it: "Il nome non è stato salvato." },
+  stampSaved: { en: "Saved", it: "Salvato" },
+  confirmLabel: { en: "Please confirm", it: "Conferma richiesta" },
+  counterLabel: { en: "Counter · Sportello", it: "Sportello" },
+  ticketLabel: { en: "New file", it: "Nuova pratica" },
+  chatHeading: { en: "Chat", it: "Chat" },
+  questionN: { en: "Question no. {n}", it: "Istanza n. {n}" },
+  answerLabel: { en: "Answer", it: "Risposta" },
+  answerReady: { en: "The answer is ready.", it: "La risposta è pronta." },
+  stampSource: { en: "source cited", it: "fonte citata" },
+  stampSources: { en: "sources cited", it: "fonti citate" },
+  queueLabel: { en: "Looking up official pages", it: "Consulto le pagine ufficiali" },
+  closedSign: { en: "Closed", it: "Chiuso" },
+  examplesLabel: { en: "Pre-printed questions", it: "Domande prestampate" },
+  questionLabel: { en: "Your question", it: "La tua domanda" },
+  composerHint: {
+    en: "Enter to send · Shift+Enter for a new line",
+    it: "Invio per spedire · Maiusc+Invio per andare a capo",
+  },
+  retrievedOn: { en: "Retrieved", it: "Acquisito il" },
+  officialPortal: { en: "Official portal", it: "Portale ufficiale" },
+  opensNewTab: { en: "(opens in a new tab)", it: "(si apre in una nuova scheda)" },
+  sourcesSummary: { en: "Sources: {n} · Subjects: {m}", it: "Fonti: {n} · Materie: {m}" },
+  sourcesLead: {
+    en: "The official sites that answers are drawn from.",
+    it: "I siti ufficiali da cui vengono le risposte.",
+  },
+  statusOk: { en: "Indexed", it: "Acquisita" },
+  statusPending: { en: "Pending", it: "In attesa" },
+  statusError: { en: "Failed", it: "Errore" },
+  lastCrawled: { en: "Read on", it: "Letta il" },
+  neverCrawled: { en: "Not read yet", it: "Non ancora letta" },
+  accountLabel: { en: "User record", it: "Scheda utente" },
+  deleteLead: {
+    en: "Deleting the account also deletes every chat. This cannot be undone.",
+    it: "Eliminando l'account si eliminano anche tutte le chat. L'azione è definitiva.",
+  },
 };
 
 const I18nContext = createContext<{
@@ -79,6 +159,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     }),
     [lang],
   );
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

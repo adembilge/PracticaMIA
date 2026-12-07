@@ -1,0 +1,122 @@
+.sheet {
+  background-color: var(--sheet);
+  background-image: var(--grain-soft);
+  box-shadow: var(--sh-paper);
+}
+.sheet--pile {
+  border: 1px solid var(--rule);
+  box-shadow: var(--sh-pile);
+}
+
+/* carta uso bollo: 28px rulings and a pale margin line */
+.ruled {
+  --margin: 47px;
+  padding: var(--s4) var(--s5) var(--s4) 64px;
+  line-height: 28px;
+  background-image: linear-gradient(
+      90deg,
+      transparent var(--margin),
+      #d8b9ab var(--margin) calc(var(--margin) + 1px),
+      transparent calc(var(--margin) + 1px)
+    ),
+    repeating-linear-gradient(to bottom, transparent 0 27px, #dfe3e6 27px 28px);
+  background-position: 0 var(--s4);
+}
+@media (max-width: 500px) {
+  .ruled {
+    --margin: 23px;
+    padding-left: 34px;
+    padding-right: var(--s4);
+  }
+}
+
+.perf-top {
+  -webkit-mask: radial-gradient(4px at 50% 0, #0000 97%, #000) 50% 0 / 12px 100% repeat-x;
+  mask: radial-gradient(4px at 50% 0, #0000 97%, #000) 50% 0 / 12px 100% repeat-x;
+}
+.perf-stub {
+  align-self: stretch;
+  width: 4px;
+  flex: none;
+  background: radial-gradient(circle, var(--rule-strong) 1.2px, transparent 1.8px) 50% 0 / 4px 8px repeat-y;
+}
+.perf-rule {
+  height: 4px;
+  border: 0;
+  margin: var(--s5) 0;
+  background: radial-gradient(circle, var(--rule-strong) 1px, transparent 1.5px) 0 50% / 8px 4px repeat-x;
+}
+
+/* marca da bollo */
+.marca-wrap {
+  display: inline-block;
+  flex: none;
+  filter: drop-shadow(0 1px 1px rgb(28 25 21 / 0.3));
+}
+.marca {
+  --r: 2.2px;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: calc(var(--size) * 1.2);
+  background-color: var(--sheet);
+  background-image: repeating-radial-gradient(
+    circle at 50% 130%,
+    transparent 0 3px,
+    rgb(47 63 122 / 0.18) 3px 4px
+  );
+  color: var(--timbro);
+  -webkit-mask: radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) /
+      calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask: radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) /
+      calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+.marca b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--size) * 0.44);
+  line-height: 1;
+}
+.marca small {
+  font-family: var(--font-type);
+  font-size: calc(var(--size) * 0.12);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.stamp {
+  display: inline-block;
+  flex: none;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+  color: var(--timbro);
+  overflow: visible;
+}
+.stamp text {
+  font-family: var(--font-type);
+  font-weight: 700;
+  text-transform: uppercase;
+  fill: currentColor;
+}
+.stamp--ok {
+  color: var(--bollo);
+}
+.stamp--muted {
+  color: var(--ink-2);
+}
+.stamp--alert {
+  color: var(--alert-ink);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: none;
+}

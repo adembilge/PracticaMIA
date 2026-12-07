@@ -1,0 +1,68 @@
+:root {
+  /* paper stays paper: "only" also opts out of the browser's forced dark mode */
+  color-scheme: only light;
+
+  --desk: #f4f0e6;
+  --sheet: #fffdf8;
+  --folder: #e8dcc2;
+  --folder-hi: #f0e6d0;
+  --ink: #1c1915;
+  --ink-2: #4f473d;
+  --ink-3: #6b6255;
+  /* seal red is reserved for the single primary button on a screen */
+  --seal: #8c2f2f;
+  --seal-press: #74241f;
+  --timbro: #2f3f7a;
+  --bollo: #2e5a4c;
+  --alert-ink: #7a3d0c;
+  --alert-bg: #f6e6d4;
+  --led-bg: #1c1915;
+  --led: #e8b04a;
+  --rule: #d9d0c1;
+  --rule-strong: #8a7f70;
+
+  --font-display: "Bodoni Moda Variable", Didot, "Bodoni 72", serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-type: "Courier Prime", "Courier New", monospace;
+
+  --fs-label: 0.8125rem;
+  --fs-meta: 0.9375rem;
+  --fs-body: 1.0625rem;
+  --fs-title: 1.25rem;
+  --fs-h2: 1.625rem;
+  --fs-h1: 2.125rem;
+  --fs-display: clamp(2.125rem, 5vw, 3.5rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+
+  --r1: 2px;
+  --r2: 3px;
+
+  --sh-paper: 0 1px 0 rgb(28 25 21 / 0.06), 0 2px 6px -2px rgb(28 25 21 / 0.12);
+  --sh-lift: 0 1px 0 rgb(28 25 21 / 0.05), 0 12px 24px -12px rgb(28 25 21 / 0.3);
+  --sh-pile: 3px 3px 0 -1px var(--sheet), 3px 3px 0 0 var(--rule),
+    6px 6px 0 -1px var(--sheet), 6px 6px 0 0 var(--rule);
+
+  --sidebar: 280px;
+
+  --d-press: 120ms;
+  --d-quick: 200ms;
+  --d-slip: 320ms;
+  --d-turn: 420ms;
+  --d-swing: 900ms;
+  --e-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --e-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --e-stamp: cubic-bezier(0.3, 1.45, 0.45, 1);
+  --e-paper: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

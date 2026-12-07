@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="8" y="3" width="48" height="58" fill="#fffdf8" stroke="#2f3f7a" stroke-width="4" stroke-dasharray="5 3"/>
+  <text x="32" y="43" text-anchor="middle" font-family="Didot, Georgia, serif" font-weight="700" font-size="28" fill="#2f3f7a">PM</text>
+</svg>

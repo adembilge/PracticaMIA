@@ -1,13 +1,21 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   deleteConversation,
   listConversations,
   renameConversation,
   type Conversation,
 } from "../lib/api";
+import { formatDate, protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { slideIn, stampThud, tearAway } from "../lib/motion";
 import { supabase } from "../lib/supabase";
+import { Alert } from "./Alert";
+import { Icon } from "./Icons";
+import { LangToggle } from "./LangToggle";
+import { MarcaDaBollo } from "./MarcaDaBollo";
+import { RectStamp } from "./Stamp";
+import { TransitionLink } from "./TransitionLink";
 
 type SidebarProps = {
   hidden: boolean;
@@ -34,15 +42,29 @@ function mergeTitleDrafts(
   return next;
 }
 
+function SavedStamp({ text }: { text: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) void stampThud(ref.current, -8);
+  }, []);
+  return <RectStamp ref={ref} className="file-saved" text={text} rotate={-8} />;
+}
+
 export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const focusedTitleIdRef = useRef<string | null>(null);
+  const enteredRef = useRef(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [renameError, setRenameError] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -56,6 +78,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
         );
         return rows;
       });
+      setLoaded(true);
     } catch (err) {
       if (err instanceof Error && err.message === "Sign in again.") {
         navigate("/");
@@ -70,16 +93,45 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     void refresh();
   }, [location.pathname]);
 
+  useLayoutEffect(() => {
+    if (enteredRef.current || !listRef.current || conversations.length === 0) return;
+    enteredRef.current = true;
+    slideIn([...listRef.current.children].slice(0, 12), 35);
+  }, [conversations]);
+
+  useEffect(() => {
+    if (!savedId) return;
+    const timer = window.setTimeout(() => setSavedId(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [savedId]);
+
   async function saveTitle(id: string) {
     const title = titles[id]?.trim();
     if (!title) return;
+    setRenameError(false);
     try {
       const updated = await renameConversation(id, title);
       setConversations((prev) => prev.map((row) => (row.id === id ? updated : row)));
       setTitles((prev) => ({ ...prev, [id]: updated.title }));
+      focusedTitleIdRef.current = null;
+      setEditingId(null);
+      setSavedId(id);
     } catch {
       /* keep draft */
+      setRenameError(true);
     }
+  }
+
+  function startRename(row: Conversation) {
+    setTitles((prev) => ({ ...prev, [row.id]: row.title }));
+    setRenameError(false);
+    setEditingId(row.id);
+  }
+
+  function cancelRename(row: Conversation) {
+    setTitles((prev) => ({ ...prev, [row.id]: row.title }));
+    focusedTitleIdRef.current = null;
+    setEditingId(null);
   }
 
   function openDelete(id: string) {
@@ -100,85 +152,145 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     dialogRef.current?.close();
     const removed = deleteId;
     setDeleteId(null);
-    setConversations((prev) => prev.filter((row) => row.id !== removed));
-    if (location.pathname === `/app/c/${removed}`) {
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(removed)}"]`);
+    if (row) await tearAway(row);
+    setConversations((prev) => prev.filter((item) => item.id !== removed));
+    if (window.location.pathname === `/app/c/${removed}`) {
       navigate("/app");
     }
   }
 
   return (
-    <aside className={hidden ? "sidebar hidden" : "sidebar"}>
-      {showClose ? (
-        <p>
-          <button type="button" onClick={onClose}>
-            {t("close")}
+    <aside className={hidden ? "sidebar is-closed" : "sidebar"} inert={hidden}>
+      <div className="sidebar-head">
+        <span className="brand">
+          <MarcaDaBollo size={30} />
+          {t("appName")}
+        </span>
+        <LangToggle />
+        {showClose ? (
+          <button type="button" className="icon-btn sidebar-close" aria-label={t("close")} onClick={onClose}>
+            <Icon name="close" />
           </button>
-        </p>
-      ) : null}
-      <h1>{t("appName")}</h1>
-      <p>
-        <button type="button" onClick={() => setLang(lang === "en" ? "it" : "en")}>
-          {lang === "en" ? "IT" : "EN"}
-        </button>
-      </p>
-      {historyError ? <p role="alert">{historyError}</p> : null}
-      <p>
-        <Link to="/app">{t("newChat")}</Link>
-      </p>
-      <ul>
-        {conversations.map((row) => (
-          <li key={row.id}>
-            <Link to={`/app/c/${row.id}`}>{row.title}</Link>
-            <p>
-              <input
-                value={titles[row.id] ?? row.title}
-                onFocus={() => {
-                  focusedTitleIdRef.current = row.id;
-                }}
-                onBlur={() => {
-                  if (focusedTitleIdRef.current === row.id) {
-                    focusedTitleIdRef.current = null;
-                  }
-                }}
-                onChange={(event) =>
-                  setTitles((prev) => ({ ...prev, [row.id]: event.target.value }))
-                }
-              />
-              <button type="button" onClick={() => void saveTitle(row.id)}>
-                {t("save")}
-              </button>
-              <button type="button" onClick={() => openDelete(row.id)}>
-                {t("delete")}
-              </button>
-            </p>
-          </li>
-        ))}
-      </ul>
-      <p>
-        <Link to="/app/sources">{t("sources")}</Link>
-      </p>
-      <p>
-        <Link to="/app/account">{t("account")}</Link>
-      </p>
-      <p>
-        <Link to="/privacy">{t("privacy")}</Link>
-      </p>
-      <p>
+        ) : null}
+      </div>
+      <TransitionLink to="/app" className="btn-ink block">
+        <Icon name="plus" />
+        {t("newChat")}
+      </TransitionLink>
+      <div className="history">
+        <span className="label">{t("historyLabel")}</span>
+        {historyError ? <Alert>{historyError}</Alert> : null}
+        {loaded && conversations.length === 0 ? (
+          <p className="history-empty">{t("historyEmpty")}</p>
+        ) : null}
+        <ul ref={listRef}>
+          {conversations.map((row) => {
+            const path = `/app/c/${row.id}`;
+            const active = location.pathname === path;
+            return (
+              <li key={row.id} data-id={row.id} className={active ? "file is-active" : "file"}>
+                <div className="file-inner">
+                  <span className="file-stub" aria-hidden="true" />
+                  <span className="perf-stub" aria-hidden="true" />
+                  {editingId === row.id ? (
+                    <div className="file-edit">
+                      <div className="file-edit-row">
+                        <input
+                          autoFocus
+                          aria-label={t("renameChat")}
+                          maxLength={60}
+                          value={titles[row.id] ?? row.title}
+                          onFocus={(event) => {
+                            focusedTitleIdRef.current = row.id;
+                            event.target.select();
+                          }}
+                          onBlur={() => {
+                            if (focusedTitleIdRef.current === row.id) {
+                              focusedTitleIdRef.current = null;
+                            }
+                          }}
+                          onChange={(event) =>
+                            setTitles((prev) => ({ ...prev, [row.id]: event.target.value }))
+                          }
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") void saveTitle(row.id);
+                            if (event.key === "Escape") {
+                              event.stopPropagation();
+                              cancelRename(row);
+                            }
+                          }}
+                        />
+                        <button type="button" className="icon-btn" aria-label={t("save")} onClick={() => void saveTitle(row.id)}>
+                          <Icon name="check" />
+                        </button>
+                        <button type="button" className="icon-btn" aria-label={t("cancel")} onClick={() => cancelRename(row)}>
+                          <Icon name="close" />
+                        </button>
+                      </div>
+                      {renameError ? <Alert>{t("renameFailed")}</Alert> : null}
+                    </div>
+                  ) : (
+                    <>
+                      <TransitionLink
+                        to={path}
+                        className="file-link"
+                        title={row.title}
+                        aria-current={active ? "page" : undefined}
+                      >
+                        <span className="file-title">{row.title}</span>
+                        <span className="file-meta">
+                          {protocolOf(row.id)} · {formatDate(row.updated_at, lang)}
+                        </span>
+                      </TransitionLink>
+                      <span className="file-actions">
+                        <button type="button" className="icon-btn" aria-label={`${t("renameChat")}: ${row.title}`} onClick={() => startRename(row)}>
+                          <Icon name="pencil" />
+                        </button>
+                        <button type="button" className="icon-btn" aria-label={`${t("delete")}: ${row.title}`} onClick={() => openDelete(row.id)}>
+                          <Icon name="scissors" />
+                        </button>
+                      </span>
+                    </>
+                  )}
+                  {savedId === row.id ? <SavedStamp text={t("stampSaved")} /> : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <nav className="side-nav">
+        <TransitionLink to="/app/sources" aria-current={location.pathname === "/app/sources" ? "page" : undefined}>
+          <Icon name="folder" />
+          {t("sources")}
+        </TransitionLink>
+        <TransitionLink to="/app/account" aria-current={location.pathname === "/app/account" ? "page" : undefined}>
+          <Icon name="user" />
+          {t("account")}
+        </TransitionLink>
+        <TransitionLink to="/privacy">
+          <Icon name="shield" />
+          {t("privacy")}
+        </TransitionLink>
         <button type="button" onClick={() => supabase.auth.signOut()}>
+          <Icon name="door" />
           {t("signOut")}
         </button>
-      </p>
-      <dialog ref={dialogRef} onClose={() => setDeleteError(null)}>
+      </nav>
+      <dialog ref={dialogRef} className="slip" onClose={() => setDeleteError(null)}>
+        <span className="label">{t("confirmLabel")}</span>
         <p>{t("deleteChat")}</p>
-        {deleteError ? <p role="alert">{deleteError}</p> : null}
-        <p>
-          <button type="button" onClick={() => dialogRef.current?.close()}>
+        {deleteError ? <Alert>{deleteError}</Alert> : null}
+        <div className="dialog-actions">
+          <button type="button" className="btn-ghost" onClick={() => dialogRef.current?.close()}>
             {t("cancel")}
           </button>
-          <button type="button" onClick={() => void confirmDelete()}>
+          <button type="button" className="btn-danger" onClick={() => void confirmDelete()}>
+            <Icon name="scissors" />
             {t("delete")}
           </button>
-        </p>
+        </div>
       </dialog>
     </aside>
   );
