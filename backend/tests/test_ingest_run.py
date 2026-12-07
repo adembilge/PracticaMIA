@@ -1,3 +1,5 @@
+import pytest
+
 from ingest.__main__ import main, run_batch
 from ingest.fetch import FetchResult
 from ingest.models import SourceSpec
@@ -68,6 +70,18 @@ class MemoryIngestStore:
         self._next_id += 1
         self.documents_by_url[url] = {**fields, "id": doc_id}
         return doc_id
+
+    def list_documents(self, source_id: str) -> list[dict]:
+        return [
+            {"id": doc["id"], "url": url}
+            for url, doc in self.documents_by_url.items()
+            if doc["source_id"] == source_id
+        ]
+
+    def delete_documents(self, documents: list[dict]) -> None:
+        for row in documents:
+            self.documents_by_url.pop(row["url"])
+            self.chunks_by_doc_id.pop(row["id"], None)
 
     def delete_chunks(self, document_id: str) -> None:
         self.chunks_by_doc_id.pop(document_id, None)
@@ -274,3 +288,67 @@ def test_main_removes_sources_that_left_the_catalog(monkeypatch):
     assert store.kept is not None
     assert "sistema-ts" in store.kept
     assert "salute" not in store.kept
+
+
+def _store_with_old_page(source: SourceSpec) -> MemoryIngestStore:
+    store = MemoryIngestStore()
+    store.insert_document(
+        source_id=source.id, url=source.urls[0] + "#footer", content_hash="old"
+    )
+    return store
+
+
+def test_run_batch_deletes_pages_the_crawl_no_longer_sees(monkeypatch, capsys):
+    source = _source()
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    store = _store_with_old_page(source)
+
+    run_batch("a", _ok_fetch(), FakeEmbedder(), store)
+
+    assert list(store.documents_by_url) == source.urls
+    assert "deleted=1" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("status,reason", [(503, None), (0, "robots"), (404, None)])
+def test_run_batch_keeps_old_pages_when_a_start_page_fails(monkeypatch, status, reason):
+    good = "https://www.poliziadistato.it/a"
+    bad = "https://www.poliziadistato.it/b"
+    source = _source(url=good).model_copy(update={"urls": [good, bad]})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    store = _store_with_old_page(source)
+
+    def fetch(url: str) -> FetchResult:
+        if url == good:
+            return _ok_fetch()(url)
+        return FetchResult(
+            url=url, status=status, content_type="", body=b"", skipped_reason=reason
+        )
+
+    run_batch("a", fetch, FakeEmbedder(), store)
+
+    assert good + "#footer" in store.documents_by_url
+
+
+def test_run_batch_stores_the_same_text_once(monkeypatch, capsys):
+    first = "https://www.poliziadistato.it/a"
+    second = "https://www.poliziadistato.it/index.php/a"
+    source = _source(url=first).model_copy(update={"urls": [first, second]})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    store = MemoryIngestStore()
+
+    run_batch("a", _ok_fetch(), FakeEmbedder(), store)
+
+    assert list(store.documents_by_url) == [first]
+    assert "duplicate=1" in capsys.readouterr().out
+
+
+def test_run_batch_at_the_page_limit_deletes_only_what_it_can_judge(monkeypatch):
+    source = _source().model_copy(update={"max_pages": 1})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    store = _store_with_old_page(source)
+    unvisited = "https://www.poliziadistato.it/unvisited"
+    store.insert_document(source_id=source.id, url=unvisited, content_hash="old")
+
+    run_batch("a", _ok_fetch(), FakeEmbedder(), store)
+
+    assert set(store.documents_by_url) == {source.urls[0], unvisited}

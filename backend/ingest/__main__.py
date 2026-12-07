@@ -24,7 +24,8 @@ from ingest.fetch import (
     robots_parser,
 )
 from ingest.models import SourceSpec
-from ingest.upsert import finish_source, upsert_document
+from ingest.normattiva import is_act_url, read_act
+from ingest.upsert import BLOCKED_TITLES, finish_source, text_hash, upsert_document
 
 
 class SupabaseIngestStore:
@@ -108,6 +109,22 @@ class SupabaseIngestStore:
         )
         return resp.data[0]["id"]
 
+    def list_documents(self, source_id: str) -> list[dict]:
+        resp = (
+            self._client.table("documents")
+            .select("id, url")
+            .eq("source_id", source_id)
+            .execute()
+        )
+        return resp.data or []
+
+    def delete_documents(self, documents: list[dict]) -> None:
+        # Chunks go with their document (on delete cascade).
+        ids = [row["id"] for row in documents]
+        for start in range(0, len(ids), 100):
+            batch = ids[start : start + 100]
+            self._client.table("documents").delete().in_("id", batch).execute()
+
     def delete_chunks(self, document_id: str) -> None:
         self._client.table("chunks").delete().eq("document_id", document_id).execute()
 
@@ -161,6 +178,44 @@ class SupabaseIngestStore:
         return resp.count or 0
 
 
+class DryRunStore(SupabaseIngestStore):
+    """Reads the database, prints what a run would change and writes nothing."""
+
+    def ensure_source(self, source: SourceSpec) -> None:
+        pass
+
+    def upsert_profile(self, *_args) -> None:
+        pass
+
+    def prune_sources(self, keep: set[str]) -> None:
+        rows = self._client.table("sources").select("id").execute().data or []
+        for row in rows:
+            if row["id"] not in keep:
+                print(f"would remove source {row['id']}")
+
+    def insert_document(self, **fields) -> str:
+        print(f"would write {fields['url']}")
+        return "dry-run"
+
+    def delete_documents(self, documents: list[dict]) -> None:
+        for row in documents:
+            print(f"would delete {row['url']}")
+
+    def delete_chunks(self, document_id: str) -> None:
+        pass
+
+    def replace_chunks(self, document_id: str, rows: list[dict]) -> None:
+        print(f"  chunks={len(rows)}")
+
+    def update_source(self, source_id: str, **_fields) -> None:
+        pass
+
+
+class _NoEmbedder:
+    def embed_passages(self, texts: list[str]) -> list[list[float]]:
+        return [[0.0] for _ in texts]
+
+
 def _source_status(outcomes: list[str]) -> str:
     if any(item in ("inserted", "unchanged") for item in outcomes):
         return "ok"
@@ -178,9 +233,15 @@ def run_batch(
     store,
 ) -> int:
     sources = load_sources(batch)
+    # Shared by all sources: a page is stored once, and no source deletes another's page.
+    kept_urls: set[str] = set()
+    kept_hashes: set[str] = set()
     for source in sources:
         outcomes: list[str] = []
         errors: list[str] = []
+        # Old documents are deleted only after a crawl that saw everything it should.
+        complete = True
+        stored = 0
         try:
             store.ensure_source(source)
             queue = list(source.urls)
@@ -195,19 +256,28 @@ def run_batch(
                     # Keep the reason so the sources page says why a source has no pages.
                     errors.append(result.skipped_reason or f"http {result.status}")
                     outcomes.append("skipped")
+                    if url in source.urls or not _gone(result):
+                        complete = False
                     continue
 
                 media = result.content_type.casefold()
                 if media == "application/pdf":
                     title, text = extract_pdf(result.body)
                 elif media == "text/html":
-                    title, text = extract_html(result.body, url)
                     decoded_html = result.body.decode("utf-8", errors="replace")
-                    for link in discover(decoded_html, url, source, seen):
-                        queue.append(link)
+                    if is_act_url(url):
+                        title = source.name
+                        text = read_act(url, decoded_html, source.name, fetch)
+                    else:
+                        title, text = extract_html(result.body, url)
+                        for link in discover(decoded_html, url, source, seen):
+                            queue.append(link)
                 else:
                     outcomes.append("skipped")
                     continue
+
+                if (title or "").strip().casefold() in BLOCKED_TITLES:
+                    complete = False
 
                 if not text.strip():
                     errors.append("no text")
@@ -220,32 +290,68 @@ def run_batch(
                 if len(text.split()) >= 200 and store.count_chunks() >= 20000:
                     errors.append("corpus cap")
                     outcomes.append("skipped")
+                    complete = False
                     continue
 
-                outcomes.append(
-                    upsert_document(
-                        source,
-                        url,
-                        title or "",
-                        text,
-                        embedder,
-                        store,
-                        count_chunks=store.count_chunks,
-                    )
+                digest = text_hash(text)
+                if digest in kept_hashes:
+                    outcomes.append("duplicate")
+                    continue
+
+                outcome = upsert_document(
+                    source,
+                    url,
+                    title or "",
+                    text,
+                    embedder,
+                    store,
+                    count_chunks=store.count_chunks,
                 )
+                outcomes.append(outcome)
+                if outcome in ("inserted", "unchanged"):
+                    kept_urls.add(url)
+                    kept_hashes.add(digest)
+                    stored += 1
         except Exception as exc:
             errors.append(str(exc))
+            complete = False
+
+        deleted = 0
+        if complete and stored:
+            try:
+                # At the page limit, a page that was not visited may still exist.
+                # A URL with a fragment is an old copy: the crawler drops fragments.
+                limited = len(seen) >= source.max_pages
+                stale = [
+                    row
+                    for row in store.list_documents(source.id)
+                    if row["url"] not in kept_urls
+                    and (not limited or row["url"] in seen or "#" in row["url"])
+                ]
+                store.delete_documents(stale)
+                deleted = len(stale)
+            except Exception as exc:
+                errors.append(str(exc))
 
         finish_source(source.id, outcomes, errors, store)
         status = _source_status(outcomes)
         inserted = _outcome_tally(outcomes, "inserted")
         unchanged = _outcome_tally(outcomes, "unchanged")
         skipped = _outcome_tally(outcomes, "skipped")
+        duplicate = _outcome_tally(outcomes, "duplicate")
         print(
             f"{source.id} {status} inserted={inserted} "
-            f"unchanged={unchanged} skipped={skipped}"
+            f"unchanged={unchanged} skipped={skipped} "
+            f"duplicate={duplicate} deleted={deleted}"
         )
     return 0
+
+
+def _gone(result: FetchResult) -> bool:
+    """True when a page will not come back, as opposed to a failure of this run."""
+    if result.skipped_reason:
+        return result.skipped_reason in ("host", "login", "type", "size")
+    return result.status in (404, 410)
 
 
 def _build_fetch(client: httpx.Client) -> Callable[[str], FetchResult]:
@@ -285,6 +391,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("run", nargs="?")
     parser.add_argument("--batch", default="a", choices=["a", "b", "c", "all"])
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if args.run != "run":
         return 2
@@ -296,9 +403,13 @@ def main(argv: list[str]) -> int:
             return 2
         raise
     try:
-        store = SupabaseIngestStore(client)
-        embedder = Embedder()
-        seed_topic_profiles(embedder, store)
+        if args.dry_run:
+            store = DryRunStore(client)
+            embedder = _NoEmbedder()
+        else:
+            store = SupabaseIngestStore(client)
+            embedder = Embedder()
+            seed_topic_profiles(embedder, store)
         store.prune_sources({source.id for source in load_sources("all")})
         with open_client() as http_client:
             fetch = _build_fetch(http_client)
