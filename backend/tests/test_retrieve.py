@@ -144,12 +144,12 @@ def test_portal_reply_italian():
 
 def test_portal_reply_general():
     text, _cites = portal_reply("genel", "it")
-    assert text.endswith("https://www.interno.gov.it/")
+    assert text.split()[-1] == "https://www.interno.gov.it/"
 
 
 def test_portal_reply_unknown_topic_uses_general_portal():
     text, cites = portal_reply("nonexistent", "en")
-    assert text.endswith("https://www.interno.gov.it/")
+    assert text.split()[-1] == "https://www.interno.gov.it/"
     assert cites[0]["title"] == "Ministero dell'Interno"
 
 
