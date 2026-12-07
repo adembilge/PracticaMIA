@@ -62,3 +62,14 @@ def test_visible_lines_after_held_marker_keep_trailing_newline():
     visible, held = split_stream_chunk("", "Hello\nCITATIONS: abc\nWorld\n")
     assert visible == "Hello\nWorld\n"
     assert held == "CITATIONS: abc\n"
+
+
+def test_holds_bold_citation_line():
+    visible, held = split_stream_chunk("", "Answer.\n**CITATIONS:** a1\n")
+    assert visible == "Answer."
+    assert "CITATIONS" in held
+
+
+def test_bold_text_is_still_shown():
+    visible, _held = split_stream_chunk("", "**Steps**\nOne\n")
+    assert visible.startswith("**Steps**\n")

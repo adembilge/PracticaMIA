@@ -1,5 +1,5 @@
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import urldefrag, urljoin
 
 from ingest.fetch import FORBIDDEN_URL_SUBSTRING, host_allowed
 from ingest.models import SourceSpec
@@ -56,7 +56,8 @@ def discover(html: str, page_url: str, source: SourceSpec, seen: set[str]) -> li
     included: set[str] = set()
 
     for href, text in parser.anchors:
-        absolute = urljoin(page_url, href)
+        # A fragment points inside a page, so it must not make a second copy of it.
+        absolute = urldefrag(urljoin(page_url, href)).url
         if absolute in seen or absolute in included:
             continue
         if FORBIDDEN_URL_SUBSTRING in absolute:

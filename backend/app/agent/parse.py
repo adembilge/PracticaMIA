@@ -4,6 +4,13 @@ from app.agent.state import Citation
 
 
 _MIN_PREFIX = 8
+_DECORATION = re.compile(r"^[\s>#*_`]+")
+_WRAPPING = " *_`[]"
+
+
+def unwrap(line: str) -> str:
+    """Models sometimes write a marker in bold or in a quote; compare without that."""
+    return _DECORATION.sub("", line).replace("**:", ":", 1)
 
 
 def strip_urls(text: str) -> str:
@@ -11,7 +18,7 @@ def strip_urls(text: str) -> str:
 
 
 def _parse_ids(value: str) -> list[str]:
-    return [part for part in (piece.strip() for piece in value.split(",")) if part]
+    return [part for part in (piece.strip(_WRAPPING) for piece in value.split(",")) if part]
 
 
 def parse_generation(raw: str) -> tuple[str, list[str], str | None]:
@@ -20,13 +27,14 @@ def parse_generation(raw: str) -> tuple[str, list[str], str | None]:
     refine: str | None = None
     answer_end = len(lines)
 
-    for index, line in enumerate(lines):
+    for index, raw_line in enumerate(lines):
+        line = unwrap(raw_line)
         if line.startswith("CITATIONS:"):
             answer_end = min(answer_end, index)
             citation_ids = _parse_ids(line[len("CITATIONS:") :])
         elif line.startswith("REFINE:"):
             answer_end = min(answer_end, index)
-            value = line[len("REFINE:") :].strip()
+            value = line[len("REFINE:") :].strip(_WRAPPING)
             refine = value or None
 
     answer = strip_urls("\n".join(lines[:answer_end]).strip())

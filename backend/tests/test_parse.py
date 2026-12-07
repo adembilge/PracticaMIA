@@ -1,3 +1,5 @@
+import pytest
+
 from app.agent.parse import parse_generation, strip_urls, validate_citations
 
 
@@ -80,3 +82,13 @@ def test_parse_generation_strips_model_url_and_keeps_citation_id():
     assert "evil.example" not in answer
     assert ids == ["chunk-1"]
     assert refine is None
+
+
+@pytest.mark.parametrize(
+    "marker",
+    ["**CITATIONS:** a1,b2", "**CITATIONS**: `a1`, `b2`", "> CITATIONS: a1,b2", "CITATIONS: [a1],[b2]"],
+)
+def test_decorated_marker_is_read_and_hidden(marker):
+    answer, ids, _refine = parse_generation(f"Answer.\n\n{marker}")
+    assert answer == "Answer."
+    assert ids == ["a1", "b2"]

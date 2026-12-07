@@ -240,3 +240,12 @@ def test_finish_source_error_when_outcomes_empty():
     assert row["status"] == "error"
     assert row["error"] == "empty"
     assert row["last_crawled_at"] >= before
+
+
+def test_blocked_page_is_not_stored():
+    store = FakeStore()
+    outcome = upsert_document(
+        _source(), "https://www.inps.it/a", " Accesso negato ", _long_text(), FakeEmbedder(), store
+    )
+    assert outcome == "skipped"
+    assert store.find_document("https://www.inps.it/a") is None

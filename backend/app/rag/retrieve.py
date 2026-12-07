@@ -3,6 +3,9 @@ from typing import Literal
 from app.rag.topics import GENERAL_PORTAL, TOPICS
 
 TOPIC_COSINE_THRESHOLD = 0.45
+PASSAGES = 4
+# The same text is often published at several addresses, so fetch spares to replace repeats.
+_POOL = 12
 
 _PORTAL_EN = (
     "The indexed official pages do not state this. Start from {portal_name}: {portal_url}"
@@ -41,7 +44,7 @@ def retrieve_chunks(query: str, topic: str, embedder, rpc) -> list[dict]:
     topic_filter = "" if topic == "genel" else topic
 
     def call(text: str, filt: str) -> list[dict]:
-        return rpc(embedding, text, filt, 4)
+        return rpc(embedding, text, filt, _POOL)
 
     try:
         rows = call(query, topic_filter)
@@ -62,9 +65,11 @@ def retrieve_chunks(query: str, topic: str, embedder, rpc) -> list[dict]:
             except Exception:
                 return []
 
+    unique: dict[str, dict] = {}
     for row in rows:
         row["cosine_similarity"] = float(row["cosine_similarity"])
-    return rows
+        unique.setdefault(" ".join(row.get("content", row.get("id", "")).split()), row)
+    return list(unique.values())[:PASSAGES]
 
 
 def portal_reply(topic: str, language: Literal["en", "it"]) -> tuple[str, list[dict]]:
