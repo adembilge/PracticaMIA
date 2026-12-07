@@ -127,7 +127,7 @@ def test_run_batch_second_pass_unchanged(monkeypatch, capsys):
     doc_id = next(iter(store.documents_by_url.values()))["id"]
     chunks = store.chunks_by_doc_id[doc_id]
     assert len(chunks) >= 1
-    assert all(len(row["embedding"]) == 384 for row in chunks)
+    assert all(len(row["embedding"]) == 1024 for row in chunks)
     calls_after_first = embedder.embed_passages_calls
     assert calls_after_first >= 1
 

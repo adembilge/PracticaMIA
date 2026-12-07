@@ -1,23 +1,79 @@
 import json
 import math
 
-import numpy as np
+import httpx
+import pytest
 
-from fastembed import TextEmbedding
-
-from app.rag.embed import as_passage, as_query, l2_normalize, register_e5_small
-
-
-def test_e5_small_is_registered_without_loading_weights():
-    register_e5_small()
-    register_e5_small()
-    names = {item["model"] for item in TextEmbedding.list_supported_models()}
-    assert "intfloat/multilingual-e5-small" in names
+from app.rag.embed import DIM, Embedder, l2_normalize
 
 
-def test_prefixes():
-    assert as_passage("ciao").startswith("passage: ")
-    assert as_query("ciao").startswith("query: ")
+def _embedder(monkeypatch, handler) -> Embedder:
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "test-token")
+    return Embedder(httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def _reply(request: httpx.Request) -> httpx.Response:
+    texts = json.loads(request.content)["text"]
+    data = [[2.0] + [0.0] * (DIM - 1) for _ in texts]
+    return httpx.Response(200, json={"success": True, "result": {"data": data}})
+
+
+def test_calls_workers_ai_and_normalizes(monkeypatch):
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return _reply(request)
+
+    vector = _embedder(monkeypatch, handler).embed_query("ciao")
+    assert vector[0] == 1.0
+    assert len(vector) == DIM
+    assert str(seen[0].url).endswith("/accounts/acc/ai/run/@cf/baai/bge-m3")
+    assert seen[0].headers["Authorization"] == "Bearer test-token"
+
+
+def test_passages_are_sent_in_batches(monkeypatch):
+    sizes: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sizes.append(len(json.loads(request.content)["text"]))
+        return _reply(request)
+
+    assert len(_embedder(monkeypatch, handler).embed_passages(["a"] * 120)) == 120
+    assert sizes == [50, 50, 20]
+
+
+def test_long_passages_make_smaller_batches(monkeypatch):
+    sizes: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sizes.append(len(json.loads(request.content)["text"]))
+        return _reply(request)
+
+    texts = ["a" * 10_000] * 8 + ["b"] * 3
+    assert len(_embedder(monkeypatch, handler).embed_passages(texts)) == 11
+    assert sizes == [6, 5]
+
+
+def test_http_error_raises(monkeypatch):
+    embedder = _embedder(monkeypatch, lambda _request: httpx.Response(429))
+    with pytest.raises(httpx.HTTPStatusError):
+        embedder.embed_query("ciao")
+
+
+def test_wrong_dimension_raises(monkeypatch):
+    body = {"result": {"data": [[1.0, 0.0]]}}
+    embedder = _embedder(monkeypatch, lambda _request: httpx.Response(200, json=body))
+    with pytest.raises(ValueError):
+        embedder.embed_query("ciao")
+
+
+def test_missing_configuration_raises(monkeypatch):
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "")
+    with pytest.raises(RuntimeError):
+        Embedder()
 
 
 def test_normalize_unit():
@@ -30,14 +86,6 @@ def test_normalize_zero():
     assert l2_normalize([0.0, 0.0]) is None
 
 
-def test_l2_normalize_produces_json_serializable_floats():
-    vector = np.array([3.0, 4.0], dtype=np.float32)
-    normalized = l2_normalize(list(vector))
-    assert normalized is not None
-    json.dumps(normalized)
-    assert all(type(item) is float for item in normalized)
-
-
 class FakeEmbedder:
     def embed_passages(self, texts: list[str]) -> list[list[float]]:
         return [self._unit_vector() for _ in texts]
@@ -47,17 +95,4 @@ class FakeEmbedder:
 
     @staticmethod
     def _unit_vector() -> list[float]:
-        component = 1 / math.sqrt(384)
-        return [component] * 384
-
-
-def test_fake_embedder_unit_vector():
-    embedder = FakeEmbedder()
-    vector = embedder.embed_query("ciao")
-    assert len(vector) == 384
-    assert abs(sum(item * item for item in vector) - 1) < 1e-9
-    passages = embedder.embed_passages(["a", "b"])
-    assert len(passages) == 2
-    for item in passages:
-        assert len(item) == 384
-        assert abs(sum(x * x for x in item) - 1) < 1e-9
+        return [1 / math.sqrt(DIM)] * DIM

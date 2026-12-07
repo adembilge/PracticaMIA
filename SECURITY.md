@@ -22,7 +22,8 @@ Of particular interest:
 
 - reading or changing another user's conversations,
 - bypassing sign-in or the daily quotas,
-- exposing server secrets such as the Supabase service role key or the Groq key,
+- exposing server secrets such as the Supabase service role key, the Groq key or the
+  Cloudflare token,
 - making the crawler fetch hosts outside its allowlist.
 
 Test only against your own local installation and your own Supabase project.

@@ -15,7 +15,6 @@ dependencies = [
   "langgraph>=0.2",
   "langchain-groq>=0.2",
   "langchain-core>=0.3",
-  "fastembed>=0.4",
   "supabase>=2.10",
   "pyjwt[crypto]>=2.10",
   "langdetect>=1.0",
@@ -28,7 +27,7 @@ dev = ["pytest>=8.3", "pytest-asyncio>=0.24"]
 asyncio_mode = "auto"
 pythonpath = ["."]
 testpaths = ["tests"]
-markers = ["integration: needs Supabase, Groq, or a model download"]
+markers = ["integration: needs Supabase, Groq, or Cloudflare"]
 
 [tool.setuptools.packages.find]
 include = ["app*", "ingest*"]

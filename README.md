@@ -26,7 +26,7 @@ more: the answer comes from text crawled from official sources, not from the mod
 - **Streaming chat with history.** Tokens arrive over server-sent events; conversations can be
   renamed and deleted.
 - **Accounts and privacy.** Supabase Auth, row level security, and account deletion from the app.
-- **Free-tier friendly.** Local embeddings, at most two model calls per question, daily quotas per
+- **Free-tier friendly.** Embeddings on the Workers AI free allocation, at most two model calls per question, daily quotas per
   user and overall.
 
 ## How it works
@@ -50,7 +50,7 @@ The corpus is built separately:
 flowchart LR
     A[sources.yaml] --> F[Fetch allowlisted<br/>HTML and PDF]
     F --> E[Extract and chunk]
-    E --> M[Embed locally]
+    E --> M[Embed with<br/>Workers AI]
     M --> D[(Supabase Postgres<br/>+ pgvector)]
 ```
 
@@ -61,14 +61,15 @@ flowchart LR
 | Frontend | React 19, TypeScript, Vite, React Router |
 | API | Python 3.12, FastAPI, server-sent events |
 | Agent | LangGraph, Groq (`openai/gpt-oss-120b`) |
-| Embeddings | `intfloat/multilingual-e5-small` via FastEmbed, 384 dimensions |
+| Embeddings | `bge-m3` on Cloudflare Workers AI, 1024 dimensions |
 | Data and auth | Supabase (Postgres, pgvector, Auth, RLS) |
 | Ingest | httpx, trafilatura, pypdf |
 | Delivery | One Docker image, GitHub Actions |
 
 ## Getting started
 
-You need Python 3.12, Node.js 22, a Supabase project and a Groq API key.
+You need Python 3.12, Node.js 22, a Supabase project, a Groq API key and a
+Cloudflare Workers AI API token with its account ID.
 
 **1. Configure**
 
@@ -84,8 +85,8 @@ key.
 
 **2. Create the database**
 
-Run [`supabase/migrations/20261125120000_init.sql`](supabase/migrations/20261125120000_init.sql)
-in the Supabase SQL editor, or apply it with `supabase db push`.
+Run the files in [`supabase/migrations`](supabase/migrations) in order in the Supabase SQL editor, or
+apply them with `supabase db push`.
 
 **3. Install and build the corpus**
 
@@ -133,7 +134,7 @@ python -m pytest --rootdir=backend -m "not integration"
 cd frontend && npm run build
 ```
 
-Tests marked `integration` need Supabase, Groq or a model download. CI runs the unit tests, the type
+Tests marked `integration` need Supabase, Groq or Cloudflare. CI runs the unit tests, the type
 check and the build, then starts the container and checks it.
 
 ## Project layout
@@ -155,6 +156,23 @@ registry, digital identity).
 - [ ] Add screenshots (sign-in, chat with citation cards, sources page, mobile view)
 - [ ] Deploy to a public HTTPS address
 - [ ] Run the weekly ingest job against production
+
+### Security hardening (before the public deploy)
+
+- [ ] Reserve quota atomically in Postgres before the model call
+- [ ] Add CAPTCHA and confirm email verification for sign-up
+- [ ] Revoke direct table access from the `anon` and `authenticated` roles
+- [ ] Add security headers (CSP, HSTS, `X-Frame-Options`, `nosniff`)
+- [ ] Turn off `/docs` and `/openapi.json` in production
+- [ ] Limit request body size and request rate
+- [ ] Crawler: check every redirect and certificate URL before requesting it, and cap download size
+- [ ] Lock Python dependencies and pin GitHub Actions to commit SHAs
+- [ ] Turn on [CodeQL](https://github.com/github/codeql) code scanning
+- [ ] Turn on Dependabot
+- [ ] Add [Trivy](https://github.com/aquasecurity/trivy) image scanning to CI, pinned to a commit SHA
+- [ ] Scan the git history for secrets once with [TruffleHog](https://github.com/trufflesecurity/trufflehog)
+- [ ] Run a [ZAP](https://github.com/zaproxy/zaproxy) scan before the public deploy
+- [ ] Check the token issuer and add prompt injection tests
 
 ## Contributing and security
 

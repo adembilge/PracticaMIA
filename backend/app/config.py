@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     supabase_service_role_key: str = ""
     supabase_anon_key: str = ""
     llm_model: str = "openai/gpt-oss-120b"
-    embedding_model: str = "intfloat/multilingual-e5-small"
-    embedding_dim: int = 384
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
     user_daily_limit: int = 15
     global_daily_limit: int = 40
 
