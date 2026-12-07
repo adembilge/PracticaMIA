@@ -30,7 +30,7 @@ def test_cap_skips_insert():
         text,
         embedder,
         store,
-        count_chunks=lambda: 40000,
+        count_chunks=lambda: 20000,
     )
 
     assert result == "skipped"
@@ -57,7 +57,7 @@ def test_short_text_not_labeled_corpus_cap():
         short,
         CountingEmbedder(),
         store,
-        count_chunks=lambda: 40000,
+        count_chunks=lambda: 20000,
     )
     assert result == "skipped"
 
@@ -127,7 +127,7 @@ def test_run_batch_corpus_cap_skips_embed(monkeypatch, capsys):
     )
     monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
 
-    store = ChunkCountStore(40000)
+    store = ChunkCountStore(20000)
 
     def fetch(url: str) -> FetchResult:
         return FetchResult(
@@ -171,5 +171,5 @@ def test_main_chunk_count_exit_code(monkeypatch, capsys):
         assert out[-1] == f"chunk_count={n}"
         return code
 
-    assert make_main_test(40000) == 0
-    assert make_main_test(40001) == 1
+    assert make_main_test(20000) == 0
+    assert make_main_test(20001) == 1

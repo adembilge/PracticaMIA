@@ -216,7 +216,7 @@ def run_batch(
                 if len(text.split()) < 200:
                     errors.append("text too short")
 
-                if len(text.split()) >= 200 and store.count_chunks() >= 40000:
+                if len(text.split()) >= 200 and store.count_chunks() >= 20000:
                     errors.append("corpus cap")
                     outcomes.append("skipped")
                     continue
@@ -302,7 +302,7 @@ def main(argv: list[str]) -> int:
             batch_code = run_batch(args.batch, fetch, embedder, store)
         chunk_count = store.count_chunks()
         print(f"chunk_count={chunk_count}")
-        if chunk_count > 40000:
+        if chunk_count > 20000:
             return 1
         return batch_code
     except Exception as exc:
