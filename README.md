@@ -173,12 +173,13 @@ registry, digital identity).
 
 ### Security hardening
 
-- [ ] Reserve quota atomically in Postgres before the model call
-- [ ] Add CAPTCHA and confirm email verification for sign-up
-- [ ] Revoke direct table access from the `anon` and `authenticated` roles
-- [ ] Add security headers (CSP, HSTS, `X-Frame-Options`, `nosniff`)
-- [ ] Turn off `/docs` and `/openapi.json` in production
-- [ ] Limit request body size and request rate
+- [x] Reserve quota atomically in Postgres before the model call
+- [x] Require email verification for sign-up
+- [ ] Add CAPTCHA to sign-up
+- [x] Revoke direct table access from the `anon` and `authenticated` roles
+- [x] Add security headers (CSP, HSTS, `X-Frame-Options`, `nosniff`)
+- [x] Turn off `/docs` and `/openapi.json` in production
+- [x] Limit request body size and request rate
 - [ ] Crawler: check every redirect and certificate URL before requesting it, and cap download size
 - [ ] Lock Python dependencies and pin GitHub Actions to commit SHAs
 - [ ] Turn on [CodeQL](https://github.com/github/codeql) code scanning
@@ -186,7 +187,8 @@ registry, digital identity).
 - [ ] Add [Trivy](https://github.com/aquasecurity/trivy) image scanning to CI, pinned to a commit SHA
 - [ ] Scan the git history for secrets once with [TruffleHog](https://github.com/trufflesecurity/trufflehog)
 - [ ] Run a [ZAP](https://github.com/zaproxy/zaproxy) scan
-- [ ] Check the token issuer and add prompt injection tests
+- [x] Check the token issuer
+- [ ] Add prompt injection tests
 
 ## Contributing and security
 

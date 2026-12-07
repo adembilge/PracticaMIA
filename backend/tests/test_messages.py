@@ -41,10 +41,10 @@ def _install_title_path(monkeypatch) -> dict:
         raise AssertionError("complete should not run")
 
     monkeypatch.setattr(
-        "app.quota.check_quota",
+        "app.quota.reserve_quota",
         lambda *_args, **_kwargs: {"allowed": True, "reason": "ok"},
     )
-    monkeypatch.setattr("app.quota.increment_quota", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr("app.quota.release_quota", lambda *_args, **_kwargs: None)
     monkeypatch.setattr("app.db.get_supabase", lambda: object())
     monkeypatch.setattr("app.agent.graph.groq_complete", groq_complete)
     monkeypatch.setattr("app.agent.graph.groq_stream", groq_stream, raising=False)

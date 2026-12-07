@@ -110,16 +110,10 @@ def test_body_user_id_is_ignored_message_stays_with_token_user(monkeypatch):
     create = conv_client.post("/api/conversations", json={"title": "Identity"})
     conv_id = create.json()["id"]
 
-    def check_quota(*_args, **_kwargs):
-        return {"allowed": True, "reason": "ok"}
-
-    def increment_quota(*_args, **_kwargs):
-        return None
-
-    monkeypatch.setattr("app.quota.check_quota", check_quota)
-    monkeypatch.setattr("app.quota.increment_quota", increment_quota)
-    monkeypatch.setattr("app.api.messages.check_quota", check_quota, raising=False)
-    monkeypatch.setattr("app.api.messages.increment_quota", increment_quota, raising=False)
+    monkeypatch.setattr(
+        "app.quota.reserve_quota", lambda *_a, **_k: {"allowed": True, "reason": "ok"}
+    )
+    monkeypatch.setattr("app.quota.release_quota", lambda *_a, **_k: None)
     monkeypatch.setattr("app.db.get_supabase", lambda: object())
     monkeypatch.setattr("app.api.messages.get_supabase", lambda: object(), raising=False)
     monkeypatch.setattr("app.agent.graph.groq_complete", lambda _m: (_ for _ in ()).throw(AssertionError()))
