@@ -49,6 +49,13 @@ def register_spa(application: FastAPI) -> None:
     index = STATIC_DIR / "index.html"
     if not index.exists():
         return
+    # The request only looks a name up here and never builds a path, so it cannot
+    # reach a file outside the folder (such as /proc/self/environ, which holds the keys).
+    files = {
+        path.relative_to(STATIC_DIR).as_posix(): path
+        for path in STATIC_DIR.rglob("*")
+        if path.is_file()
+    }
 
     @application.get("/", include_in_schema=False)
     def spa_root():
@@ -58,12 +65,7 @@ def register_spa(application: FastAPI) -> None:
     def spa_fallback(full_path: str):
         if full_path.startswith("api/"):
             return JSONResponse(status_code=404, content={"code": "not_found", "message": "Not found."})
-        root = STATIC_DIR.resolve()
-        candidate = (root / full_path).resolve()
-        # %2e%2e reaches here decoded; without this check /proc/self/environ leaks the keys.
-        if full_path and candidate.is_relative_to(root) and candidate.is_file():
-            return FileResponse(candidate)
-        return FileResponse(index)
+        return FileResponse(files.get(full_path, index))
 
 
 register_spa(app)

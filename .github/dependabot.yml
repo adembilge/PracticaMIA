@@ -18,6 +18,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The lock files and CI are built for these runtime versions; move them by hand.
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
