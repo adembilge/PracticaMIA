@@ -43,6 +43,10 @@ jobs:
         env:
           SERVICE_URL: ${{ secrets.SERVICE_URL }}
         run: |
+          if [ -z "${SERVICE_URL}" ]; then
+            echo "SERVICE_URL is not set; skipping the health check."
+            exit 0
+          fi
           body="$(curl --fail --silent --show-error --retry 8 --retry-delay 30 --retry-all-errors --max-time 120 "${SERVICE_URL%/}/api/health")"
           echo "$body"
           echo "$body" | grep -q '"db":"ok"'
