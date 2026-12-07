@@ -112,7 +112,7 @@ def groq_complete(messages: list[dict]) -> str:
         api_key=settings.groq_api_key,
         model_name=settings.llm_model,
         temperature=0.1,
-        max_tokens=700,
+        max_tokens=1600,
     )
     result = model.invoke(messages)
     return str(result.content)
@@ -172,7 +172,7 @@ def groq_stream(messages: list[dict]):
         api_key=settings.groq_api_key,
         model_name=settings.llm_model,
         temperature=0.1,
-        max_tokens=700,
+        max_tokens=1600,
     )
     return model.stream(messages)
 
