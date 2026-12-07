@@ -10,8 +10,21 @@
 Ask about Italian bureaucracy in English or Italian and get an answer grounded in official pages,
 with a citation card for every source used.
 
+**Live demo: <https://practicamia.onrender.com>** (free hosting: after 15 idle minutes the first load
+takes about a minute).
+
 Residence permits, citizenship, civil registry, SPID and CIE, tax, health care, work, welfare and
 more: the answer comes from text crawled from official sources, not from the model's memory.
+
+## Screenshots
+
+An answer with its citation cards:
+
+<img src="docs/screenshots/chat.jpg" alt="An answer about SPID with two citation cards" width="720">
+
+| Sign in | Official sources | Mobile |
+| --- | --- | --- |
+| <img src="docs/screenshots/sign-in.jpg" alt="Sign-in page" width="320"> | <img src="docs/screenshots/sources.jpg" alt="List of official sources" width="320"> | <img src="docs/screenshots/mobile.jpg" alt="Chat on a phone" width="140"> |
 
 ## What it does
 
@@ -153,11 +166,9 @@ registry, digital identity).
 
 ## TODO
 
-- [ ] Add screenshots (sign-in, chat with citation cards, sources page, mobile view)
-- [ ] Deploy to a public HTTPS address
-- [ ] Run the weekly ingest job against production
+- [ ] Point `practicamia.eu.org` at the app once the domain is approved
 
-### Security hardening (before the public deploy)
+### Security hardening
 
 - [ ] Reserve quota atomically in Postgres before the model call
 - [ ] Add CAPTCHA and confirm email verification for sign-up
@@ -171,7 +182,7 @@ registry, digital identity).
 - [ ] Turn on Dependabot
 - [ ] Add [Trivy](https://github.com/aquasecurity/trivy) image scanning to CI, pinned to a commit SHA
 - [ ] Scan the git history for secrets once with [TruffleHog](https://github.com/trufflesecurity/trufflehog)
-- [ ] Run a [ZAP](https://github.com/zaproxy/zaproxy) scan before the public deploy
+- [ ] Run a [ZAP](https://github.com/zaproxy/zaproxy) scan
 - [ ] Check the token issuer and add prompt injection tests
 
 ## Contributing and security

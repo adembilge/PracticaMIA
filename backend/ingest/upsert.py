@@ -32,7 +32,7 @@ def upsert_document(
     if len(text.split()) < 200:
         return "skipped"
 
-    if count_chunks is not None and count_chunks() >= 40000:
+    if count_chunks is not None and count_chunks() >= 20000:
         return "skipped"
 
     content_hash = _content_hash(text)
