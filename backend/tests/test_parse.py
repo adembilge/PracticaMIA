@@ -42,6 +42,33 @@ def test_validate_drops_unknown_ids():
     assert cites[0]["url"].endswith("/225")
 
 
+def _chunk(chunk_id: str) -> dict:
+    return {
+        "id": chunk_id,
+        "title": "T",
+        "url": "https://www.poliziadistato.it/articolo/225",
+        "heading": "H",
+        "fetched_at": "2026-11-01",
+    }
+
+
+def test_validate_accepts_a_unique_shortened_id():
+    chunks = [
+        _chunk("c29af472-5eb9-4971-83f8-0e2fa4c3a4fe"),
+        _chunk("3d841369-61ae-4194-b3d0-b04fbf96887a"),
+    ]
+    cites = validate_citations(["c29af472", "3d841369"], chunks)
+    assert [c["chunk_id"] for c in cites] == [chunks[0]["id"], chunks[1]["id"]]
+
+
+def test_validate_rejects_ambiguous_or_short_prefixes_and_duplicates():
+    chunks = [_chunk("abcdef12-0000"), _chunk("abcdef12-1111")]
+    assert validate_citations(["abcdef12"], chunks) == []
+    assert validate_citations(["abc"], chunks) == []
+    single = [_chunk("abcdef12-0000")]
+    assert len(validate_citations(["abcdef12", "abcdef12-0000"], single)) == 1
+
+
 def test_strip_urls():
     assert "evil.example" not in strip_urls("See https://evil.example/a please.")
     assert strip_urls("See https://evil.example/a please.") == "See  please."
