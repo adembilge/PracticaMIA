@@ -193,6 +193,7 @@ def test_run_batch_robots_skip_returns_zero(monkeypatch, capsys):
     line = capsys.readouterr().out.strip()
     assert line.startswith("src-test error")
     assert "skipped=1" in line
+    assert store.source_updates[0]["error"] == "robots"
 
 
 def test_main_missing_supabase(capsys, monkeypatch):

@@ -191,6 +191,8 @@ def run_batch(
                 seen.add(url)
                 result = fetch(url)
                 if result.skipped_reason or not result.body or result.status != 200:
+                    # Keep the reason so the sources page says why a source has no pages.
+                    errors.append(result.skipped_reason or f"http {result.status}")
                     outcomes.append("skipped")
                     continue
 
@@ -207,8 +209,12 @@ def run_batch(
                     continue
 
                 if not text.strip():
+                    errors.append("no text")
                     outcomes.append("skipped")
                     continue
+
+                if len(text.split()) < 200:
+                    errors.append("text too short")
 
                 if len(text.split()) >= 200 and store.count_chunks() >= 40000:
                     errors.append("corpus cap")
