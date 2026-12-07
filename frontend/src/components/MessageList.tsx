@@ -3,6 +3,7 @@ import type { ChatMessage } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { nudge, stampThud } from "../lib/motion";
+import { useTypewriter } from "../lib/typewriter";
 import { Alert } from "./Alert";
 import { AnswerActions } from "./AnswerActions";
 import { AnswerText } from "./AnswerText";
@@ -68,6 +69,18 @@ function Answer({
   const { t, lang } = useI18n();
   const live = message.id.startsWith("pending-assistant-");
   const count = visibleCitations(message.citations).length;
+  const { text, typing } = useTypewriter(message.content, live);
+  const writing = streaming || typing;
+  const end = useRef<HTMLSpanElement>(null);
+
+  // keep the line being typed in view, unless the reader has scrolled up
+  useLayoutEffect(() => {
+    if (!live || !end.current) return;
+    const root = document.documentElement;
+    if (root.scrollHeight - root.scrollTop - root.clientHeight < (typing ? 160 : 600)) {
+      window.scrollTo({ top: root.scrollHeight });
+    }
+  }, [live, text, typing]);
 
   if (message.notice === "quota") {
     return (
@@ -86,7 +99,7 @@ function Answer({
 
   const waiting = streaming && message.content === "";
   return (
-    <article className="turn turn--answer" aria-busy={streaming}>
+    <article className="turn turn--answer" aria-busy={writing}>
       <header className="print-only">
         <strong>{t("appName")}</strong>
         <span>
@@ -99,20 +112,21 @@ function Answer({
         {waiting ? (
           <QueueTicket number={number} />
         ) : (
-          <AnswerText content={message.content} streaming={streaming} />
+          <AnswerText content={text} streaming={writing} />
         )}
-        {count > 0 ? <AnswerStamp count={count} animate={live} /> : null}
+        {count > 0 && !typing ? <AnswerStamp count={count} animate={live} /> : null}
       </div>
-      <CitationList citations={message.citations} animateIn={live} />
-      {!streaming && message.content ? (
+      {typing ? null : <CitationList citations={message.citations} animateIn={live} />}
+      {!writing && message.content ? (
         <AnswerActions content={message.content} citations={visibleCitations(message.citations)} />
       ) : null}
       <p className="print-only">{t("disclaimer")}</p>
-      {live && !streaming && message.content ? (
+      {live && !writing && message.content ? (
         <span className="visually-hidden" role="status">
           {t("answerReady")}
         </span>
       ) : null}
+      <span ref={end} />
     </article>
   );
 }

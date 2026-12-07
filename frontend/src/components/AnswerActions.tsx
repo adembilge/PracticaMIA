@@ -39,14 +39,28 @@ export function AnswerActions({ content, citations }: { content: string; citatio
 
   return (
     <div className="answer-actions">
-      <button type="button" className="text-btn" onClick={() => void copy()}>
+      <button
+        type="button"
+        className="text-btn"
+        aria-label={t("copy")}
+        title={t("copy")}
+        onClick={() => void copy()}
+      >
         <Icon name={result === "copied" ? "check" : "copy"} />
-        <span aria-live="polite">{t(result ?? "copy")}</span>
       </button>
-      <button type="button" className="text-btn" onClick={(event) => printTurn(event.currentTarget)}>
+      <button
+        type="button"
+        className="text-btn"
+        aria-label={t("printPdf")}
+        title={t("printPdf")}
+        onClick={(event) => printTurn(event.currentTarget)}
+      >
         <Icon name="printer" />
-        {t("printPdf")}
       </button>
+      {/* the icon alone does not tell a screen reader what happened */}
+      <span className={result === "copyFailed" ? "action-note" : "visually-hidden"} role="status">
+        {result ? t(result) : ""}
+      </span>
     </div>
   );
 }
