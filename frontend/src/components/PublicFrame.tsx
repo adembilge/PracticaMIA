@@ -1,5 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { TOPIC_EXAMPLES } from "../lib/examples";
 import { useI18n } from "../lib/i18n";
+import { pendingQuestion } from "../lib/pending";
 import { TOPIC_ORDER, topicLabel } from "../lib/topics";
 import { LangToggle } from "./LangToggle";
 import { MarcaDaBollo } from "./MarcaDaBollo";
@@ -19,16 +21,51 @@ function Bar() {
 }
 
 function TopicIndex() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [open, setOpen] = useState<string | null>(null);
+  const [kept, setKept] = useState(() => pendingQuestion.read());
+  const examples = open ? TOPIC_EXAMPLES[open]?.[lang] : undefined;
+
+  function pick(question: string) {
+    pendingQuestion.keep(question);
+    setKept(question);
+  }
+
   return (
-    <ol className="topic-index">
-      {TOPIC_ORDER.map((topic, index) => (
-        <li key={topic} style={{ "--i": index } as CSSProperties}>
-          <span>{topicLabel(t, topic)}</span>
-          <span className="num">{String(index + 1).padStart(2, "0")}</span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className="topic-index">
+        {TOPIC_ORDER.map((topic, index) => (
+          <li key={topic} style={{ "--i": index } as CSSProperties}>
+            <button
+              type="button"
+              aria-expanded={open === topic}
+              onClick={() => setOpen(open === topic ? null : topic)}
+            >
+              <span>{topicLabel(t, topic)}</span>
+              <span className="num">{String(index + 1).padStart(2, "0")}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {examples ? (
+        <div className="topic-examples" key={open}>
+          <span className="label">{topicLabel(t, open!)}</span>
+          {examples.map((question) => (
+            <button
+              key={question}
+              type="button"
+              aria-pressed={kept === question}
+              onClick={() => pick(question)}
+            >
+              {question}
+            </button>
+          ))}
+          {examples.includes(kept) ? <p role="status">{t("topicKept")}</p> : null}
+        </div>
+      ) : (
+        <p className="topic-hint">{t("topicHint")}</p>
+      )}
+    </>
   );
 }
 

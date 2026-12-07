@@ -6,6 +6,7 @@ import { MessageList, type UiMessage } from "../components/MessageList";
 import { createConversation, listMessages, streamMessage } from "../lib/api";
 import { formatDate, protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { pendingQuestion } from "../lib/pending";
 import { pageTurn, reducedMotion } from "../lib/motion";
 
 const EXAMPLES: Record<"en" | "it", string[]> = {
@@ -200,6 +201,7 @@ export function ChatPage() {
           <span className="label">{t("noticeLabel")}</span>
           {t("disclaimer")}
         </div>
+        {pendingQuestion.read() ? <p className="typed">{t("pendingReady")}</p> : null}
         {createError ? <Alert>{createError}</Alert> : null}
         <div className="dispenser">
           <div className="slot" aria-hidden="true" />
@@ -228,7 +230,6 @@ export function ChatPage() {
       <div className="chat-sheet sheet sheet--pile">
         <header className="chat-head">
           <span className="protocol">Prot. n. {protocolOf(conversationId)}</span>
-          <span className="label">{t("chatHeading")}</span>
         </header>
         {loadError ? <Alert>{loadError}</Alert> : null}
         {loading ? (

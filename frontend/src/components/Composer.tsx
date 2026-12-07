@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../lib/i18n";
+import { pendingQuestion } from "../lib/pending";
+import { findPersonalData } from "../lib/personal";
+import { Alert } from "./Alert";
 
 /** Matches _MAX_QUESTION_LEN in backend/app/api/messages.py. */
 const MAX_LENGTH = 8000;
@@ -11,28 +14,62 @@ type ComposerProps = {
 
 export function Composer({ disabled = false, onSubmit }: ComposerProps) {
   const { t } = useI18n();
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(() => pendingQuestion.read());
+  const [found, setFound] = useState<string[]>([]);
+  const input = useRef<HTMLTextAreaElement>(null);
 
-  function send() {
+  useEffect(() => pendingQuestion.clear(), []);
+
+  function send(checked = false) {
     const content = draft.trim();
     if (!content || disabled) return;
+    const risky = checked ? [] : findPersonalData(content);
+    setFound(risky);
+    if (risky.length) return;
     setDraft("");
     onSubmit(content);
   }
 
   return (
     <div className="composer">
-      <label className="label" htmlFor="question">
-        {t("questionLabel")}
-      </label>
+      {found.length ? (
+        <div className="pii">
+          <Alert>
+            <span className="pii-text">
+              <strong>{t("piiTitle")}.</strong> {found.map((key) => t(key)).join(" ")}{" "}
+              {t("piiAdvice")}
+            </span>
+            <span className="pii-actions">
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  setFound([]);
+                  input.current?.focus();
+                }}
+              >
+                {t("piiEdit")}
+              </button>
+              <button type="button" className="btn-danger" onClick={() => send(true)}>
+                {t("piiSend")}
+              </button>
+            </span>
+          </Alert>
+        </div>
+      ) : null}
       <div className="composer-row">
         <textarea
-          id="question"
+          ref={input}
+          aria-label={t("askPlaceholder")}
+          placeholder={t("askPlaceholder")}
           value={draft}
           rows={2}
           maxLength={MAX_LENGTH}
           disabled={disabled}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setFound([]);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
@@ -40,18 +77,15 @@ export function Composer({ disabled = false, onSubmit }: ComposerProps) {
             }
           }}
         />
-        <button type="button" className="seal" disabled={disabled} onClick={send}>
+        <button type="button" className="seal" disabled={disabled} onClick={() => send()}>
           {t("send")}
         </button>
       </div>
-      <div className="composer-hint">
-        <span className="keys">{t("composerHint")}</span>
-        {draft.length > 7000 ? (
-          <span>
-            {draft.length}/{MAX_LENGTH}
-          </span>
-        ) : null}
-      </div>
+      {draft.length > 7000 ? (
+        <div className="composer-count">
+          {draft.length}/{MAX_LENGTH}
+        </div>
+      ) : null}
     </div>
   );
 }

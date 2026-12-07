@@ -17,6 +17,11 @@ import { MarcaDaBollo } from "./MarcaDaBollo";
 import { RectStamp } from "./Stamp";
 import { TransitionLink } from "./TransitionLink";
 
+/** Case and accent insensitive, so "identita" finds "identità". */
+function fold(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
 type SidebarProps = {
   hidden: boolean;
   showClose?: boolean;
@@ -67,6 +72,11 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const needle = fold(search.trim());
+  const shown = needle
+    ? conversations.filter((row) => fold(row.title).includes(needle))
+    : conversations;
 
   async function refresh() {
     try {
@@ -184,8 +194,25 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
         {loaded && conversations.length === 0 ? (
           <p className="history-empty">{t("historyEmpty")}</p>
         ) : null}
+        {conversations.length > 1 ? (
+          <label className="history-search">
+            <Icon name="search" />
+            <input
+              type="search"
+              value={search}
+              placeholder={t("searchChats")}
+              aria-label={t("searchChats")}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+        ) : null}
+        {needle && shown.length === 0 ? (
+          <p className="history-empty" role="status">
+            {t("searchNone")}
+          </p>
+        ) : null}
         <ul ref={listRef}>
-          {conversations.map((row) => {
+          {shown.map((row) => {
             const path = `/app/c/${row.id}`;
             const active = location.pathname === path;
             return (

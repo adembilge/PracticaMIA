@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 
 export function reducedMotion(): boolean {
@@ -97,4 +98,24 @@ export async function tearAway(row: HTMLElement): Promise<void> {
     ],
     { duration: 200, fill: "forwards" },
   );
+}
+
+/** Marks every [data-reveal] element inside the returned ref once it scrolls into view. */
+export function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-in");
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.2 },
+    );
+    ref.current?.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  return ref;
 }

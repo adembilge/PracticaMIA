@@ -40,7 +40,7 @@ export function App() {
           <Route path="/" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot" element={<ForgotPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/privacy" element={<PrivacyPage signedIn={Boolean(session)} />} />
           <Route path="/app" element={session ? <Shell /> : <Navigate to="/" replace />}>
             <Route index element={<ChatPage />} />
             <Route path="c/:conversationId" element={<ChatPage />} />

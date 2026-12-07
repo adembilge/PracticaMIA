@@ -41,10 +41,6 @@ const copy: Record<string, { en: string; it: string }> = {
     en: "PracticaMIA explains published official procedures. It is not a lawyer, a patronato, or a questura. Check the linked page.",
     it: "PracticaMIA spiega procedure ufficiali pubblicate. Non è un avvocato, un patronato o una questura. Controlla la pagina collegata.",
   },
-  privacyBody: {
-    en: "Do not paste a permit number, codice fiscale, passport number, or a photo of a document. Chats are stored in the EU Supabase project. Deleting the account deletes the chats. Sign-in and sign-up use Cloudflare Turnstile to block bots; Cloudflare receives your IP address and browser details for that check.",
-    it: "Non incollare numero di permesso, codice fiscale, numero di passaporto o foto di un documento. Le chat restano nel progetto Supabase nell'UE. Eliminare l'account elimina le chat. L'accesso e la registrazione usano Cloudflare Turnstile per bloccare i bot; per questo controllo Cloudflare riceve il tuo indirizzo IP e i dati del browser.",
-  },
   apiDown: { en: "API unreachable", it: "API non raggiungibile" },
   checkEmail: { en: "Check your email", it: "Controlla l'email" },
   badCredentials: {
@@ -96,6 +92,182 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Inserisci la tua email per ricevere il link di ripristino.",
   },
   privacyLabel: { en: "Information notice", it: "Informativa" },
+  privacyLead: {
+    en: "What happens to what you type, in plain words.",
+    it: "Che fine fa quello che scrivi, in parole semplici.",
+  },
+  redactTitle: {
+    en: "Never write these in the chat",
+    it: "Non scrivere mai questi dati nella chat",
+  },
+  redactLead: {
+    en: "The answers do not need them.",
+    it: "Per le risposte non servono.",
+  },
+  redactPermit: {
+    en: "Residence permit number",
+    it: "Numero del permesso di soggiorno",
+  },
+  redactFiscal: {
+    en: "Codice fiscale",
+    it: "Codice fiscale",
+  },
+  redactPassport: {
+    en: "Passport number",
+    it: "Numero di passaporto",
+  },
+  redactPhoto: {
+    en: "A photo of a document",
+    it: "La foto di un documento",
+  },
+  routeTitle: {
+    en: "Where your question goes",
+    it: "Dove va la tua domanda",
+  },
+  routeYou: {
+    en: "Your browser",
+    it: "Il tuo browser",
+  },
+  routeYouText: {
+    en: "You write the question.",
+    it: "Scrivi la domanda.",
+  },
+  routeServer: {
+    en: "Our server, on Render",
+    it: "Il nostro server, su Render",
+  },
+  routeServerText: {
+    en: "Checks your sign-in and your daily limit.",
+    it: "Controlla l'accesso e il limite giornaliero.",
+  },
+  routeSearch: {
+    en: "Cloudflare Workers AI",
+    it: "Cloudflare Workers AI",
+  },
+  routeSearchText: {
+    en: "Receives the question text to search the official pages.",
+    it: "Riceve il testo della domanda per cercare nelle pagine ufficiali.",
+  },
+  routeModel: {
+    en: "Groq",
+    it: "Groq",
+  },
+  routeModelText: {
+    en: "Receives the question, recent messages of that chat and official passages, and writes the answer.",
+    it: "Riceve la domanda, i messaggi recenti di quella chat e i brani ufficiali, e scrive la risposta.",
+  },
+  routeStore: {
+    en: "Supabase, in the EU",
+    it: "Supabase, nell'UE",
+  },
+  routeStoreText: {
+    en: "Keeps the chat until you delete it.",
+    it: "Conserva la chat finché non la elimini.",
+  },
+  artKeepTitle: {
+    en: "What is kept",
+    it: "Cosa conserviamo",
+  },
+  artKeepBody: {
+    en: "Your email, your chats (questions, answers, source links and titles) and how many questions you asked each day. Sign-in is handled by Supabase Auth.",
+    it: "La tua email, le tue chat (domande, risposte, link alle fonti e titoli) e quante domande hai fatto ogni giorno. L'accesso è gestito da Supabase Auth.",
+  },
+  artBrowserTitle: {
+    en: "What stays in your browser",
+    it: "Cosa resta nel tuo browser",
+  },
+  artBrowserBody: {
+    en: "Your sign-in session and your language choice. PracticaMIA adds no advertising or analytics trackers.",
+    it: "La sessione di accesso e la lingua scelta. PracticaMIA non aggiunge tracciatori pubblicitari o statistici.",
+  },
+  artBotTitle: {
+    en: "The bot check",
+    it: "Il controllo anti-bot",
+  },
+  artBotBody: {
+    en: "Sign-in, sign-up and password reset use Cloudflare Turnstile to block bots. Cloudflare receives your IP address and browser details for that check.",
+    it: "Accesso, registrazione e ripristino della password usano Cloudflare Turnstile per bloccare i bot. Per questo controllo Cloudflare riceve il tuo indirizzo IP e i dati del browser.",
+  },
+  artDeleteTitle: {
+    en: "How to delete",
+    it: "Come cancellare",
+  },
+  artDeleteBody: {
+    en: "Cut a single chat from the list, or delete the account to remove it with every chat. Logs and backups held by the providers above follow their own policies.",
+    it: "Elimina una singola chat dall'elenco, oppure l'account per rimuoverlo con tutte le chat. Log e copie di sicurezza dei fornitori qui sopra seguono le loro regole.",
+  },
+  artLabel: {
+    en: "Art.",
+    it: "Art.",
+  },
+  backToChat: {
+    en: "Back to the chat",
+    it: "Torna alla chat",
+  },
+  copy: {
+    en: "Copy",
+    it: "Copia",
+  },
+  copied: {
+    en: "Copied",
+    it: "Copiato",
+  },
+  copyFailed: {
+    en: "Not copied",
+    it: "Non copiato",
+  },
+  printPdf: {
+    en: "Print or PDF",
+    it: "Stampa o PDF",
+  },
+  printDate: {
+    en: "Printed on",
+    it: "Stampato il",
+  },
+  searchChats: {
+    en: "Search titles",
+    it: "Cerca nei titoli",
+  },
+  searchNone: {
+    en: "No matching chat.",
+    it: "Nessuna chat trovata.",
+  },
+  topicHint: {
+    en: "Pick a subject to see sample questions.",
+    it: "Scegli una materia per vedere domande di esempio.",
+  },
+  topicKept: {
+    en: "Sign in and it will be waiting in the question box.",
+    it: "Accedi e la troverai nel campo della domanda.",
+  },
+  pendingReady: {
+    en: "Your question is ready. Start a new chat to send it.",
+    it: "La tua domanda è pronta. Apri una nuova chat per inviarla.",
+  },
+  piiTitle: {
+    en: "Check before sending",
+    it: "Controlla prima di inviare",
+  },
+  piiFiscal: {
+    en: "This looks like a codice fiscale.",
+    it: "Sembra un codice fiscale.",
+  },
+  piiDocument: {
+    en: "This looks like a passport or permit number.",
+    it: "Sembra un numero di passaporto o di permesso.",
+  },
+  piiAdvice: {
+    en: "The answer does not need it.",
+    it: "Per la risposta non serve.",
+  },
+  piiEdit: {
+    en: "Edit",
+    it: "Modifica",
+  },
+  piiSend: {
+    en: "Send anyway",
+    it: "Invia comunque",
+  },
   historyLabel: { en: "Your files", it: "Le tue pratiche" },
   historyEmpty: { en: "No chats yet.", it: "Nessuna chat." },
   renameChat: { en: "Rename", it: "Rinomina" },
@@ -113,11 +285,7 @@ const copy: Record<string, { en: string; it: string }> = {
   queueLabel: { en: "Looking up official pages", it: "Consulto le pagine ufficiali" },
   closedSign: { en: "Closed", it: "Chiuso" },
   examplesLabel: { en: "Pre-printed questions", it: "Domande prestampate" },
-  questionLabel: { en: "Your question", it: "La tua domanda" },
-  composerHint: {
-    en: "Enter to send · Shift+Enter for a new line",
-    it: "Invio per spedire · Maiusc+Invio per andare a capo",
-  },
+  askPlaceholder: { en: "Ask PracticaMIA", it: "Chiedi a PracticaMIA" },
   retrievedOn: { en: "Retrieved", it: "Acquisito il" },
   officialPortal: { en: "Official portal", it: "Portale ufficiale" },
   opensNewTab: { en: "(opens in a new tab)", it: "(si apre in una nuova scheda)" },
