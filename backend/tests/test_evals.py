@@ -1,7 +1,9 @@
+from evals.judge import build_messages, parse_verdict
 from evals.score import (
     on_page,
     passed,
     regressions,
+    score_answer,
     score_search,
     score_unanswerable,
     summary,
@@ -144,3 +146,57 @@ def test_other_ways_of_saying_it_is_not_there_count():
         "L'importo non è riportato nelle pagine ufficiali.\nCITATIONS:",
     ):
         assert _unanswerable(reply)["declined"], reply
+
+
+def _judged(verdict: str) -> dict:
+    row = {
+        "id": "11111111",
+        "url": "https://www.poliziadistato.it/x",
+        "content": "Entro 60 giorni.",
+        "heading": "",
+        "title": "Rinnovo",
+        "topic": "immigrazione",
+        "fetched_at": "2026-11-01",
+        "cosine_similarity": 0.8,
+    }
+    return score_answer(
+        CASE,
+        Embedder(),
+        PROFILES,
+        lambda *_args: [dict(row)],
+        lambda _messages: "Entro 60 giorni.\nCITATIONS: 11111111",
+        lambda _messages: verdict,
+    )
+
+
+def test_a_supported_and_correct_answer_passes():
+    result = _judged('{"claims": [{"claim": "60 days", "supported": true}], "correct": true}')
+
+    assert (result["supported"], result["correct"]) == (True, True)
+    assert ("Claims supported", "1/1") in summary([{"language": True, **result}])
+
+
+def test_an_unsupported_claim_fails_the_answer():
+    result = _judged(
+        '<think>{}</think>```json\n{"claims": [{"claim": "costs 40 euro", "supported": false}],'
+        ' "correct": false}\n```'
+    )
+
+    assert (result["supported"], result["correct"]) == (False, False)
+    assert result["unsupported"] == ["costs 40 euro"]
+    assert not passed({"language": True, **result})
+
+
+def test_the_judge_sees_the_cited_passages_cut_to_fit_a_request():
+    messages = build_messages("q", "a", [{"passage": "x" * 40000}], [])
+
+    assert sum(len(message["content"]) for message in messages) < 16000
+    assert "REFERENCE\n" not in messages[1]["content"]
+
+
+def test_an_unusable_verdict_is_an_error_not_a_failed_answer():
+    try:
+        parse_verdict("I cannot judge this.")
+    except ValueError:
+        return
+    raise AssertionError("no error")

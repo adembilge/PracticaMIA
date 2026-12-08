@@ -1,4 +1,4 @@
-"""Usage: python -m evals [--answers] [--only TEXT] [--baseline FILE] [--save FILE]"""
+"""Usage: python -m evals [--answers | --judge] [--only TEXT] [--baseline FILE] [--save FILE]"""
 
 import argparse
 import json
@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from app.api.messages import build_turn_context
+from evals.judge import JUDGE_MODEL, groq_judge
 from evals.score import (
     passed,
     regressions,
@@ -40,6 +41,10 @@ def _line(case: dict, result: dict) -> str:
         notes.append("answer not in passages")
     if result.get("cited") is False:
         notes.append("page not cited")
+    if result.get("supported") is False:
+        notes.append(f"unsupported: {'; '.join(result['unsupported'])}")
+    if result.get("correct") is False:
+        notes.append("expected fact missing or contradicted")
     if result.get("declined") is False:
         notes.append("does not say it is unknown")
     if result.get("leak"):
@@ -49,20 +54,38 @@ def _line(case: dict, result: dict) -> str:
     return f"{mark} {case['question']}{detail}"
 
 
+def _write(path: Path, results: dict[str, dict]) -> None:
+    text = json.dumps(results, ensure_ascii=False, indent=2)
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals")
     parser.add_argument(
         "--answers", action="store_true", help="also ask the model; uses what the app uses"
+    )
+    parser.add_argument(
+        "--judge", action="store_true", help="--answers, and a second model checks each answer"
+    )
+    parser.add_argument("--judge-model", default=JUDGE_MODEL, help="the model that checks")
+    parser.add_argument(
+        "--resume", action="store_true", help="keep what --save already holds and ask the rest"
     )
     parser.add_argument("--pause", type=float, default=30.0, help="seconds between model calls")
     parser.add_argument("--only", help="only the questions containing this text")
     parser.add_argument("--baseline", type=Path, help="fail if a question that passed now fails")
     parser.add_argument("--save", type=Path, help="write the results, to use as a baseline")
     args = parser.parse_args(argv)
+    if args.resume and not args.save:
+        parser.error("--resume needs --save")
+    args.answers = args.answers or args.judge
 
     context = build_turn_context()
     search = (context["embedder"], context["profiles"], context["rpc"])
+    judge = groq_judge(args.judge_model) if args.judge else None
     results: dict[str, dict] = {}
+    if args.resume and args.save.exists():
+        results = json.loads(args.save.read_text(encoding="utf-8"))
     broken = 0
     cases = _load_cases(GOLDEN)
     if args.answers:
@@ -70,7 +93,8 @@ def main(argv: list[str]) -> int:
     cases = [
         case
         for case in cases
-        if not args.only or args.only.casefold() in case["question"].casefold()
+        if (not args.only or args.only.casefold() in case["question"].casefold())
+        and case["question"] not in results
     ]
     for number, case in enumerate(cases):
         try:
@@ -81,7 +105,7 @@ def main(argv: list[str]) -> int:
             else:
                 result = score_search(case, *search)
                 if args.answers:
-                    result.update(score_answer(case, *search, context["complete"]))
+                    result.update(score_answer(case, *search, context["complete"], judge))
         except Exception as error:
             # a rate limit or an outage says nothing about quality, so it is not scored
             print(f"ERR  {case['question']}  ({type(error).__name__})")
@@ -89,14 +113,14 @@ def main(argv: list[str]) -> int:
             continue
         results[case["question"]] = result
         print(_line(case, result), flush=True)
+        # after each question: a run that the daily allowance cuts short can be resumed
+        if args.save:
+            _write(args.save, results)
 
     print()
     for name, value in summary(list(results.values())):
         print(f"{name}: {value}")
 
-    if args.save:
-        text = json.dumps(results, ensure_ascii=False, indent=2)
-        args.save.write_text(text + "\n", encoding="utf-8", newline="\n")
     lost = []
     if args.baseline:
         lost = regressions(results, json.loads(args.baseline.read_text(encoding="utf-8")))

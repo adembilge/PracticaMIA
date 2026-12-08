@@ -183,6 +183,15 @@ checks the citations and asks the questions in `unanswerable.jsonl`, which the s
 to see that the reply says so; it spends the same credit or allowance as the app, so `--only` can narrow it to
 a few questions.
 
+`--judge` also has a second model, one the app does not answer with, check each answer: whether the
+passages it cites support every claim and, where `expect` is given, whether it states that fact. The
+judge runs on Groq and a full run can need more than the free daily allowance, so save it and continue
+on another day:
+
+```bash
+python -m evals --judge --save judged.json --resume
+```
+
 ## Published answers
 
 The pre-printed questions can have an answer written once, kept in
