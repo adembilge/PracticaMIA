@@ -323,20 +323,20 @@ def run_batch(
             complete = False
 
         deleted = 0
-        if complete and stored:
+        if stored:
             try:
                 # At the page limit, a page that was not visited may still exist.
                 # A URL with a fragment is an old copy: the crawler drops fragments.
+                # An excluded page goes by rule, however far the crawl got.
                 limited = len(seen) >= source.max_pages
                 stale = [
                     row
                     for row in store.list_documents(source.id)
                     if row["url"] not in kept_urls
                     and (
-                        not limited
-                        or row["url"] in seen
-                        or "#" in row["url"]
-                        or excluded(row["url"])
+                        excluded(row["url"])
+                        or complete
+                        and (not limited or row["url"] in seen or "#" in row["url"])
                     )
                 ]
                 store.delete_documents(stale)

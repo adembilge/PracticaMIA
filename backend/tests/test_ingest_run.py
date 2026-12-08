@@ -352,3 +352,24 @@ def test_run_batch_at_the_page_limit_deletes_only_what_it_can_judge(monkeypatch)
     run_batch("a", _ok_fetch(), FakeEmbedder(), store)
 
     assert set(store.documents_by_url) == {source.urls[0], unvisited}
+
+
+def test_run_batch_removes_an_excluded_page_even_after_an_incomplete_crawl(monkeypatch):
+    good = "https://www.poliziadistato.it/a"
+    bad = "https://www.poliziadistato.it/b"
+    source = _source(url=good).model_copy(update={"urls": [good, bad]})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    store = _store_with_old_page(source)
+    noise = "https://www.poliziadistato.it/cookie-policy"
+    store.insert_document(source_id=source.id, url=noise, content_hash="old")
+
+    def fetch(url: str) -> FetchResult:
+        if url == good:
+            return _ok_fetch()(url)
+        return FetchResult(
+            url=url, status=503, content_type="", body=b"", skipped_reason=None
+        )
+
+    run_batch("a", fetch, FakeEmbedder(), store)
+
+    assert set(store.documents_by_url) == {good, good + "#footer"}
