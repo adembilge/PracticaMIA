@@ -11,7 +11,7 @@ MAX_PDF_BYTES = 4 * 1024 * 1024
 MAX_PAGES = 30
 # One request to the model has to hold this next to the official passages and the answer.
 MAX_DOCUMENT_CHARS = 6000
-# A file of a kilobyte can keep the reader busy for minutes.
+# A small compressed file can unpack into minutes of reading.
 PDF_SECONDS = 15
 _READERS = threading.BoundedSemaphore(2)
 

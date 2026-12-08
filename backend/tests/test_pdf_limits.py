@@ -10,7 +10,7 @@ from app.documents import DocumentError, read_pdf_bounded
 
 
 def _heavy_pdf(operators: int) -> bytes:
-    """About 1 KB on the wire; reading it takes quadratic time."""
+    """About 1 KB on the wire, with many times that to read."""
     content = b"BT /F1 12 Tf " + b"(a) Tj " * operators + b"ET"
     packed = zlib.compress(content, 9)
     objects = [
@@ -36,10 +36,16 @@ def _heavy_pdf(operators: int) -> bytes:
     return out.getvalue()
 
 
-def test_a_pdf_that_takes_too_long_is_given_up():
+def _never_finishes(connection) -> None:
+    connection.recv_bytes()
+    time.sleep(60)
+
+
+def test_a_pdf_that_takes_too_long_is_given_up(monkeypatch):
+    monkeypatch.setattr(documents, "_read_in_child", _never_finishes)
     started = time.perf_counter()
     with pytest.raises(DocumentError) as caught:
-        read_pdf_bounded(_heavy_pdf(40_000), seconds=1)
+        read_pdf_bounded(_heavy_pdf(3), seconds=1)
 
     assert caught.value.code == "unreadable"
     assert time.perf_counter() - started < 4
