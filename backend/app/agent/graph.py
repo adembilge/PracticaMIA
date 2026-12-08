@@ -4,7 +4,13 @@ from typing import Callable, Literal
 from langgraph.graph import END, StateGraph
 
 from app.agent.history import resolve_reply
-from app.agent.parse import clean_answer, parse_generation, unwrap, validate_citations
+from app.agent.parse import (
+    clean_answer,
+    is_bare_marker,
+    parse_generation,
+    unwrap,
+    validate_citations,
+)
 from app.agent.prompt import build_prompt
 from app.agent.state import AgentState
 from app.agent.stream import split_stream_chunk
@@ -212,6 +218,8 @@ def _visible_tail(held: str) -> str:
     if not held:
         return ""
     marker = unwrap(held)
+    if is_bare_marker(marker.partition("\n")[0]):
+        return ""
     if marker.startswith(("CITATIONS:", "REFINE:")):
         return ""
     if "CITATIONS:".startswith(marker) or "REFINE:".startswith(marker):

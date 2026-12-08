@@ -1,11 +1,11 @@
-from app.agent.parse import unwrap
+from app.agent.parse import is_bare_marker, unwrap
 
 _CITATIONS = "CITATIONS:"
 _REFINE = "REFINE:"
 
 
 def _is_marker_line(line: str) -> bool:
-    return unwrap(line).startswith((_CITATIONS, _REFINE))
+    return is_bare_marker(line) or unwrap(line).startswith((_CITATIONS, _REFINE))
 
 
 def _could_be_marker_prefix(fragment: str) -> bool:
