@@ -7,7 +7,7 @@ To apply for Italian citizenship through marriage you must follow these steps:
 
 1. **Check the eligibility conditions** – the foreign spouse can apply if, after the marriage, they have legally resided in Italy for at least 2 years (or 3 years if they live abroad). The period is halved if the couple has children born or adopted together. The applicant must also meet the general requirements for citizenship (sufficient income, clean criminal record, no security‑related obstacles) and demonstrate Italian‑language proficiency at least at level B1.
 
-2. **Access the online portal** – use your SPID or CIE (or register on the portal if you reside abroad) at .
+2. **Access the online portal** – use your SPID or CIE (or register on the portal if you reside abroad).
 
 3. **Complete the electronic application form** and upload the required documents in the prescribed fields:
    - Valid identity document  

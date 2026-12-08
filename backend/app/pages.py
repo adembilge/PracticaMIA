@@ -41,11 +41,13 @@ td,th{border:1px solid #b9b2a0;padding:.3rem .6rem;text-align:left;vertical-alig
 # the same light markdown the app reads (frontend/src/lib/markdown.ts)
 _HEADING = re.compile(r"^#{1,6}\s+(.*)$")
 _BULLET = re.compile(r"^\s*[-*•]\s+(.*)$")
-_NUMBERED = re.compile(r"^\s*(\d+)[.)]\s+(.*)$")
+# at most three digits: "2024. " at the start of a line is a year
+_NUMBERED = re.compile(r"^\s*(\d{1,3})[.)]\s+(.*)$")
 _RULE = re.compile(r"^\s*(-{3,}|\*{3,})\s*$")
 _DIVIDER = re.compile(r"^\s*\|?\s*:?-{3,}")
 _STRONG = re.compile(r"\*\*([^*\n]+)\*\*")
 _EM = re.compile(r"(?<![\w*])\*([^*\s][^*\n]*)\*(?!\w)")
+_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
 
 
 def _inline(text: str) -> str:
@@ -54,7 +56,7 @@ def _inline(text: str) -> str:
 
 
 def _cells(line: str, tag: str) -> str:
-    cells = line.strip().strip("|").split("|")
+    cells = _BREAK.sub(" ", line).strip().strip("|").split("|")
     return "<tr>" + "".join(f"<{tag}>{_inline(c.strip())}</{tag}>" for c in cells) + "</tr>"
 
 
@@ -78,6 +80,8 @@ def to_html(markdown: str) -> str:
             open_tag = tag
 
     number = 0
+    # the number the next item of an interrupted list would carry
+    following_item = 0
     while number < len(lines):
         line = lines[number]
         following = lines[number + 1] if number + 1 < len(lines) else ""
@@ -85,27 +89,41 @@ def to_html(markdown: str) -> str:
             # a blank line inside a list does not restart it
             if open_tag == "p":
                 close()
-        elif line.strip().startswith("|") and _DIVIDER.match(following):
+        elif line.lstrip().startswith("```"):
             close()
+        elif "|" in line and "|" in following and _DIVIDER.match(following):
+            close()
+            following_item = 0
             out.append("<table>" + _cells(line, "th"))
             number += 2
-            while number < len(lines) and lines[number].strip().startswith("|"):
+            while number < len(lines) and "|" in lines[number]:
                 out.append(_cells(lines[number], "td"))
                 number += 1
             out.append("</table>")
             continue
         elif _RULE.match(line):
             close()
+            following_item = 0
             out.append("<hr>")
         elif heading := _HEADING.match(line):
             close()
+            following_item = 0
             out.append(f"<h2>{_inline(heading[1])}</h2>")
         elif bullet := _BULLET.match(line):
+            following_item = 0
             start("ul")
             out.append(f"<li>{_inline(bullet[1])}</li>")
         elif numbered := _NUMBERED.match(line):
-            start("ol", f' start="{numbered[1]}"')
+            if open_tag != "ol":
+                first = int(numbered[1])
+                if first < following_item:
+                    first = following_item
+                following_item = first
+                start("ol", f' start="{first}"')
+            following_item += 1
             out.append(f"<li>{_inline(numbered[2])}</li>")
+        elif open_tag in ("ul", "ol") and line[0].isspace() and lines[number - 1].strip():
+            out[-1] = f"{out[-1].removesuffix('</li>')} {_inline(line.strip())}</li>"
         else:
             quoted = line.lstrip().startswith(">")
             text = line.lstrip().lstrip(">").strip() if quoted else line

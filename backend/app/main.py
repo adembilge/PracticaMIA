@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from app.api.account import router as account_router
 from app.api.conversations import router as conversations_router
@@ -20,6 +20,10 @@ app.include_router(documents_router)
 app.include_router(messages_router)
 app.include_router(sources_router)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+_NO_ANSWER_PAGE = (
+    '<!doctype html><html lang="en"><meta charset="UTF-8"><title>Not found · PracticaMIA</title>'
+    '<p>There is no such page. <a href="/answers">Answers to common questions</a></p></html>'
+)
 
 
 def probe_db() -> str:
@@ -68,7 +72,11 @@ def register_spa(application: FastAPI) -> None:
         if full_path.startswith("api/"):
             return JSONResponse(status_code=404, content={"code": "not_found", "message": "Not found."})
         folder_page = f"{full_path.rstrip('/')}/index.html"
-        return FileResponse(files.get(full_path) or files.get(folder_page, index))
+        found = files.get(full_path) or files.get(folder_page)
+        # the app has no such route, so the shell would be a blank page answered with 200
+        if found is None and full_path.startswith("answers/"):
+            return HTMLResponse(_NO_ANSWER_PAGE, status_code=404)
+        return FileResponse(found or index)
 
 
 register_spa(app)
