@@ -12,9 +12,28 @@ _POOL = 12
 _OTHER_TOPIC_PASSAGES = 2
 _OTHER_TOPIC_MARGIN = 0.01
 
-# Official pages say "lavoratore domestico", so a search for the everyday word finds nothing.
-_EVERYDAY_WORDS = re.compile(r"\b(?:badant[ei]|colf|baby[ -]?sitter)\b", re.IGNORECASE)
-_OFFICIAL_TERM = "lavoratore domestico"
+# Official pages use other words than people do, so a search for the everyday ones misses them.
+_OFFICIAL_TERMS = tuple(
+    (re.compile(everyday, re.IGNORECASE), official)
+    for everyday, official in (
+        (r"\b(?:badant[ei]|colf|baby[ -]?sitter)\b", "lavoratore domestico"),
+        # "ditta" alone is often the employer, so only the one being closed
+        (
+            r"\b((?:chiud\w+|chiusura)(?: (?:la|della|una|mia)){0,2}) ditta\b",
+            r"\1 impresa individuale",
+        ),
+        (
+            r"(\bnaspi\b[^.?!\n]*?)"
+            r"\b(?:tutta insieme|tutta in una volta|all at once|as a lump sum)\b",
+            r"\1anticipata in un'unica soluzione",
+        ),
+        (
+            r"\brinunciare (?:al mio |alla mia |al |alla )?"
+            r"(?:passaporto|cittadinanza) (?:di |d['’])origine\b",
+            "rinunciare o conservare la cittadinanza di origine (doppia cittadinanza)",
+        ),
+    )
+)
 
 # Someone whose permit has expired asks what to do. The rule that matters most to them, expulsion
 # after sixty days without asking for renewal, is worded too differently to be found by that.
@@ -161,7 +180,8 @@ def retrieve_chunks(
     """
     if expired is None:
         expired = mentions_expired_permit(query)
-    query = _EVERYDAY_WORDS.sub(_OFFICIAL_TERM, query)
+    for everyday, official in _OFFICIAL_TERMS:
+        query = everyday.sub(official, query)
     # context steers the vector search only: the full-text search wants every word to match
     embedding = embedder.embed_query(f"{query}\n{context}" if context else query)
     topic_filter = "" if topic == "genel" else topic
