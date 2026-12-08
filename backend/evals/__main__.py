@@ -7,27 +7,41 @@ import time
 from pathlib import Path
 
 from app.api.messages import build_turn_context
-from evals.score import passed, regressions, score_answer, score_search, summary
+from evals.score import (
+    passed,
+    regressions,
+    score_answer,
+    score_search,
+    score_unanswerable,
+    summary,
+)
 
-GOLDEN = Path(__file__).parent.parent / "tests" / "golden" / "questions.jsonl"
+_GOLDEN_DIR = Path(__file__).parent.parent / "tests" / "golden"
+GOLDEN = _GOLDEN_DIR / "questions.jsonl"
+# only a model answer can be judged on these, so they are asked with --answers
+UNANSWERABLE = _GOLDEN_DIR / "unanswerable.jsonl"
 
 
-def _load_cases() -> list[dict]:
-    return [json.loads(line) for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line]
+def _load_cases(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
 def _line(case: dict, result: dict) -> str:
     notes = []
     if not result["language"]:
         notes.append("language")
-    if not result["topic"]:
+    if result.get("topic") is False:
         notes.append(f"routed to {result['routed']}")
-    if not result["rank"]:
+    if "rank" in result and not result["rank"]:
         notes.append("source not found")
+    if "page" in result and not result["page"]:
+        notes.append("page not found")
     if result.get("fact") is False:
         notes.append("answer not in passages")
     if result.get("cited") is False:
-        notes.append("source not cited")
+        notes.append("page not cited")
+    if result.get("declined") is False:
+        notes.append("does not say it is unknown")
     if result.get("leak"):
         notes.append("id or link shown")
     mark = "ok  " if passed(result) else "FAIL"
@@ -50,18 +64,24 @@ def main(argv: list[str]) -> int:
     search = (context["embedder"], context["profiles"], context["rpc"])
     results: dict[str, dict] = {}
     broken = 0
+    cases = _load_cases(GOLDEN)
+    if args.answers:
+        cases += _load_cases(UNANSWERABLE)
     cases = [
         case
-        for case in _load_cases()
+        for case in cases
         if not args.only or args.only.casefold() in case["question"].casefold()
     ]
     for number, case in enumerate(cases):
         try:
-            result = score_search(case, *search)
-            if args.answers:
-                if number:
-                    time.sleep(args.pause)
-                result.update(score_answer(case, *search, context["complete"]))
+            if args.answers and number:
+                time.sleep(args.pause)
+            if "host" not in case:
+                result = score_unanswerable(case, *search, context["complete"])
+            else:
+                result = score_search(case, *search)
+                if args.answers:
+                    result.update(score_answer(case, *search, context["complete"]))
         except Exception as error:
             # a rate limit or an outage says nothing about quality, so it is not scored
             print(f"ERR  {case['question']}  ({type(error).__name__})")
