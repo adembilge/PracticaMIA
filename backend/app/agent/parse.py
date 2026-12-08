@@ -13,6 +13,17 @@ _BRACKETED_URL = re.compile(rf"[ \t]*[(<]\s*{_ADDRESS}[^\s()<>]*\s*[)>]", re.IGN
 _URL = re.compile(rf"""{_ADDRESS}\S*?(?=[.,;:!?)\]}}>"'”’]*(?:\s|$))""", re.IGNORECASE)
 # Some models mark a source inside the text, repeating its internal id.
 _SOURCE_MARK = re.compile(r"[ \t]*【[^】\n]*】")
+# Others write the id itself, as in "(vedi **id**)", often with typographic hyphens.
+_HYPHENS = "‐‑‒–"
+_HYPHEN = f"[-{_HYPHENS}]"
+_ID = rf"[*_`]*\b[0-9a-f]{{8}}(?:{_HYPHEN}[0-9a-f]{{4}}){{3}}{_HYPHEN}[0-9a-f]{{12}}\b[*_`]*"
+_ID_MARK = re.compile(
+    r"[ \t]*[(\[]\s*(?:(?:vedi|cfr\.?|font[ei]|see|sources?|chunks?|id)\s*:?\s*)?"
+    rf"{_ID}(?:\s*(?:[,;]|\be\b|\band\b)\s*{_ID})*\s*[)\]]",
+    re.IGNORECASE,
+)
+_BARE_ID = re.compile(rf"[ \t]*{_ID}", re.IGNORECASE)
+_PLAIN_HYPHENS = str.maketrans({mark: "-" for mark in _HYPHENS})
 
 
 def unwrap(line: str) -> str:
@@ -23,13 +34,15 @@ def unwrap(line: str) -> str:
 def clean_answer(text: str) -> str:
     """Removes addresses, which the model must not write, and its inline source marks."""
     text = _SOURCE_MARK.sub("", text)
+    text = _BARE_ID.sub("", _ID_MARK.sub("", text))
     text = _LINK.sub(r"\1", text)
     text = _BRACKETED_URL.sub("", text)
     return _URL.sub("", text)
 
 
 def _parse_ids(value: str) -> list[str]:
-    return [part for part in (piece.strip(_WRAPPING) for piece in value.split(",")) if part]
+    pieces = value.translate(_PLAIN_HYPHENS).split(",")
+    return [part for part in (piece.strip(_WRAPPING) for piece in pieces) if part]
 
 
 def parse_generation(raw: str) -> tuple[str, list[str], str | None]:

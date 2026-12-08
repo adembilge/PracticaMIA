@@ -120,3 +120,20 @@ def test_decorated_marker_is_read_and_hidden(marker):
     answer, ids, _refine = parse_generation(f"Answer.\n\n{marker}")
     assert answer == "Answer."
     assert ids == ["a1", "b2"]
+
+
+_ID_A = "27e009eb-6561-4efe-9c7b-7f3b6b9443f0"
+_ID_B = "c9e3bd0e‑887c‑43e6‑84ab‑d739f57d407e"
+
+
+@pytest.mark.parametrize(
+    "mark",
+    [f"(vedi **{_ID_A}**)", f"[{_ID_B}]", f"(see {_ID_A}, {_ID_B})", f"**{_ID_B}**"],
+)
+def test_clean_answer_removes_source_ids(mark):
+    assert clean_answer(f"The card is free {mark}.") == "The card is free."
+
+
+def test_cited_id_with_typographic_hyphens_is_read():
+    _answer, ids, _refine = parse_generation(f"Answer.\nCITATIONS: {_ID_B}")
+    assert ids == [_ID_B.replace("‑", "-")]
