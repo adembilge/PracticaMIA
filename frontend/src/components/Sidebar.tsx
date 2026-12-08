@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  CHATS_CHANGED,
   deleteConversation,
   listConversations,
   renameConversation,
@@ -102,6 +103,12 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   useEffect(() => {
     void refresh();
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onChange = () => void refresh();
+    window.addEventListener(CHATS_CHANGED, onChange);
+    return () => window.removeEventListener(CHATS_CHANGED, onChange);
+  }, []);
 
   useLayoutEffect(() => {
     if (enteredRef.current || !listRef.current || conversations.length === 0) return;

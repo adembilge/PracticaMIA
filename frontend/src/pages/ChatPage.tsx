@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Alert } from "../components/Alert";
 import { Composer } from "../components/Composer";
 import { MessageList, type UiMessage } from "../components/MessageList";
-import { createConversation, listMessages, streamMessage } from "../lib/api";
+import { CHATS_CHANGED, createConversation, listMessages, streamMessage } from "../lib/api";
 import { protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { pageTurn, reducedMotion } from "../lib/motion";
@@ -200,6 +200,8 @@ export function ChatPage() {
       }
       replaceAssistant(err instanceof Error ? err.message : "API unreachable", "error");
     } finally {
+      // the server names a new chat from its first question
+      window.dispatchEvent(new Event(CHATS_CHANGED));
       if (flight.current === ticket) {
         sendingRef.current = false;
         setSending(false);

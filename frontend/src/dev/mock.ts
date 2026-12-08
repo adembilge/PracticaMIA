@@ -29,6 +29,7 @@ This is **sample text** for reviewing the layout, not real guidance.
 1. Collect the application kit.
 2. Fill in the forms and attach the copies.
 3. Hand the envelope in at an enabled post office.
+4. Wait for the questura to call you, with a marca da bollo and your codice fiscale.
 
 - Keep the *receipt* 【1】
 - Check the [official page]() before acting`;
@@ -127,7 +128,11 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
     return json(created, 201);
   }
   if (child === "messages") {
-    if (method === "POST") return stream(String(body.content));
+    if (method === "POST") {
+      const chat = conversations.find((row) => row.id === id);
+      if (chat?.title === "New chat") chat.title = String(body.content).slice(0, 60);
+      return stream(String(body.content));
+    }
     return json(messages.get(id) ?? []);
   }
   const index = conversations.findIndex((row) => row.id === id);

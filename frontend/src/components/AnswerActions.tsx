@@ -18,7 +18,14 @@ function printTurn(from: HTMLElement) {
   window.print();
 }
 
-export function AnswerActions({ content, citations }: { content: string; citations: Citation[] }) {
+type AnswerActionsProps = {
+  content: string;
+  citations: Citation[];
+  /** Present when the answer has a list that can be ticked off. */
+  checklist?: { on: boolean; onSwitch: () => void };
+};
+
+export function AnswerActions({ content, citations, checklist }: AnswerActionsProps) {
   const { t } = useI18n();
   const [result, setResult] = useState<"copied" | "copyFailed" | null>(null);
 
@@ -39,6 +46,18 @@ export function AnswerActions({ content, citations }: { content: string; citatio
 
   return (
     <div className="answer-actions">
+      {checklist ? (
+        <button
+          type="button"
+          className="text-btn"
+          aria-label={t("checklist")}
+          title={t("checklist")}
+          aria-pressed={checklist.on}
+          onClick={checklist.onSwitch}
+        >
+          <Icon name="checklist" />
+        </button>
+      ) : null}
       <button
         type="button"
         className="text-btn"
