@@ -15,11 +15,8 @@
   .answer-actions,
   .follow-ups,
   .citation-peek,
-  .citation-foot .icon {
+  .citation-no .icon {
     display: none !important;
-  }
-  .print-one .turn:not(.is-printed) {
-    display: none;
   }
 
   body {

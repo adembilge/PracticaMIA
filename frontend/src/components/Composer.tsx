@@ -4,13 +4,13 @@ import { useI18n } from "../lib/i18n";
 import { pendingQuestion } from "../lib/pending";
 import { findPersonalData } from "../lib/personal";
 import { Alert } from "./Alert";
+import { EffortPicker } from "./EffortPicker";
 import { Icon } from "./Icons";
+import { Menu } from "./Menu";
+import { PiiWarning } from "./PiiWarning";
 
 /** Matches _MAX_QUESTION_LEN in backend/app/api/messages.py. */
-const MAX_LENGTH = 8000;
-
-/** Text to put in the box; a new `id` puts it there again. */
-export type Prefill = { text: string; id: number };
+export const MAX_LENGTH = 8000;
 
 type ComposerProps = {
   disabled?: boolean;
@@ -20,7 +20,6 @@ type ComposerProps = {
   onAttach: (attachment: Attachment | null) => void;
   /** Present while an answer is on its way: the send button becomes a stop button. */
   onStop?: () => void;
-  prefill?: Prefill | null;
 };
 
 export function Composer({
@@ -29,7 +28,6 @@ export function Composer({
   attachment,
   onAttach,
   onStop,
-  prefill,
 }: ComposerProps) {
   const { t } = useI18n();
   const [draft, setDraft] = useState(() => pendingQuestion.read());
@@ -42,13 +40,6 @@ export function Composer({
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => pendingQuestion.clear(), []);
-
-  useEffect(() => {
-    if (!prefill) return;
-    setDraft(prefill.text);
-    setFound([]);
-    input.current?.focus();
-  }, [prefill]);
 
   // a file can be dropped anywhere on the page; without this the browser would open it
   const drop = useRef<(file: File | undefined) => void>(() => {});
@@ -114,29 +105,14 @@ export function Composer({
     <div className={dragging ? "composer is-dragging" : "composer"}>
       {dragging ? <p className="drop-hint">{t("docDrop")}</p> : null}
       {found.length ? (
-        <div className="pii">
-          <Alert>
-            <span className="pii-text">
-              <strong>{t("piiTitle")}.</strong> {found.map((key) => t(key)).join(" ")}{" "}
-              {t("piiAdvice")}
-            </span>
-            <span className="pii-actions">
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={() => {
-                  setFound([]);
-                  input.current?.focus();
-                }}
-              >
-                {t("piiEdit")}
-              </button>
-              <button type="button" className="btn-danger" onClick={() => void send(true)}>
-                {t("piiSend")}
-              </button>
-            </span>
-          </Alert>
-        </div>
+        <PiiWarning
+          found={found}
+          onEdit={() => {
+            setFound([]);
+            input.current?.focus();
+          }}
+          onSend={() => void send(true)}
+        />
       ) : null}
       {fileError ? <Alert>{t(fileError)}</Alert> : null}
       {reading ? (
@@ -174,16 +150,26 @@ export function Composer({
             event.target.value = "";
           }}
         />
-        <button
-          type="button"
-          className="attach-btn text-btn"
-          aria-label={t("docAttach")}
-          title={t("docAttach")}
+        <Menu
+          label={t("addMenu")}
+          buttonClass="attach-btn text-btn"
           disabled={disabled || reading}
-          onClick={() => picker.current?.click()}
+          button={<Icon name="plus" />}
         >
-          <Icon name="clip" />
-        </button>
+          {(close) => (
+            <button
+              type="button"
+              className="menu-item"
+              onClick={() => {
+                close();
+                picker.current?.click();
+              }}
+            >
+              <Icon name="clip" />
+              {t("addFiles")}
+            </button>
+          )}
+        </Menu>
         <textarea
           ref={input}
           aria-label={t("askPlaceholder")}
@@ -203,6 +189,7 @@ export function Composer({
             }
           }}
         />
+        <EffortPicker />
         {onStop ? (
           <button
             key="stop"

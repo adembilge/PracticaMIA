@@ -70,12 +70,14 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const needle = fold(search.trim());
   const shown = needle
     ? conversations.filter((row) => fold(row.title).includes(needle))
     : conversations;
 
-  const page = location.pathname.split("/")[2];
+  const page = location.pathname === "/privacy" ? "privacy" : location.pathname.split("/")[2];
   useTitle(
     page === "c"
       ? conversations.find((row) => location.pathname === `/app/c/${row.id}`)?.title
@@ -126,6 +128,31 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     const timer = window.setTimeout(() => setSavedId(null), 1600);
     return () => window.clearTimeout(timer);
   }, [savedId]);
+
+  // a click anywhere else leaves the name as it was
+  useEffect(() => {
+    if (!editingId) return;
+    function onPointerDown(event: PointerEvent) {
+      if ((event.target as Element).closest(".file-edit")) return;
+      focusedTitleIdRef.current = null;
+      setEditingId(null);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [editingId]);
+
+  function closeSearch() {
+    setSearch("");
+    setSearching(false);
+  }
+
+  function toggleGroup(age: string) {
+    setFolded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(age)) next.add(age);
+      return next;
+    });
+  }
 
   async function saveTitle(id: string) {
     const title = titles[id]?.trim();
@@ -201,20 +228,40 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
         {t("newChat")}
       </TransitionLink>
       <div className="history">
-        <span className="label">{t("historyLabel")}</span>
+        <div className="history-head">
+          <span className="label">{t("historyLabel")}</span>
+          {conversations.length > 1 ? (
+            <button
+              type="button"
+              className="text-btn"
+              aria-label={t("searchChats")}
+              title={t("searchChats")}
+              aria-expanded={searching}
+              onClick={() => (searching ? closeSearch() : setSearching(true))}
+            >
+              <Icon name="search" />
+            </button>
+          ) : null}
+        </div>
         {historyError ? <Alert>{historyError}</Alert> : null}
         {loaded && conversations.length === 0 ? (
           <p className="history-empty">{t("historyEmpty")}</p>
         ) : null}
-        {conversations.length > 1 ? (
+        {searching ? (
           <label className="history-search">
             <Icon name="search" />
             <input
+              autoFocus
               type="search"
               value={search}
               placeholder={t("searchChats")}
               aria-label={t("searchChats")}
               onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Escape") return;
+                event.stopPropagation();
+                closeSearch();
+              }}
             />
           </label>
         ) : null}
@@ -231,7 +278,21 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
             const starts = index === 0 || ageOf(shown[index - 1].updated_at) !== age;
             return (
               <Fragment key={row.id}>
-              {starts ? <li className="history-group label">{t(age)}</li> : null}
+              {starts ? (
+                <li className="history-group">
+                  <button
+                    type="button"
+                    className="label"
+                    aria-expanded={Boolean(needle) || !folded.has(age)}
+                    onClick={() => toggleGroup(age)}
+                  >
+                    {t(age)}
+                    <Icon name="chevron" />
+                  </button>
+                </li>
+              ) : null}
+              {/* a search looks inside folded groups too */}
+              {needle || !folded.has(age) ? (
               <li data-id={row.id} className={active ? "file is-active" : "file"}>
                 <div className="file-inner">
                   <span className="file-stub" aria-hidden="true" />
@@ -278,7 +339,6 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                       <TransitionLink
                         to={path}
                         className="file-link"
-                        title={row.title}
                         aria-current={active ? "page" : undefined}
                       >
                         <span className="file-title">{row.title}</span>
@@ -299,6 +359,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                   {savedId === row.id ? <SavedStamp text={t("stampSaved")} /> : null}
                 </div>
               </li>
+              ) : null}
               </Fragment>
             );
           })}
@@ -309,15 +370,11 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
           <Icon name="folder" />
           {t("sources")}
         </TransitionLink>
-        <TransitionLink to="/app/glossary" aria-current={location.pathname === "/app/glossary" ? "page" : undefined}>
-          <Icon name="book" />
-          {t("glossary")}
-        </TransitionLink>
         <TransitionLink to="/app/account" aria-current={location.pathname === "/app/account" ? "page" : undefined}>
           <Icon name="user" />
           {t("account")}
         </TransitionLink>
-        <TransitionLink to="/privacy">
+        <TransitionLink to="/privacy" aria-current={location.pathname === "/privacy" ? "page" : undefined}>
           <Icon name="shield" />
           {t("privacy")}
         </TransitionLink>

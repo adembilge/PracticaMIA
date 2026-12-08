@@ -4,10 +4,9 @@ import { Alert } from "../components/Alert";
 import { Icon } from "../components/Icons";
 import { RectStamp } from "../components/Stamp";
 import { listSources, type Source } from "../lib/api";
-import { TOPIC_EXAMPLES } from "../lib/examples";
 import { fold, formatDate, hostOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
-import { pageTurn, reducedMotion } from "../lib/motion";
+import { reducedMotion } from "../lib/motion";
 import { TOPIC_ORDER, topicLabel } from "../lib/topics";
 
 const STATUS = {
@@ -202,17 +201,6 @@ export function SourcesPage() {
                 {rows.map((row) => (
                   <SourceRow key={row.id} row={row} />
                 ))}
-                {TOPIC_EXAMPLES[topic] ? (
-                  <li className="folder-ask">
-                    <button
-                      type="button"
-                      className="btn-ghost btn-small"
-                      onClick={() => pageTurn(() => navigate("/app", { state: { topic } }))}
-                    >
-                      {t("askTopic")}
-                    </button>
-                  </li>
-                ) : null}
               </ul>
             </details>
           ))}
