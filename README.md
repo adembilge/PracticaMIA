@@ -34,6 +34,8 @@ An answer with its citation cards:
   official portal.
 - **Ask about a PDF.** Attach a letter or a form and ask what it means. The file is not stored, common
   identifiers are hidden before its text is sent on, and only official pages are cited.
+- **Asks when it matters.** When the rule depends on something about you, such as EU or non-EU
+  citizenship, the answer ends by asking, and your short reply is read together with the question.
 - **Two languages.** English and Italian, for both questions and the interface.
 - **13 topics, 36 official sources.** Each question is routed to a topic before searching.
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
@@ -191,8 +193,8 @@ supabase/           database schema
 docs/               build plan, phase by phase (Turkish)
 ```
 
-A weekly GitHub Actions job recrawls the core sources (batch A: immigration, citizenship, civil
-registry, digital identity), then runs the quality report.
+A GitHub Actions job recrawls the core sources every week (batch A: immigration, citizenship, civil
+registry, digital identity) and all sources on the 1st of each month, then runs the quality report.
 
 ## Contributing and security
 

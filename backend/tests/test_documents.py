@@ -306,3 +306,29 @@ def test_a_partly_read_document_is_said_so_under_the_answer(document, noted):
     assert ("Only the first part" in answer) is noted
     # the streamed text and the stored answer agree
     assert "".join(payload for kind, payload in events if kind == "token") == answer
+
+
+def test_a_reply_is_searched_and_answered_with_its_question():
+    embedder = _Embedder()
+    texts: list[str] = []
+    prompts: list[list[dict]] = []
+
+    def rpc(_embedding, query_text, _topic_filter, _match_count):
+        texts.append(query_text)
+        return []
+
+    def complete(messages):
+        prompts.append(messages)
+        return "Ok.\nCITATIONS:"
+
+    history = [
+        {"role": "user", "content": "How do I register for health care?"},
+        {"role": "assistant", "content": "Are you an EU citizen?"},
+    ]
+    list(stream_grounded_answer("Nein", history, embedder, complete, [], rpc, "Testo"))
+
+    assert "How do I register for health care?\nNein" in embedder.queries
+    assert set(texts) == {"How do I register for health care?"}
+    assert "Write in English." in prompts[0][0]["content"]
+    assert prompts[0][1]["content"].endswith("QUESTION\nNein")
+
