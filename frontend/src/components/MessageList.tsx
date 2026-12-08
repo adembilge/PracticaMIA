@@ -18,15 +18,22 @@ export type UiMessage = ChatMessage & {
   notice?: "quota" | "error" | "stopped";
   /** File name of the PDF sent with a question. Known only until the page is reloaded. */
   attachment?: string;
+  /** Server id of a question sent from this page, whose own id is a stand-in. */
+  storedId?: string;
 };
+
+/** Undefined for a question the server has not stored. */
+export function storedIdOf(message: UiMessage): string | undefined {
+  return message.storedId ?? (message.id.startsWith("pending-") ? undefined : message.id);
+}
 
 type MessageListProps = {
   messages: UiMessage[];
   streamingId: string | null;
   /** Asks the question of a failed turn again. Left out while another is being sent. */
   onRetry?: (question: string) => void;
-  /** Asks a question again as rewritten. Left out while another is being sent. */
-  onEdit?: (question: string) => void;
+  /** Replaces a question, and what followed it, with the rewritten one. */
+  onEdit?: (id: string, question: string) => void;
   /** Asks a suggested follow-up. Left out while another is being sent. */
   onAsk?: (question: string) => void;
 };
@@ -47,7 +54,8 @@ export function MessageList({ messages, streamingId, onRetry, onEdit, onAsk }: M
               number={question}
               content={message.content}
               attachment={message.attachment}
-              onEdit={onEdit}
+              later={messages.slice(index + 1).some((row) => row.role === "user")}
+              onEdit={onEdit && ((text) => onEdit(message.id, text))}
             />
           );
         }
@@ -81,11 +89,14 @@ function Question({
   number,
   content,
   attachment,
+  later,
   onEdit,
 }: {
   number: number;
   content: string;
   attachment?: string;
+  /** Whether other questions follow this one. */
+  later: boolean;
   onEdit?: (question: string) => void;
 }) {
   const { t } = useI18n();
@@ -98,6 +109,7 @@ function Question({
         {editing && onEdit ? (
           <QuestionEditor
             content={content}
+            later={later}
             onCancel={() => setEditing(false)}
             onSend={(text) => {
               setEditing(false);
@@ -129,13 +141,15 @@ function Question({
   );
 }
 
-/** The question rewritten where it stands; sending it asks it as a new one. */
+/** The question rewritten where it stands; sending it replaces the old one. */
 function QuestionEditor({
   content,
+  later,
   onCancel,
   onSend,
 }: {
   content: string;
+  later: boolean;
   onCancel: () => void;
   onSend: (text: string) => void;
 }) {
@@ -189,6 +203,7 @@ function QuestionEditor({
           onSend={() => send(true)}
         />
       ) : null}
+      {later ? <p className="turn-editor-note">{t("editDrops")}</p> : null}
       <div className="turn-editor-actions">
         <button type="button" className="btn-ghost btn-small" onClick={onCancel}>
           {t("cancel")}

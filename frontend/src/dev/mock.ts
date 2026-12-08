@@ -100,6 +100,7 @@ function stream(question: string): Response {
       const send = (event: string, data: unknown) =>
         !cancelled &&
         controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+      send("question", { id: crypto.randomUUID() });
       await wait(1800);
       if (question.includes("quota")) {
         send("error", { code: "quota_user", message: "quota" });
@@ -171,7 +172,7 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
     conversations.splice(index, 1);
     return new Response(null, { status: 204 });
   }
-  conversations[index] = { ...conversations[index], title: body.title };
+  conversations[index] = { ...conversations[index], ...body };
   return json(conversations[index]);
 }
 

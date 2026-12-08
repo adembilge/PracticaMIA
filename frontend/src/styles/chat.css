@@ -114,6 +114,11 @@
 .turn-editor .pii {
   margin: var(--s2) 0 0;
 }
+.turn-editor-note {
+  margin: var(--s2) 0 0;
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
+}
 .turn-editor-actions {
   display: flex;
   justify-content: flex-end;

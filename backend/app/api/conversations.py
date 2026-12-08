@@ -14,6 +14,12 @@ class TitleBody(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
+class ChangeBody(BaseModel):
+    title: str | None = None
+    pinned: bool | None = None
+    model_config = ConfigDict(extra="ignore")
+
+
 def clean_title(title: str) -> str:
     value = " ".join(title.split())
     if not value:
@@ -55,14 +61,25 @@ async def list_conversations(
 
 
 @router.patch("/api/conversations/{conversation_id}")
-async def rename_conversation(
+async def change_conversation(
     conversation_id: str,
-    body: TitleBody,
+    body: ChangeBody,
     user_id: UUID = Depends(current_user_id),
 ) -> Conversation:
     store = get_store()
-    title = clean_title(body.title)
-    updated = store.rename_conversation(str(user_id), conversation_id, title)
+    if body.title is None and body.pinned is None:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "bad_request", "message": "Nothing to change."},
+        )
+    title = None if body.title is None else clean_title(body.title)
+    updated = None
+    if title is not None:
+        updated = store.rename_conversation(str(user_id), conversation_id, title)
+        if updated is None:
+            raise _not_found()
+    if body.pinned is not None:
+        updated = store.pin_conversation(str(user_id), conversation_id, body.pinned)
     if updated is None:
         raise _not_found()
     return updated

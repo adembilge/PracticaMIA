@@ -233,9 +233,9 @@ def test_stream_token_citations_done_and_saves_rows(monkeypatch):
     assert response.status_code == 200
     assert "text/event-stream" in response.headers["content-type"]
     events = parse_sse(response.text)
-    assert [name for name, _payload in events] == ["token", "citations", "done"]
-    assert events[0][1] == {"text": "Answer text"}
-    assert events[1][1]["citations"] == [
+    assert [name for name, _payload in events] == ["question", "token", "citations", "done"]
+    assert events[1][1] == {"text": "Answer text"}
+    assert events[2][1]["citations"] == [
         {
             "chunk_id": "chunk-1",
             "title": "Permesso",
@@ -251,8 +251,9 @@ def test_stream_token_citations_done_and_saves_rows(monkeypatch):
     assert rows[0]["content"] == question
     assert rows[0]["citations"] == []
     assert rows[1]["content"] == "Answer text"
-    assert rows[1]["citations"] == events[1][1]["citations"]
-    assert events[2][1] == {"message_id": rows[1]["id"], "answer": "Answer text"}
+    assert rows[1]["citations"] == events[2][1]["citations"]
+    assert events[0][1] == {"id": rows[0]["id"]}
+    assert events[3][1] == {"message_id": rows[1]["id"], "answer": "Answer text"}
     assert roles_at_complete == ["user"]
     assert calls["complete"] == 1
     assert calls["groq_complete"] == 0
@@ -336,13 +337,13 @@ def test_refine_runs_second_retrieval_and_stops(monkeypatch):
     response = _post(client, conv["id"], question)
 
     events = parse_sse(response.text)
-    assert [name for name, _payload in events] == ["token", "citations", "done"]
+    assert [name for name, _payload in events] == ["question", "token", "citations", "done"]
     assert [payload for name, payload in events if name == "token"] == [
         {"text": "Answer text"}
     ]
     assert "Partial" not in response.text
-    assert events[1][1]["citations"][0]["url"] == CHUNK_URL
-    assert events[2][1]["answer"] == "Answer text"
+    assert events[2][1]["citations"][0]["url"] == CHUNK_URL
+    assert events[3][1]["answer"] == "Answer text"
     rows = store.list_messages(conv["id"])
     assert rows[1]["content"] == "Answer text"
     assert calls["n"] == 2
@@ -420,9 +421,9 @@ def test_unsupported_language_skips_model_and_still_increments(monkeypatch):
     response = _post(client, conv["id"], "Oturum iznimi nasıl yenilerim?")
 
     events = parse_sse(response.text)
-    assert events[0] == ("token", {"text": UNSUPPORTED_ANSWER})
-    assert events[1][1]["citations"] == []
-    assert events[2][0] == "done"
+    assert events[1] == ("token", {"text": UNSUPPORTED_ANSWER})
+    assert events[2][1]["citations"] == []
+    assert events[3][0] == "done"
     rows = store.list_messages(conv["id"])
     assert rows[1]["content"] == UNSUPPORTED_ANSWER
     assert rows[1]["citations"] == []
@@ -446,8 +447,8 @@ def test_empty_retrieval_uses_portal_reply_without_model(monkeypatch):
     response = _post(client, conv["id"], "Come rinnovo il permesso di soggiorno?")
 
     events = parse_sse(response.text)
-    assert events[0][0] == "token"
-    assert CHUNK_URL in events[0][1]["text"]
+    assert events[1][0] == "token"
+    assert CHUNK_URL in events[1][1]["text"]
     rows = store.list_messages(conv["id"])
     assert CHUNK_URL in rows[1]["content"]
     assert calls["n"] == 0
@@ -501,3 +502,70 @@ def test_history_uses_prior_messages_without_the_new_question(monkeypatch):
     assert "user: hist-7" in history_part
     assert question not in history_part
     assert f"QUESTION\n{question}" in user_content
+
+
+def _chat_with_two_turns(monkeypatch, title: str):
+    user_id = uuid4()
+    client, store = _client(monkeypatch, user_id)
+    conv = store.insert_conversation(str(user_id), title)
+    rows = [
+        store.insert_message(conv["id"], role, content, [])
+        for role, content in (
+            ("user", "first question"),
+            ("assistant", "first answer"),
+            ("user", "second question"),
+            ("assistant", "second answer"),
+        )
+    ]
+    _patch_quota(monkeypatch, {"allowed": True, "reason": "ok"}, [])
+    seen: dict = {}
+
+    def complete(messages):
+        seen["messages"] = messages
+        return "Answer text\nCITATIONS: chunk-1"
+
+    _install_context(monkeypatch, complete=complete, rpc=ChunkRpc())
+    return client, store, conv, rows, seen
+
+
+def _replace(client: TestClient, conv_id: str, message_id: str):
+    return client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={"content": "Come rinnovo il permesso?", "replaces": message_id},
+    )
+
+
+def test_replacing_a_question_removes_it_and_what_followed(monkeypatch):
+    client, store, conv, rows, seen = _chat_with_two_turns(monkeypatch, "Kept")
+
+    assert _replace(client, conv["id"], rows[2]["id"]).status_code == 200
+
+    assert [row["content"] for row in store.list_messages(conv["id"])] == [
+        "first question",
+        "first answer",
+        "Come rinnovo il permesso?",
+        "Answer text",
+    ]
+    history = seen["messages"][1]["content"].split("SOURCE CHUNKS", 1)[0]
+    assert "first question" in history
+    assert "second" not in history
+
+
+def test_replacing_the_first_question_renames_only_an_automatic_title(monkeypatch):
+    for title, expected in (
+        ("first question", "Come rinnovo il permesso?"),
+        ("My own name", "My own name"),
+    ):
+        client, store, conv, rows, _seen = _chat_with_two_turns(monkeypatch, title)
+        _replace(client, conv["id"], rows[0]["id"])
+        assert store.list_conversations(conv["user_id"])[0]["title"] == expected
+        assert len(store.list_messages(conv["id"])) == 2
+
+
+def test_replacing_an_unknown_message_or_an_answer_removes_nothing(monkeypatch):
+    client, store, conv, rows, _seen = _chat_with_two_turns(monkeypatch, "Kept")
+
+    for message_id in (str(uuid4()), rows[1]["id"]):
+        assert _replace(client, conv["id"], message_id).status_code == 404
+
+    assert store.list_messages(conv["id"]) == rows

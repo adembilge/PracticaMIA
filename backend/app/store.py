@@ -12,6 +12,7 @@ class Conversation(TypedDict):
     title: str
     created_at: str
     updated_at: str
+    pinned: bool
 
 
 class Message(TypedDict):
@@ -30,11 +31,15 @@ class ChatStore(Protocol):
     def rename_conversation(
         self, user_id: str, conversation_id: str, title: str
     ) -> Conversation | None: ...
+    def pin_conversation(
+        self, user_id: str, conversation_id: str, pinned: bool
+    ) -> Conversation | None: ...
     def delete_conversation(self, user_id: str, conversation_id: str) -> bool: ...
     def list_messages(self, conversation_id: str) -> list[Message]: ...
     def insert_message(
         self, conversation_id: str, role: str, content: str, citations: list
     ) -> Message: ...
+    def delete_messages(self, conversation_id: str, message_ids: list[str]) -> None: ...
     def touch(self, conversation_id: str, title: str | None) -> None: ...
 
 
@@ -92,6 +97,21 @@ class SupabaseChatStore:
             return None
         return resp.data[0]
 
+    def pin_conversation(
+        self, user_id: str, conversation_id: str, pinned: bool
+    ) -> Conversation | None:
+        # updated_at stays: pinning is not activity in the chat
+        resp = (
+            self._client.table("conversations")
+            .update({"pinned": pinned})
+            .eq("user_id", user_id)
+            .eq("id", conversation_id)
+            .execute()
+        )
+        if not resp.data:
+            return None
+        return resp.data[0]
+
     def delete_conversation(self, user_id: str, conversation_id: str) -> bool:
         resp = (
             self._client.table("conversations")
@@ -132,6 +152,11 @@ class SupabaseChatStore:
             "id", conversation_id
         ).execute()
         return msg
+
+    def delete_messages(self, conversation_id: str, message_ids: list[str]) -> None:
+        self._client.table("messages").delete().eq(
+            "conversation_id", conversation_id
+        ).in_("id", message_ids).execute()
 
     def touch(self, conversation_id: str, title: str | None) -> None:
         payload: dict = {"updated_at": _now()}
