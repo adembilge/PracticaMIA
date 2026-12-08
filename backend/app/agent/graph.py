@@ -31,6 +31,11 @@ _SEARCH_CONTEXT_CHARS = 1500
 _PASSAGES_WITH_DOCUMENT = 3
 _PASSAGE_CHARS_WITH_DOCUMENT = 2500
 
+# Groq's free tier refuses outright a request near 8,000 tokens. Pages full of tables run at little
+# over 2 characters a token, so this leaves room for them.
+_REQUEST_CHARS = 15000
+_MIN_PASSAGES_CHARS = 4000
+
 # said by the server, since the model does not reliably say it
 _PARTLY_READ = {
     "en": "Only the first part of your document was read. Check the rest of it yourself.",
@@ -56,6 +61,24 @@ def _interleave(first: list[dict], second: list[dict], limit: int) -> list[dict]
     pairs = zip_longest(first, second)
     unique = {chunk["id"]: chunk for pair in pairs for chunk in pair if chunk}
     return list(unique.values())[:limit]
+
+
+def _fit(chunks: list[dict], room: int) -> list[dict]:
+    """Cuts the longest passages until all of them together take `room` characters."""
+    lengths = sorted(len(chunk["content"]) for chunk in chunks)
+    for done, length in enumerate(lengths):
+        share = room // (len(lengths) - done)
+        if length > share:
+            return [{**chunk, "content": chunk["content"][:share]} for chunk in chunks]
+        room -= length
+    return chunks
+
+
+def _bounded_prompt(state: dict) -> list[dict]:
+    empty = [{**chunk, "content": ""} for chunk in state["chunks"]]
+    rest = sum(len(message["content"]) for message in build_prompt({**state, "chunks": empty}))
+    room = max(_MIN_PASSAGES_CHARS, _REQUEST_CHARS - rest)
+    return build_prompt({**state, "chunks": _fit(state["chunks"], room)})
 
 
 _ROUTE_MAP = {
@@ -274,7 +297,7 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
         held = ""
         visible_chunks: list[str] = []
         for piece in iter_model_chunks(
-            build_prompt(
+            _bounded_prompt(
                 {
                     "question": question,
                     "language": language,
