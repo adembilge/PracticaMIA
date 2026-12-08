@@ -11,7 +11,7 @@ from app.agent.stream import split_stream_chunk
 from app.config import get_settings
 from app.documents import CUT_MARK
 from app.rag.language import detect_language
-from app.rag.retrieve import portal_reply, retrieve_chunks, route_topic
+from app.rag.retrieve import expiry_rule_passage, portal_reply, retrieve_chunks, route_topic
 
 _UNSUPPORTED_ANSWER = (
     "PracticaMIA answers in English and Italian. "
@@ -29,6 +29,19 @@ _PASSAGE_CHARS_WITH_DOCUMENT = 2500
 _PARTLY_READ = {
     "en": "Only the first part of your document was read. Check the rest of it yourself.",
     "it": "È stata letta solo la prima parte del documento. Controlla tu il resto.",
+}
+# also said by the server: the model passes over this rule even when it is given the passage
+_EXPIRED_TOO_LONG = {
+    "en": (
+        "Important: article 13 of the immigration law (D.lgs. 286/1998) provides for expulsion "
+        "when a residence permit expired more than sixty days ago and its renewal was not "
+        "requested. If you have not requested it yet, do not wait."
+    ),
+    "it": (
+        "Importante: l'art. 13 del Testo unico immigrazione (D.lgs. 286/1998) prevede "
+        "l'espulsione quando il permesso di soggiorno è scaduto da più di sessanta giorni e non "
+        "ne è stato chiesto il rinnovo. Se non l'hai ancora chiesto, non aspettare."
+    ),
 }
 
 
@@ -128,18 +141,35 @@ def build_graph(embedder, complete: Callable[[list[dict]], str], profiles: list[
     return graph.compile()
 
 
-def groq_complete(messages: list[dict]) -> str:
+def _groq_model():
+    """The configured model, with a second one for when its rate limit is reached."""
+    from groq import RateLimitError
     from langchain_groq import ChatGroq
 
     settings = get_settings()
-    model = ChatGroq(
-        api_key=settings.groq_api_key,
-        model_name=settings.llm_model,
-        temperature=0.1,
-        max_tokens=1600,
-    )
-    result = model.invoke(messages)
-    return str(result.content)
+
+    def build(name: str, **options):
+        return ChatGroq(
+            api_key=settings.groq_api_key,
+            model_name=name,
+            temperature=0.1,
+            max_tokens=1600,
+            **options,
+        )
+
+    model = build(settings.llm_model)
+    # Groq counts each model's allowance separately
+    if settings.llm_fallback_model in ("", settings.llm_model):
+        return model
+    # Reasoning counts against max_tokens, and the small gpt-oss model can spend all of it
+    # there, leaving an answer cut short or empty.
+    name = settings.llm_fallback_model
+    options = {"reasoning_effort": "low"} if name.startswith("openai/gpt-oss") else {}
+    return model.with_fallbacks([build(name, **options)], exceptions_to_handle=(RateLimitError,))
+
+
+def groq_complete(messages: list[dict]) -> str:
+    return str(_groq_model().invoke(messages).content)
 
 
 def _piece_text(piece) -> str:
@@ -190,16 +220,7 @@ def _visible_tail(held: str) -> str:
 
 
 def groq_stream(messages: list[dict]):
-    from langchain_groq import ChatGroq
-
-    settings = get_settings()
-    model = ChatGroq(
-        api_key=settings.groq_api_key,
-        model_name=settings.llm_model,
-        temperature=0.1,
-        max_tokens=1600,
-    )
-    return model.stream(messages)
+    return _groq_model().stream(messages)
 
 
 def stream_grounded_answer(question, history, embedder, complete, profiles, rpc, document=""):
@@ -217,6 +238,7 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
         document_topic = route_topic(embedder.embed_query(f"{searched}\n{context}"), profiles)
     refined_query = None
     retrieval_round = 0
+    expiry_rule = None
 
     while retrieval_round < 2:
         query = refined_query or asked
@@ -230,6 +252,8 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
                 {**chunk, "content": chunk["content"][:_PASSAGE_CHARS_WITH_DOCUMENT]}
                 for chunk in _interleave(chunks, related, _PASSAGES_WITH_DOCUMENT)
             ]
+        # kept from the first search: a refined query no longer says the permit has expired
+        expiry_rule = expiry_rule or expiry_rule_passage(asked, chunks)
         # with a document there is still something to explain, even without official passages
         if not chunks and not document:
             answer, citations = portal_reply(topic, language)
@@ -273,6 +297,12 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
         shown = clean_answer("".join(visible_chunks))
         if shown:
             yield ("token", shown)
+        if expiry_rule:
+            note = f"\n\n{_EXPIRED_TOO_LONG[language]}"
+            yield ("token", note)
+            answer += note
+            if all(cite["chunk_id"] != expiry_rule["id"] for cite in citations):
+                citations += validate_citations([expiry_rule["id"]], [expiry_rule])
         if document.endswith(CUT_MARK):
             note = f"\n\n{_PARTLY_READ[language]}"
             yield ("token", note)
