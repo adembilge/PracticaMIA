@@ -11,6 +11,7 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Entra per avere una risposta. La domanda resta salvata.",
   },
   createAccount: { en: "Sign up", it: "Registrati" },
+  google: { en: "Continue with Google", it: "Continua con Google" },
   guestHistory: {
     en: "Sign in to keep your questions here.",
     it: "Entra per ritrovare qui le tue domande.",
@@ -177,8 +178,8 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Cosa conserviamo",
   },
   artKeepBody: {
-    en: "Your email, your chats (questions, answers, source links, titles and the official passages cited) and how many questions you asked each day. Sign-in is handled by Supabase Auth.",
-    it: "La tua email, le tue chat (domande, risposte, link alle fonti, titoli e i brani ufficiali citati) e quante domande hai fatto ogni giorno. L'accesso è gestito da Supabase Auth.",
+    en: "Your email, your chats (questions, answers, source links, titles and the official passages cited) and how many questions you asked each day. Sign-in is handled by Supabase Auth. If you sign in with Google, Google gives it your email, name and profile picture, kept with your account.",
+    it: "La tua email, le tue chat (domande, risposte, link alle fonti, titoli e i brani ufficiali citati) e quante domande hai fatto ogni giorno. L'accesso è gestito da Supabase Auth. Se entri con Google, Google gli comunica email, nome e foto del profilo, conservati con il tuo account.",
   },
   artFileTitle: {
     en: "Attached documents",
@@ -201,8 +202,8 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Il controllo anti-bot",
   },
   artBotBody: {
-    en: "Sign-in, sign-up and password reset use Cloudflare Turnstile to block bots. Cloudflare receives your IP address and browser details for that check.",
-    it: "Accesso, registrazione e ripristino della password usano Cloudflare Turnstile per bloccare i bot. Per questo controllo Cloudflare riceve il tuo indirizzo IP e i dati del browser.",
+    en: "Sign-in and sign-up by email, and password reset, use Cloudflare Turnstile to block bots. Cloudflare receives your IP address and browser details for that check.",
+    it: "Accesso e registrazione via email, e ripristino della password, usano Cloudflare Turnstile per bloccare i bot. Per questo controllo Cloudflare riceve il tuo indirizzo IP e i dati del browser.",
   },
   artDeleteTitle: {
     en: "How to delete",
