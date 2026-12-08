@@ -160,3 +160,28 @@ def test_pin_keeps_the_title_and_the_time(monkeypatch):
     assert client.patch(path, json={}).status_code == 400
     other, _ = _client(monkeypatch, uuid4(), store=store)
     assert other.patch(path, json={"pinned": True}).status_code == 404
+
+
+def test_search_finds_words_in_own_messages(monkeypatch):
+    user_id = uuid4()
+    client, store = _client(monkeypatch, user_id)
+    chat = store.insert_conversation(str(user_id), "Owned")
+    store.insert_message(chat["id"], "user", "Come ottengo la cittadinanza?", [])
+    store.insert_message(chat["id"], "assistant", "Serve la **Città** di residenza.", [])
+    other = store.insert_conversation(str(uuid4()), "Not owned")
+    store.insert_message(other["id"], "user", "citta", [])
+
+    def search(query: str):
+        return client.post("/api/conversations/search", json={"query": query})
+
+    assert search("citta ").json() == [
+        {
+            "conversation_id": chat["id"],
+            "before": "Serve la ",
+            "match": "Città",
+            "after": " di residenza.",
+        }
+    ]
+    assert search("c.tta").json() == []
+    assert search("  ").json() == []
+    assert search("a").status_code == 422

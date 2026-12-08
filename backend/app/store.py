@@ -4,6 +4,7 @@ from typing import Protocol, TypedDict
 from supabase import Client
 
 from app.db import get_supabase
+from app.search import MAX_MATCHES
 
 
 class Conversation(TypedDict):
@@ -36,6 +37,7 @@ class ChatStore(Protocol):
     ) -> Conversation | None: ...
     def delete_conversation(self, user_id: str, conversation_id: str) -> bool: ...
     def list_messages(self, conversation_id: str) -> list[Message]: ...
+    def search_messages(self, user_id: str, pattern: str) -> list[Message]: ...
     def insert_message(
         self, conversation_id: str, role: str, content: str, citations: list
     ) -> Message: ...
@@ -128,6 +130,19 @@ class SupabaseChatStore:
             .select("*")
             .eq("conversation_id", conversation_id)
             .order("created_at")
+            .execute()
+        )
+        return resp.data or []
+
+    def search_messages(self, user_id: str, pattern: str) -> list[Message]:
+        """The reader's messages matching a case-insensitive regex, newest first."""
+        resp = (
+            self._client.table("messages")
+            .select("conversation_id, content, conversations!inner(user_id)")
+            .eq("conversations.user_id", user_id)
+            .filter("content", "imatch", pattern)
+            .order("created_at", desc=True)
+            .limit(MAX_MATCHES)
             .execute()
         )
         return resp.data or []

@@ -225,8 +225,13 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Non copiato",
   },
   searchChats: {
-    en: "Search titles",
-    it: "Cerca nei titoli",
+    en: "Search chats",
+    it: "Cerca nelle chat",
+  },
+  searching: { en: "Searching", it: "Ricerca in corso" },
+  searchFailed: {
+    en: "Only titles were searched.",
+    it: "La ricerca è stata fatta solo nei titoli.",
   },
   searchNone: {
     en: "No matching chat.",
