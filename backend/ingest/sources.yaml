@@ -1,7 +1,7 @@
 sources:
   - id: polizia-permesso
     topic: immigrazione
-    name: polizia permesso
+    name: Polizia di Stato - Permesso di soggiorno
     batch: a
     max_pages: 30
     portal_url: https://www.poliziadistato.it/articolo/225
@@ -15,7 +15,7 @@ sources:
 
   - id: interno-immigrazione
     topic: immigrazione
-    name: interno immigrazione
+    name: Ministero dell'Interno - Immigrazione
     batch: a
     max_pages: 30
     portal_url: https://www.interno.gov.it/it/temi/immigrazione-e-asilo
@@ -29,7 +29,7 @@ sources:
 
   - id: portale-immigrazione
     topic: immigrazione
-    name: portale immigrazione
+    name: Portale Immigrazione
     batch: a
     max_pages: 30
     portal_url: https://www.portaleimmigrazione.it/
@@ -44,7 +44,7 @@ sources:
 
   - id: integrazione-migranti
     topic: immigrazione
-    name: integrazione migranti
+    name: Integrazione Migranti
     batch: a
     max_pages: 30
     portal_url: https://www.integrazionemigranti.gov.it/
@@ -70,7 +70,7 @@ sources:
 
   - id: dlci-cittadinanza
     topic: cittadinanza
-    name: dlci cittadinanza
+    name: Ministero dell'Interno - Cittadinanza
     batch: a
     max_pages: 30
     portal_url: https://libertaciviliimmigrazione.dlci.interno.gov.it/cittadinanza-invia-la-tua-domanda
@@ -84,7 +84,7 @@ sources:
 
   - id: portale-cittadinanza
     topic: cittadinanza
-    name: portale cittadinanza
+    name: Portale Servizi Cittadinanza
     batch: a
     max_pages: 30
     portal_url: https://portaleservizi.dlci.interno.it/AliCittadinanza/ali/home.htm
@@ -122,7 +122,7 @@ sources:
 
   - id: anpr-cittadino
     topic: anagrafe
-    name: anpr cittadino
+    name: ANPR
     batch: a
     max_pages: 30
     portal_url: https://www.anagrafenazionale.interno.it/area-cittadino/
@@ -161,7 +161,7 @@ sources:
 
   - id: spid
     topic: identita_digitale
-    name: spid
+    name: SPID
     batch: a
     max_pages: 30
     portal_url: https://www.spid.gov.it/
@@ -174,7 +174,7 @@ sources:
 
   - id: cie
     topic: identita_digitale
-    name: cie
+    name: Carta d'identità elettronica
     batch: a
     max_pages: 30
     portal_url: https://www.cartaidentita.interno.gov.it/

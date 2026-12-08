@@ -177,10 +177,10 @@ def _search(routed: list[dict], others: list[dict]) -> list[str]:
     return [row["id"] for row in retrieve_chunks("q", "fisco", FakeEmbedder(), rpc)]
 
 
-def test_closer_passages_from_another_topic_take_the_last_two_places():
+def test_closer_passages_from_another_topic_follow_the_first_routed_one():
     routed = _rows("fisco", 0.55, "a", "b", "c", "d")
     others = _rows("casa", 0.65, "x", "y", "z")
-    assert _search(routed, others) == ["a", "b", "x", "y"]
+    assert _search(routed, others) == ["a", "x", "y", "b"]
 
 
 def test_passage_barely_closer_from_another_topic_is_left_out():

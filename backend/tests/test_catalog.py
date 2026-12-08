@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from ingest.catalog import load_sources
-from ingest.discover import discover
+from ingest.discover import discover, excluded
 from ingest.models import SourceSpec
 
 SAMPLE_YAML = """\
@@ -227,3 +227,13 @@ def test_discover_does_not_follow_links_to_laws():
     html = '<a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992;91">permesso</a>'
     page_url = "https://www.poliziadistato.it/articolo/225"
     assert discover(html, page_url, _discover_source(), set()) == []
+
+
+def test_pages_that_answer_nothing_are_not_followed():
+    assert excluded("https://www.spid.gov.it/media-policy/")
+    assert excluded("https://www.integrazionemigranti.gov.it/it-it/Ricerca-bandi")
+    assert excluded("https://www.integrazionemigranti.gov.it/it-it/Ricerca-news/comune/101/Comuni")
+    assert not excluded("https://www.registroimprese.it/ricerca-libera-e-acquisto")
+    assert not excluded(
+        "https://www.integrazionemigranti.gov.it/it-it/Ricerca-news/Dettaglio-news/id/5046/Flussi"
+    )

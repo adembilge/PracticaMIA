@@ -12,7 +12,7 @@ from app.db import get_supabase
 from app.rag.embed import Embedder
 from app.rag.topics import seed_topic_profiles
 from ingest.catalog import load_sources
-from ingest.discover import discover
+from ingest.discover import discover, excluded
 from ingest.extract import extract_html, extract_pdf
 from ingest.chain import open_client
 from ingest.fetch import (
@@ -70,7 +70,7 @@ class SupabaseIngestStore:
     def find_document(self, url: str) -> dict | None:
         resp = (
             self._client.table("documents")
-            .select("id, content_hash")
+            .select("id, content_hash, title")
             .eq("url", url)
             .limit(1)
             .execute()
@@ -108,6 +108,9 @@ class SupabaseIngestStore:
             .execute()
         )
         return resp.data[0]["id"]
+
+    def update_title(self, document_id: str, title: str) -> None:
+        self._client.table("documents").update({"title": title}).eq("id", document_id).execute()
 
     def list_documents(self, source_id: str) -> list[dict]:
         resp = (
@@ -196,6 +199,9 @@ class DryRunStore(SupabaseIngestStore):
     def insert_document(self, **fields) -> str:
         print(f"would write {fields['url']}")
         return "dry-run"
+
+    def update_title(self, document_id: str, title: str) -> None:
+        print(f"would rename {document_id} to {title}")
 
     def delete_documents(self, documents: list[dict]) -> None:
         for row in documents:
@@ -326,7 +332,12 @@ def run_batch(
                     row
                     for row in store.list_documents(source.id)
                     if row["url"] not in kept_urls
-                    and (not limited or row["url"] in seen or "#" in row["url"])
+                    and (
+                        not limited
+                        or row["url"] in seen
+                        or "#" in row["url"]
+                        or excluded(row["url"])
+                    )
                 ]
                 store.delete_documents(stale)
                 deleted = len(stale)

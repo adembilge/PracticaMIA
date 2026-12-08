@@ -6,6 +6,7 @@ from typing import Literal
 
 from ingest.chunk import chunk_text
 from ingest.models import SourceSpec
+from ingest.titles import readable_title
 
 Outcome = Literal["inserted", "unchanged", "skipped"]
 
@@ -38,6 +39,7 @@ def upsert_document(
     if count_chunks is not None and count_chunks() >= 20000:
         return "skipped"
 
+    title = readable_title(title, source.name, url)
     content_hash = text_hash(text)
     existing = store.find_document(url)
     if (
@@ -45,6 +47,8 @@ def upsert_document(
         and existing["content_hash"] == content_hash
         and store.has_chunks(existing["id"])
     ):
+        if existing.get("title", title) != title:
+            store.update_title(existing["id"], title)
         return "unchanged"
 
     existing_id = existing["id"] if existing is not None else None
