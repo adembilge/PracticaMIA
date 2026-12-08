@@ -1,3 +1,5 @@
+import pytest
+
 from app.rag.retrieve import portal_reply, retrieve_chunks, route_topic
 
 
@@ -191,6 +193,26 @@ def test_passage_barely_closer_from_another_topic_is_left_out():
 def test_routed_passage_found_again_is_not_counted_as_another_topic():
     routed = _rows("fisco", 0.60, "a", "b", "c", "d")
     assert _search(routed, _rows("fisco", 0.90, "e")) == ["a", "b", "c", "d"]
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["Mi è scaduto il permesso di soggiorno, cosa faccio?", "My residence permit has expired."],
+)
+def test_expired_permit_also_gets_the_expiry_rule(question):
+    def rpc(_embedding, text, _topic, _count):
+        if text.startswith("espulsione"):
+            return _rows("immigrazione", 0.5, "rule")
+        return _rows("immigrazione", 0.6, "a", "b", "c", "d")
+
+    result = retrieve_chunks(question, "immigrazione", FakeEmbedder(), rpc)
+    assert [row["id"] for row in result] == ["a", "rule", "b", "c"]
+
+
+def test_question_about_when_a_permit_expires_is_searched_once():
+    embedder = FakeEmbedder()
+    retrieve_chunks("When does my permit expire?", "genel", embedder, RecordingRpc([[]]))
+    assert embedder.queries == ["When does my permit expire?"]
 
 
 def test_routed_topic_results_survive_a_failed_search_of_all_topics():

@@ -68,6 +68,19 @@ sources:
       - espulsione
       - lavoro
 
+  - id: normattiva-regolamento-immigrazione
+    topic: immigrazione
+    name: DPR 394/1999 - Regolamento immigrazione
+    batch: a
+    max_pages: 30
+    portal_url: https://www.normattiva.it/
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1999-08-31;394
+    keywords:
+      - soggiorno
+      - studio
+      - lavoro
+
   - id: dlci-cittadinanza
     topic: cittadinanza
     name: Ministero dell'Interno - Cittadinanza
