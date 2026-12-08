@@ -1,14 +1,17 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ChatMessage } from "../lib/api";
 import { TOPIC_EXAMPLES } from "../lib/examples";
 import { useI18n } from "../lib/i18n";
 import { nudge, stampThud } from "../lib/motion";
+import { findPersonalData } from "../lib/personal";
 import { useTypewriter } from "../lib/typewriter";
 import { Alert } from "./Alert";
 import { AnswerActions } from "./AnswerActions";
 import { AnswerText } from "./AnswerText";
 import { CitationList, visibleCitations } from "./CitationList";
+import { MAX_LENGTH } from "./Composer";
 import { Icon } from "./Icons";
+import { PiiWarning } from "./PiiWarning";
 import { RoundStamp } from "./Stamp";
 
 export type UiMessage = ChatMessage & {
@@ -22,7 +25,7 @@ type MessageListProps = {
   streamingId: string | null;
   /** Asks the question of a failed turn again. Left out while another is being sent. */
   onRetry?: (question: string) => void;
-  /** Puts a question back in the box to be changed. Left out while another is being sent. */
+  /** Asks a question again as rewritten. Left out while another is being sent. */
   onEdit?: (question: string) => void;
   /** Asks a suggested follow-up. Left out while another is being sent. */
   onAsk?: (question: string) => void;
@@ -44,7 +47,7 @@ export function MessageList({ messages, streamingId, onRetry, onEdit, onAsk }: M
               number={question}
               content={message.content}
               attachment={message.attachment}
-              onEdit={onEdit ? () => onEdit(message.content) : undefined}
+              onEdit={onEdit}
             />
           );
         }
@@ -83,15 +86,27 @@ function Question({
   number: number;
   content: string;
   attachment?: string;
-  onEdit?: () => void;
+  onEdit?: (question: string) => void;
 }) {
   const { t } = useI18n();
+  const [editing, setEditing] = useState(false);
   return (
     <article className="turn turn--user">
       <div className="perf-stub" aria-hidden="true" />
       <div className="turn-body">
         <span className="label">{t("questionN").replace("{n}", String(number))}</span>
-        <p>{content}</p>
+        {editing && onEdit ? (
+          <QuestionEditor
+            content={content}
+            onCancel={() => setEditing(false)}
+            onSend={(text) => {
+              setEditing(false);
+              onEdit(text);
+            }}
+          />
+        ) : (
+          <p>{content}</p>
+        )}
         {attachment ? (
           <span className="attachment">
             <Icon name="clip" />
@@ -99,18 +114,95 @@ function Question({
           </span>
         ) : null}
       </div>
-      {onEdit ? (
+      {onEdit && !editing ? (
         <button
           type="button"
           className="turn-edit text-btn"
           aria-label={t("editQuestion")}
           title={t("editQuestion")}
-          onClick={onEdit}
+          onClick={() => setEditing(true)}
         >
           <Icon name="pencil" />
         </button>
       ) : null}
     </article>
+  );
+}
+
+/** The question rewritten where it stands; sending it asks it as a new one. */
+function QuestionEditor({
+  content,
+  onCancel,
+  onSend,
+}: {
+  content: string;
+  onCancel: () => void;
+  onSend: (text: string) => void;
+}) {
+  const { t } = useI18n();
+  const [draft, setDraft] = useState(content);
+  const [found, setFound] = useState<string[]>([]);
+  const input = useRef<HTMLTextAreaElement>(null);
+
+  function send(checked = false) {
+    const text = draft.trim();
+    if (!text) return;
+    const risky = checked ? [] : findPersonalData(text);
+    setFound(risky);
+    if (!risky.length) onSend(text);
+  }
+
+  return (
+    <div className="turn-editor">
+      <textarea
+        ref={input}
+        autoFocus
+        aria-label={t("editQuestion")}
+        value={draft}
+        maxLength={MAX_LENGTH}
+        onFocus={(event) => {
+          const end = event.target.value.length;
+          event.target.setSelectionRange(end, end);
+        }}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setFound([]);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onCancel();
+          }
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            send();
+          }
+        }}
+      />
+      {found.length ? (
+        <PiiWarning
+          found={found}
+          onEdit={() => {
+            setFound([]);
+            input.current?.focus();
+          }}
+          onSend={() => send(true)}
+        />
+      ) : null}
+      <div className="turn-editor-actions">
+        <button type="button" className="btn-ghost btn-small" onClick={onCancel}>
+          {t("cancel")}
+        </button>
+        <button
+          type="button"
+          className="btn-ink btn-small"
+          disabled={!draft.trim()}
+          onClick={() => send()}
+        >
+          {t("send")}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -186,7 +278,6 @@ function Answer({
     <article className="turn turn--answer" aria-busy={writing}>
       {/* a click anywhere on the sheet finishes the typing; the button below does it by keyboard */}
       <div className={typing ? "answer ruled is-typing" : "answer ruled"} onClick={typing ? skip : undefined}>
-        <span className="label">{t("answerLabel")}</span>
         {waiting ? (
           <QueueTicket number={number} />
         ) : (

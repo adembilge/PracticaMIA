@@ -12,7 +12,6 @@ import { MarcaDaBollo } from "./components/MarcaDaBollo";
 import { StampFilters } from "./components/StampFilters";
 import { ChatPage } from "./pages/ChatPage";
 import { SourcesPage } from "./pages/SourcesPage";
-import { GlossaryPage } from "./pages/GlossaryPage";
 import { AccountPage } from "./pages/AccountPage";
 import { ResetPage } from "./pages/ResetPage";
 
@@ -69,14 +68,23 @@ export function App() {
           <Route path="/" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot" element={<ForgotPage />} />
-          <Route path="/privacy" element={<PrivacyPage signedIn={Boolean(session)} />} />
-          <Route path="/app" element={session ? <Shell /> : <Navigate to="/" replace />}>
-            <Route index element={<ChatPage />} />
-            <Route path="c/:conversationId" element={<ChatPage />} />
-            <Route path="sources" element={<SourcesPage />} />
-            <Route path="glossary" element={<GlossaryPage />} />
-            <Route path="account" element={<AccountPage />} />
-          </Route>
+          {session ? (
+            // signed in, the privacy page keeps the sidebar beside it
+            <Route element={<Shell />}>
+              <Route path="/app">
+                <Route index element={<ChatPage />} />
+                <Route path="c/:conversationId" element={<ChatPage />} />
+                <Route path="sources" element={<SourcesPage />} />
+                <Route path="account" element={<AccountPage />} />
+              </Route>
+              <Route path="/privacy" element={<PrivacyPage signedIn />} />
+            </Route>
+          ) : (
+            <>
+              <Route path="/privacy" element={<PrivacyPage signedIn={false} />} />
+              <Route path="/app/*" element={<Navigate to="/" replace />} />
+            </>
+          )}
         </Routes>
       </BrowserRouter>
     </I18nProvider>

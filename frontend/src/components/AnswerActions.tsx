@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import type { Citation } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { plainAnswer } from "../lib/plain";
-import { printTurn } from "../lib/print";
 import { Icon } from "./Icons";
 
 type AnswerActionsProps = { content: string; citations: Citation[] };
@@ -28,20 +27,14 @@ export function AnswerActions({ content, citations }: AnswerActionsProps) {
 
   return (
     <div className="answer-actions">
-      <button type="button" className="btn-ghost btn-small" onClick={() => void copy()}>
-        <Icon name={result === "copied" ? "check" : "copy"} />
-        {t(result ?? "copy")}
-      </button>
       <button
         type="button"
-        className="btn-ghost btn-small"
-        onClick={(event) => {
-          const answer = event.currentTarget.closest(".turn--answer");
-          if (answer) printTurn(answer);
-        }}
+        className="text-btn"
+        aria-label={t(result ?? "copy")}
+        title={t(result ?? "copy")}
+        onClick={() => void copy()}
       >
-        <Icon name="print" />
-        {t("print")}
+        <Icon name={result === "copied" ? "check" : result === "copyFailed" ? "alert" : "copy"} />
       </button>
       {/* a changed button label is not announced */}
       <span className="visually-hidden" role="status">

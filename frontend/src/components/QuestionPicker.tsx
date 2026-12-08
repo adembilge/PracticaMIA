@@ -6,13 +6,11 @@ import { TOPIC_ORDER, topicLabel } from "../lib/topics";
 type QuestionPickerProps = {
   ask: (question: string) => void;
   disabled: boolean;
-  /** The subject to open on, when the reader came from the list of sources. */
-  initialTopic?: string;
 };
 
-export function QuestionPicker({ ask, disabled, initialTopic }: QuestionPickerProps) {
+export function QuestionPicker({ ask, disabled }: QuestionPickerProps) {
   const { t, lang } = useI18n();
-  const [topic, setTopic] = useState(initialTopic ?? "");
+  const [topic, setTopic] = useState("");
   const questions = (TOPIC_EXAMPLES[topic] ?? GENERAL_EXAMPLES)[lang];
 
   return (

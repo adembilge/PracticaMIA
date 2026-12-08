@@ -10,7 +10,14 @@ const ERRORS: Record<string, string> = {
 };
 
 /** Sets a new password for whoever is signed in, which a reset link also does. */
-export function NewPasswordForm({ onSaved }: { onSaved?: () => void }) {
+export function NewPasswordForm({
+  onSaved,
+  onCancel,
+}: {
+  onSaved?: () => void;
+  /** Given when the form was opened by a button, which then names the action. */
+  onCancel?: () => void;
+}) {
   const { t } = useI18n();
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -45,9 +52,16 @@ export function NewPasswordForm({ onSaved }: { onSaved?: () => void }) {
         autoComplete="new-password"
       />
       {error ? <Alert>{t(error)}</Alert> : null}
-      <button type="submit" className="btn-ghost" disabled={saving}>
-        {t("savePassword")}
-      </button>
+      <div className="form-actions">
+        <button type="submit" className="btn-ghost" disabled={saving}>
+          {t(onCancel ? "save" : "savePassword")}
+        </button>
+        {onCancel ? (
+          <button type="button" className="btn-ghost" onClick={onCancel}>
+            {t("cancel")}
+          </button>
+        ) : null}
+      </div>
       <p className="saved-note" role="status">
         {saved ? t("passwordSaved") : ""}
       </p>

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Citation } from "../lib/api";
-import { formatDate, hostOf } from "../lib/format";
+import { hostOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { slideIn } from "../lib/motion";
 import { Icon } from "./Icons";
@@ -24,7 +24,7 @@ type CitationListProps = {
 };
 
 export function CitationList({ citations, animateIn = false }: CitationListProps) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const list = useRef<HTMLUListElement>(null);
   const visible = visibleCitations(citations);
   const [open, setOpen] = useState<Citation | null>(null);
@@ -42,7 +42,10 @@ export function CitationList({ citations, animateIn = false }: CitationListProps
           <div className="citation-wrap" style={{ height: "100%" }}>
             <a className="citation perf-top" href={citation.url} target="_blank" rel="noreferrer">
               <span className="citation-no">
-                N. {index + 1} · {hostOf(citation.url)}
+                <span>
+                  N. {index + 1} · {hostOf(citation.url)}
+                </span>
+                <Icon name="external" />
               </span>
               <span className="citation-title">{citation.title}</span>
               {citation.heading && citation.heading !== citation.title ? (
@@ -54,14 +57,9 @@ export function CitationList({ citations, animateIn = false }: CitationListProps
                   {t("staleSource")}
                 </span>
               ) : null}
-              <span className="citation-foot">
-                <span>
-                  {citation.chunk_id === ""
-                    ? t("officialPortal")
-                    : `${t("retrievedOn")} ${formatDate(citation.fetched_at, lang)}`}
-                </span>
-                <Icon name="external" />
-              </span>
+              {citation.chunk_id === "" ? (
+                <span className="citation-foot">{t("officialPortal")}</span>
+              ) : null}
               <span className="citation-url">{citation.url}</span>
               <span className="visually-hidden">{t("opensNewTab")}</span>
             </a>

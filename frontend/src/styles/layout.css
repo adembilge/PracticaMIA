@@ -85,7 +85,7 @@
 .note {
   padding: var(--s3) var(--s4);
   border: 1px solid var(--rule-strong);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-label);
   color: var(--ink-2);
 }
 .note .label {
@@ -240,8 +240,29 @@
   padding: var(--s1) var(--s2);
   list-style: none;
 }
-.history-group {
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+}
+.history-group button {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  width: 100%;
   padding: var(--s2) 0 var(--s1);
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.history-group .icon {
+  width: 14px;
+  height: 14px;
+  transition: rotate var(--d-quick) var(--e-out);
+}
+.history-group button[aria-expanded="false"] .icon {
+  rotate: -90deg;
 }
 .history-empty {
   font-size: var(--fs-meta);
@@ -251,6 +272,7 @@
 .file {
   display: grid;
   grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: var(--s1);
 }
 .file-inner {
@@ -286,6 +308,9 @@
 }
 .file-meta {
   display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin-top: 2px;
   font-family: var(--font-type);
   font-size: 0.75rem;
@@ -320,6 +345,9 @@
   opacity: 1;
   pointer-events: auto;
 }
+.file-inner:focus-within .file-link {
+  padding-right: 80px;
+}
 @media (hover: hover) {
   .file:not(.is-active) .file-inner:hover {
     background: var(--folder-hi);
@@ -329,8 +357,15 @@
     opacity: 1;
     pointer-events: auto;
   }
+  .file-inner:hover .file-link {
+    padding-right: 80px;
+  }
 }
 @media (hover: none) {
+  /* the buttons sit beside the text here, so no room is held for them */
+  .file-inner .file-link {
+    padding-right: var(--s3);
+  }
   .file-actions {
     position: static;
     opacity: 1;
