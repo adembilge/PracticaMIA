@@ -16,6 +16,13 @@ _OTHER_TOPIC_MARGIN = 0.01
 _EVERYDAY_WORDS = re.compile(r"\b(?:badant[ei]|colf|baby[ -]?sitter)\b", re.IGNORECASE)
 _OFFICIAL_TERM = "lavoratore domestico"
 
+# Someone whose permit has expired asks what to do. The rule that matters most to them, expulsion
+# after sixty days without asking for renewal, is worded too differently to be found by that.
+_EXPIRED_PERMIT = re.compile(
+    r"(?=.*\b(?:permesso|permit)\b)(?=.*\b(?:scadut[oa]|expired)\b)", re.IGNORECASE | re.DOTALL
+)
+_EXPIRY_RULE = "espulsione permesso di soggiorno scaduto da più di sessanta giorni"
+
 _PORTAL_EN = (
     "The indexed official pages do not state this. Start from {portal_name}: {portal_url}"
 )
@@ -56,6 +63,17 @@ def _distinct(rows: list[dict]) -> dict[str, dict]:
     return unique
 
 
+def _with_expiry_rule(chunks: list[dict], embedder, rpc) -> list[dict]:
+    try:
+        rows = rpc(embedder.embed_query(_EXPIRY_RULE), _EXPIRY_RULE, "immigrazione", 1)
+    except Exception:
+        return chunks
+    found = list(_distinct(rows).values())[:1]
+    if not found or any(chunk["id"] == found[0]["id"] for chunk in chunks):
+        return chunks
+    return (chunks[:1] + found + chunks[1:])[:PASSAGES]
+
+
 def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") -> list[dict]:
     """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity."""
     query = _EVERYDAY_WORDS.sub(_OFFICIAL_TERM, query)
@@ -76,8 +94,14 @@ def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") ->
         return []
     routed = _distinct(rows)
     chosen = list(routed.values())[:PASSAGES]
-    if not topic_filter:
-        return chosen
+    if topic_filter:
+        chosen = _with_other_topics(chosen, routed, topic, search)
+    if _EXPIRED_PERMIT.match(query):
+        chosen = _with_expiry_rule(chosen, embedder, rpc)
+    return chosen
+
+
+def _with_other_topics(chosen: list[dict], routed: dict, topic: str, search) -> list[dict]:
 
     best = max((row["cosine_similarity"] for row in chosen), default=0.0)
     others = [

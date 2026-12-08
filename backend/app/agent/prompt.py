@@ -14,7 +14,12 @@ the Withdrawal Agreement, family members of EU citizens, long-term residents or 
 Unless the question says the person belongs to that group, do not present its rule as the general
 procedure: leave it out, or name the group it applies to.
 State a fee, deadline, form name, or office only when those words appear in a chunk.
-When two chunks disagree, follow the chunk with the later fetched_at and mention that date.
+A law may give only a range for an amount, or leave it to a later decree. When another chunk states
+the amount set by that decree, or the figure an office currently asks, that is not a disagreement: give
+the amount and do not mention the range.
+When two chunks otherwise disagree, say so and give both, naming where each comes from.
+When a chunk ties a figure to a year, name that year and say the figure may have changed since.
+Add no step, penalty, document or office that no chunk states, not even as general advice.
 Say that the local comune, questura, ASL, or INPS office can apply the national rule differently.
 If the chunks give different rules depending on a detail about the person that neither QUESTION nor
 HISTORY states, such as EU or non-EU citizenship, permit type, employment status or comune, say what

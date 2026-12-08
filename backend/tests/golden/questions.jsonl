@@ -18,5 +18,8 @@
 {"question":"Come iscrivo mio figlio alla scuola primaria?","language":"it","topic":"istruzione","host":"unica.istruzione.gov.it"}
 {"question":"Come richiedo il certificato del casellario giudiziale?","language":"it","topic":"giustizia","host":"giustizia.it"}
 {"question":"Dopo quanti anni di residenza uno straniero può chiedere la cittadinanza?","language":"it","topic":"cittadinanza","host":"normattiva.it","expect":["dieci anni","10 anni"]}
-{"question":"Posso lavorare mentre aspetto il rinnovo del permesso di soggiorno?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente l'attività","svolgere temporaneamente l’attività"]}
-{"question":"Can I keep working while my residence permit is being renewed?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente l'attività","svolgere temporaneamente l’attività"]}
+{"question":"Posso lavorare mentre aspetto il rinnovo del permesso di soggiorno?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente attività lavorativa"]}
+{"question":"Can I keep working while my residence permit is being renewed?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente attività lavorativa"]}
+{"question":"How much does it cost to renew a residence permit?","language":"en","topic":"immigrazione","host":"poliziadistato.it","expect":["40,00 per i permessi"]}
+{"question":"Mi è scaduto il permesso di soggiorno da un mese, cosa faccio?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["scaduto da più di sessanta giorni"]}
+{"question":"I have a student residence permit. How many hours can I work?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["1.040 ore"]}

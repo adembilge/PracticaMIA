@@ -3,14 +3,14 @@
     "language": true,
     "topic": true,
     "routed": "immigrazione",
-    "rank": 2,
+    "rank": 3,
     "other_topics": 0
   },
   "Entro quanti giorni va chiesto il permesso dopo l'ingresso?": {
     "language": true,
     "topic": true,
     "routed": "immigrazione",
-    "rank": 3,
+    "rank": 4,
     "other_topics": 0,
     "fact": true
   },
@@ -122,8 +122,8 @@
     "language": true,
     "topic": true,
     "routed": "istruzione",
-    "rank": 3,
-    "other_topics": 1
+    "rank": 4,
+    "other_topics": 2
   },
   "Come iscrivo mio figlio alla scuola primaria?": {
     "language": true,
@@ -153,7 +153,7 @@
     "routed": "immigrazione",
     "rank": 1,
     "other_topics": 0,
-    "fact": false
+    "fact": true
   },
   "Can I keep working while my residence permit is being renewed?": {
     "language": true,
@@ -161,6 +161,30 @@
     "routed": "immigrazione",
     "rank": 1,
     "other_topics": 0,
-    "fact": false
+    "fact": true
+  },
+  "How much does it cost to renew a residence permit?": {
+    "language": true,
+    "topic": true,
+    "routed": "immigrazione",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
+  },
+  "Mi è scaduto il permesso di soggiorno da un mese, cosa faccio?": {
+    "language": true,
+    "topic": true,
+    "routed": "immigrazione",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
+  },
+  "I have a student residence permit. How many hours can I work?": {
+    "language": true,
+    "topic": true,
+    "routed": "immigrazione",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
   }
 }
