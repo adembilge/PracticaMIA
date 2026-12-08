@@ -42,19 +42,6 @@ sources:
       - poste
       - rinnovo
 
-  - id: integrazione-migranti
-    topic: immigrazione
-    name: Integrazione Migranti
-    batch: a
-    max_pages: 30
-    portal_url: https://www.integrazionemigranti.gov.it/
-    urls:
-      - https://www.integrazionemigranti.gov.it/
-    keywords:
-      - integrazione
-      - permesso
-      - lavoro
-
   - id: normattiva-tu-immigrazione
     topic: immigrazione
     name: D.lgs. 286/1998 - Testo unico immigrazione
@@ -292,19 +279,6 @@ sources:
       - https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.formalizzare-l-assunzione-di-un-lavoratore-domestico.html
     keywords:
       - formalizzare-l-assunzione
-
-  - id: lavoro
-    topic: lavoro_previdenza
-    name: Ministero del Lavoro
-    batch: b
-    max_pages: 30
-    portal_url: https://www.lavoro.gov.it/
-    urls:
-      - https://www.lavoro.gov.it/
-    keywords:
-      - contratto
-      - lavoro
-      - assunzione
 
   - id: giustizia
     topic: giustizia

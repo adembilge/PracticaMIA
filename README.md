@@ -37,7 +37,7 @@ An answer with its citation cards:
 - **Asks when it matters.** When the rule depends on something about you, such as EU or non-EU
   citizenship, the answer ends by asking, and your short reply is read together with the question.
 - **Two languages.** English and Italian, for both questions and the interface.
-- **13 topics, 37 official sources.** Each question is routed to a topic before searching.
+- **13 topics, 35 official sources.** Each question is routed to a topic before searching.
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
   reciprocal rank fusion.
 - **Streaming chat with history.** Tokens arrive over server-sent events; conversations can be
