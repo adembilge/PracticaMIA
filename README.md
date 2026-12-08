@@ -10,7 +10,7 @@
 Ask about Italian bureaucracy in English or Italian and get an answer grounded in official pages,
 with a citation card for every source used.
 
-**Live demo: <https://practicamia.onrender.com>** (free hosting: after 15 idle minutes the first load
+**Live demo: <https://practicamia.it>** (free hosting: after 15 idle minutes the first load
 takes about a minute).
 
 Residence permits, citizenship, civil registry, SPID and CIE, tax, health care, work, welfare and
