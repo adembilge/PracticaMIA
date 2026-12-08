@@ -30,4 +30,4 @@ testpaths = ["tests"]
 markers = ["integration: needs Supabase, Groq, or Cloudflare"]
 
 [tool.setuptools.packages.find]
-include = ["app*", "ingest*"]
+include = ["app*", "evals*", "ingest*"]

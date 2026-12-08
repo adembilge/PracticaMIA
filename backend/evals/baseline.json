@@ -1,0 +1,166 @@
+{
+  "How do I renew a residence permit?": {
+    "language": true,
+    "topic": true,
+    "routed": "immigrazione",
+    "rank": 2,
+    "other_topics": 0
+  },
+  "Entro quanti giorni va chiesto il permesso dopo l'ingresso?": {
+    "language": true,
+    "topic": true,
+    "routed": "immigrazione",
+    "rank": 3,
+    "other_topics": 0,
+    "fact": true
+  },
+  "Come cambio residenza in un altro comune?": {
+    "language": true,
+    "topic": true,
+    "routed": "anagrafe",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "What documents are needed for residency registration as a non-EU citizen?": {
+    "language": true,
+    "topic": true,
+    "routed": "anagrafe",
+    "rank": 4,
+    "other_topics": 0
+  },
+  "How do I apply for Italian citizenship by residence?": {
+    "language": true,
+    "topic": true,
+    "routed": "cittadinanza",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "Qual è il contributo per la domanda di cittadinanza?": {
+    "language": true,
+    "topic": true,
+    "routed": "cittadinanza",
+    "rank": 2,
+    "other_topics": 0,
+    "fact": true
+  },
+  "How do I get SPID?": {
+    "language": true,
+    "topic": true,
+    "routed": "identita_digitale",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "Come funziona l'autocertificazione?": {
+    "language": true,
+    "topic": true,
+    "routed": "anagrafe",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
+  },
+  "Come chiedo il codice fiscale?": {
+    "language": true,
+    "topic": true,
+    "routed": "fisco",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "What is NASpI?": {
+    "language": true,
+    "topic": true,
+    "routed": "lavoro_previdenza",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
+  },
+  "Come mi iscrivo al servizio sanitario nazionale?": {
+    "language": true,
+    "topic": true,
+    "routed": "sanita",
+    "rank": 1,
+    "other_topics": 2,
+    "fact": true
+  },
+  "Come registro un contratto di locazione?": {
+    "language": true,
+    "topic": true,
+    "routed": "casa",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "How do I convert a foreign driving licence?": {
+    "language": true,
+    "topic": true,
+    "routed": "mobilita",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
+  },
+  "Come apro una partita IVA?": {
+    "language": true,
+    "topic": true,
+    "routed": "impresa",
+    "rank": 1,
+    "other_topics": 2
+  },
+  "Come chiedo il riconoscimento di un titolo di studio estero?": {
+    "language": true,
+    "topic": true,
+    "routed": "istruzione",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "Quali sono i requisiti per l'assegno unico per i figli?": {
+    "language": true,
+    "topic": true,
+    "routed": "famiglia",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
+  },
+  "Come si iscrive uno studente straniero all'università in Italia?": {
+    "language": true,
+    "topic": true,
+    "routed": "istruzione",
+    "rank": 3,
+    "other_topics": 1
+  },
+  "Come iscrivo mio figlio alla scuola primaria?": {
+    "language": true,
+    "topic": true,
+    "routed": "istruzione",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "Come richiedo il certificato del casellario giudiziale?": {
+    "language": true,
+    "topic": true,
+    "routed": "giustizia",
+    "rank": 1,
+    "other_topics": 0
+  },
+  "Dopo quanti anni di residenza uno straniero può chiedere la cittadinanza?": {
+    "language": true,
+    "topic": true,
+    "routed": "cittadinanza",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": true
+  },
+  "Posso lavorare mentre aspetto il rinnovo del permesso di soggiorno?": {
+    "language": true,
+    "topic": true,
+    "routed": "immigrazione",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": false
+  },
+  "Can I keep working while my residence permit is being renewed?": {
+    "language": true,
+    "topic": true,
+    "routed": "immigrazione",
+    "rank": 1,
+    "other_topics": 0,
+    "fact": false
+  }
+}

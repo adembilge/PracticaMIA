@@ -52,7 +52,28 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
+      # The recrawl can change what a question finds.
+      - name: Check the answer quality
+        working-directory: backend
+        run: |
+          set -o pipefail
+          python -m evals --baseline evals/baseline.json | tee quality.txt
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Show the quality report
+        if: always()
+        working-directory: backend
+        run: |
+          if [ -f quality.txt ]; then
+            { echo '```'; cat quality.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Check the service health
+        if: always()
         env:
           SERVICE_URL: ${{ secrets.SERVICE_URL }}
         run: |
