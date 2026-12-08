@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.auth import current_user_id
 from app.search import excerpt, search_pattern
+from app.security import is_uuid, storable
 from app.store import Conversation, get_store
 
 router = APIRouter()
@@ -26,7 +27,7 @@ class SearchBody(BaseModel):
 
 
 def clean_title(title: str) -> str:
-    value = " ".join(title.split())
+    value = " ".join(storable(title).split())
     if not value:
         raise HTTPException(
             status_code=400,
@@ -48,7 +49,7 @@ def _not_found() -> HTTPException:
 
 
 @router.post("/api/conversations", status_code=201)
-async def create_conversation(
+def create_conversation(
     body: TitleBody,
     user_id: UUID = Depends(current_user_id),
 ) -> Conversation:
@@ -58,7 +59,7 @@ async def create_conversation(
 
 
 @router.get("/api/conversations")
-async def list_conversations(
+def list_conversations(
     user_id: UUID = Depends(current_user_id),
 ) -> list[Conversation]:
     store = get_store()
@@ -67,7 +68,7 @@ async def list_conversations(
 
 # a POST, so that what is searched for stays out of access logs
 @router.post("/api/conversations/search")
-async def search_conversations(
+def search_conversations(
     body: SearchBody,
     user_id: UUID = Depends(current_user_id),
 ) -> list[dict[str, str]]:
@@ -85,11 +86,13 @@ async def search_conversations(
 
 
 @router.patch("/api/conversations/{conversation_id}")
-async def change_conversation(
+def change_conversation(
     conversation_id: str,
     body: ChangeBody,
     user_id: UUID = Depends(current_user_id),
 ) -> Conversation:
+    if not is_uuid(conversation_id):
+        raise _not_found()
     store = get_store()
     if body.title is None and body.pinned is None:
         raise HTTPException(
@@ -110,10 +113,12 @@ async def change_conversation(
 
 
 @router.delete("/api/conversations/{conversation_id}", status_code=204)
-async def delete_conversation(
+def delete_conversation(
     conversation_id: str,
     user_id: UUID = Depends(current_user_id),
 ) -> None:
+    if not is_uuid(conversation_id):
+        raise _not_found()
     store = get_store()
     if not store.delete_conversation(str(user_id), conversation_id):
         raise _not_found()

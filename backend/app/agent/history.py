@@ -1,3 +1,6 @@
+from app.agent.notes import SERVER_NOTES
+from app.rag.language import _clue_language, detect_language, requested_language
+
 MAX_HISTORY_MESSAGES = 6
 MAX_CONTENT_CHARS = 500
 _QUESTION_CHARS = 200
@@ -5,8 +8,23 @@ _QUESTION_CHARS = 200
 _REPLY_WORDS = 10
 
 
+def _without_notes(content: str) -> str:
+    """The answer as the model wrote it: a note would hide the question it ends with."""
+    for note in SERVER_NOTES:
+        content = content.replace(f"\n\n{note}", "")
+    return content
+
+
 def _asks(content: str) -> bool:
-    return content.rstrip(" \n*_)\"").endswith("?")
+    return _without_notes(content).rstrip(" \n*_)\"").endswith("?")
+
+
+def _changes_language(reply: str, asked: str) -> bool:
+    """A whole sentence in the other language is a new question, not a reply."""
+    if len(reply.split()) < 4 or requested_language(reply):
+        return False
+    language = _clue_language(reply)
+    return language is not None and language != detect_language(asked)[0]
 
 
 def _shorten(content: str) -> str:
@@ -33,7 +51,7 @@ def resolve_reply(question: str, history: list[dict]) -> tuple[str, str]:
         asked, answer = earlier[-2], earlier[-1]
         if answer["role"] != "assistant" or not _asks(answer["content"]):
             break
-        if asked["role"] != "user":
+        if asked["role"] != "user" or _changes_language(question, asked["content"]):
             break
         replies.insert(0, question)
         question = asked["content"]
@@ -48,6 +66,8 @@ def trim_history(messages: list[dict]) -> list[dict]:
         new_msg = dict(msg)
         content = new_msg.get("content")
         if isinstance(content, str):
+            if new_msg.get("role") == "assistant":
+                content = _without_notes(content)
             new_msg["content"] = _shorten(content)
         out.append(new_msg)
     return out

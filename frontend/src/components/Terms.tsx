@@ -2,8 +2,9 @@ import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "rea
 import { GLOSSARY } from "../lib/glossary";
 import { useI18n } from "../lib/i18n";
 
+// no lookbehind (old Safari): the character before a word is captured and put back
 const PATTERN = new RegExp(
-  `(?<![\\p{L}\\p{N}])(${GLOSSARY.map((entry) => entry.term).join("|")})(?![\\p{L}\\p{N}])`,
+  `(^|[^\\p{L}\\p{N}])(${GLOSSARY.map((entry) => entry.term).join("|")})(?![\\p{L}\\p{N}])`,
   "giu",
 );
 
@@ -74,9 +75,9 @@ function Term({ word, term }: { word: string; term: string }) {
 
 /** Marks the first appearance of each glossary word; `seen` is shared across one answer. */
 export function withTerms(text: string, seen: Set<string>): ReactNode[] {
-  // split() with one capture group puts the matches at odd indexes
+  // split() with two capture groups puts the words at every third index
   return text.split(PATTERN).map((part, index) => {
-    if (index % 2 === 0) return part;
+    if (index % 3 !== 2) return part;
     const entry = GLOSSARY.find((item) => item.term.toLowerCase() === part.toLowerCase());
     if (!entry || seen.has(entry.term) || (entry.exact && part !== entry.term)) return part;
     seen.add(entry.term);

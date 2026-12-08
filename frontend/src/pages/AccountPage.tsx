@@ -4,7 +4,7 @@ import { Alert } from "../components/Alert";
 import { Icon } from "../components/Icons";
 import { LangToggle } from "../components/LangToggle";
 import { NewPasswordForm } from "../components/NewPasswordForm";
-import { deleteAccount, exportAccount } from "../lib/api";
+import { deleteAccount, errorMessage, exportAccount } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
 
@@ -38,7 +38,7 @@ export function AccountPage() {
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : "Request failed");
+      setExportError(errorMessage(err, t));
     } finally {
       setExporting(false);
     }
@@ -49,7 +49,7 @@ export function AccountPage() {
     try {
       await deleteAccount();
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : "Request failed");
+      setDeleteError(errorMessage(err, t));
       return;
     }
     await supabase.auth.signOut();

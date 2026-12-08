@@ -51,6 +51,24 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Una guida alle procedure ufficiali, non una consulenza legale. Verifica i dettagli sulla pagina collegata.",
   },
   apiDown: { en: "API unreachable", it: "API non raggiungibile" },
+  upstream: {
+    en: "The answer could not be written. Try again.",
+    it: "Non è stato possibile scrivere la risposta. Riprova.",
+  },
+  forgotFailed: {
+    en: "The email was not sent. Try again in a few minutes.",
+    it: "L'email non è stata inviata. Riprova tra qualche minuto.",
+  },
+  tooManyTries: {
+    en: "Too many attempts. Try again in a few minutes.",
+    it: "Troppi tentativi. Riprova tra qualche minuto.",
+  },
+  captchaFailed: {
+    en: "The verification check did not pass. Try again.",
+    it: "La verifica di sicurezza non è riuscita. Riprova.",
+  },
+  piiIban: { en: "This looks like an IBAN.", it: "Sembra un IBAN." },
+  piiEmail: { en: "This looks like an email address.", it: "Sembra un indirizzo email." },
   checkEmail: { en: "Check your email", it: "Controlla l'email" },
   badCredentials: {
     en: "Check the email and password.",

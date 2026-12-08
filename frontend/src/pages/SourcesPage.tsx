@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Alert } from "../components/Alert";
 import { Icon } from "../components/Icons";
 import { RectStamp } from "../components/Stamp";
-import { listSources, type Source } from "../lib/api";
+import { errorMessage, listSources, type Source } from "../lib/api";
 import { fold, formatDate, hostOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { reducedMotion } from "../lib/motion";
@@ -80,8 +80,7 @@ export function SourcesPage() {
           navigate("/");
           return;
         }
-        const message = err instanceof Error ? err.message : "Failed to load sources.";
-        setError(message);
+        setError(errorMessage(err, t));
       }
     })();
   }, [navigate]);

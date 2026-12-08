@@ -427,3 +427,47 @@ def test_fetch_caps_the_download_size():
 
 def test_host_allowed_rejects_other_schemes():
     assert host_allowed("ftp://www.inps.it/a") is False
+
+
+def _fetch_one(path: str, handler) -> FetchResult:
+    return fetch_url(
+        "https://www.poliziadistato.it" + path,
+        httpx.Client(transport=httpx.MockTransport(handler)),
+        robots_for=lambda _host: robots_parser(404, ""),
+        now=lambda: 0.0,
+        host_next={},
+        sleep=lambda _s: None,
+    )
+
+
+def _html_response(_request: httpx.Request) -> httpx.Response:
+    return httpx.Response(200, content=b"<html></html>", headers={"content-type": "text/html"})
+
+
+@pytest.mark.parametrize(
+    "path,reason",
+    [
+        ("/it/come-accedere", None),
+        ("/it/come-accedi-ai-servizi", None),
+        ("/it/accedi-allo-spid", None),
+        ("/it/problemi-di-login", None),
+        ("/it/login", "login"),
+        ("/accedi/", "login"),
+        ("/Login.aspx", "login"),
+    ],
+)
+def test_only_a_sign_in_path_counts_as_login(path, reason):
+    assert _fetch_one(path, _html_response).skipped_reason == reason
+
+
+def test_fetch_reports_the_url_it_ended_on():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/permesso":
+            return httpx.Response(301, headers={"location": "/it/permesso/"})
+        return _html_response(request)
+
+    result = _fetch_one("/permesso", handler)
+
+    assert result.url == "https://www.poliziadistato.it/permesso"
+    assert result.final_url == "https://www.poliziadistato.it/it/permesso/"
+

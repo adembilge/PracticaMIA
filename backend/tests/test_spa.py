@@ -63,4 +63,6 @@ def test_a_published_page_is_served_at_its_folder(monkeypatch, tmp_path: Path):
 
     assert client.get("/answers/x").text == "answer page"
     assert client.get("/answers/x/").text == "answer page"
-    assert client.get("/answers/y").text == "shell"
+    missing = client.get("/answers/y")
+    assert missing.status_code == 404
+    assert 'href="/answers"' in missing.text

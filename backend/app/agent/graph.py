@@ -1,26 +1,24 @@
 import logging
 from itertools import zip_longest
-from typing import Callable, Literal
+from typing import Callable
 
 import httpx
-from langgraph.graph import END, StateGraph
 
 from app.agent.gateway import GatewayError, gateway_stream
 from app.agent.history import resolve_reply
-from app.agent.parse import (
-    clean_answer,
-    is_bare_marker,
-    parse_generation,
-    unwrap,
-    validate_citations,
-)
+from app.agent.notes import CUT_SHORT, EXPIRED_TOO_LONG, PARTLY_READ
+from app.agent.parse import parse_generation, validate_citations
 from app.agent.prompt import build_prompt
-from app.agent.state import AgentState
-from app.agent.stream import split_stream_chunk
 from app.config import get_settings
 from app.documents import CUT_MARK
-from app.rag.language import detect_language
-from app.rag.retrieve import expiry_rule_passage, portal_reply, retrieve_chunks, route_topic
+from app.rag.language import detect_language, requested_language
+from app.rag.retrieve import (
+    expiry_rule_passage,
+    mentions_expired_permit,
+    portal_reply,
+    retrieve_chunks,
+    route_topic,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,26 +38,15 @@ _PASSAGE_CHARS_WITH_DOCUMENT = 2500
 # over 2 characters a token, so this leaves room for them.
 _REQUEST_CHARS = 15000
 _MIN_PASSAGES_CHARS = 4000
+# When the question alone nearly fills the request, the passages and the document shrink further.
+_LEAST_PASSAGES_CHARS = 1000
+_LEAST_DOCUMENT_CHARS = 1000
+# what the id, title, date and heading of the passages take
+_PASSAGE_LABEL_CHARS = 1000
 
-# said by the server, since the model does not reliably say it
-_PARTLY_READ = {
-    "en": "Only the first part of your document was read. Check the rest of it yourself.",
-    "it": "È stata letta solo la prima parte del documento. Controlla tu il resto.",
-}
-# also said by the server: the model passes over this rule even when it is given the passage
-_EXPIRED_TOO_LONG = {
-    "en": (
-        "Important: article 13 of the immigration law (D.lgs. 286/1998) provides for expulsion "
-        "when a residence permit expired more than sixty days ago and its renewal was not "
-        "requested. If you have not requested it yet, do not wait."
-    ),
-    "it": (
-        "Importante: l'art. 13 del Testo unico immigrazione (D.lgs. 286/1998) prevede "
-        "l'espulsione quando il permesso di soggiorno è scaduto da più di sessanta giorni e non "
-        "ne è stato chiesto il rinnovo. Se non l'hai ancora chiesto, non aspettare."
-    ),
-}
 
+class EmptyAnswer(RuntimeError):
+    """The model wrote nothing to show: nothing should be saved or charged."""
 
 def _interleave(first: list[dict], second: list[dict], limit: int) -> list[dict]:
     """Alternates the two result lists, starting with the first, without repeats."""
@@ -82,102 +69,38 @@ def _fit(chunks: list[dict], room: int) -> list[dict]:
 def _bounded_prompt(state: dict) -> list[dict]:
     empty = [{**chunk, "content": ""} for chunk in state["chunks"]]
     rest = sum(len(message["content"]) for message in build_prompt({**state, "chunks": empty}))
-    room = max(_MIN_PASSAGES_CHARS, _REQUEST_CHARS - rest)
+    room = max(_LEAST_PASSAGES_CHARS, _REQUEST_CHARS - rest)
     return build_prompt({**state, "chunks": _fit(state["chunks"], room)})
 
 
-_ROUTE_MAP = {
-    "retrieve": "retrieve",
-    "generate": "generate",
-    "end": END,
-}
+def _within_budget(
+    question: str, language: str, history: list[dict], document: str
+) -> tuple[list[dict], str]:
+    """Drops old messages, then the end of the document, to leave the passages their room."""
 
+    def over() -> int:
+        state = {"question": question, "language": language, "history": history}
+        prompt = build_prompt({**state, "chunks": [], "document": document})
+        taken = sum(len(message["content"]) for message in prompt)
+        return taken + _PASSAGE_LABEL_CHARS + _MIN_PASSAGES_CHARS - _REQUEST_CHARS
 
-def _route(state: AgentState) -> Literal["end", "retrieve", "generate"]:
-    return state["route"]
-
-
-def build_graph(embedder, complete: Callable[[list[dict]], str], profiles: list[dict], rpc):
-    def prepare(state: AgentState) -> dict:
-        language, unsupported_language = detect_language(state["question"])
-        if unsupported_language:
-            return {
-                "language": language,
-                "unsupported_language": True,
-                "answer": _UNSUPPORTED_ANSWER,
-                "insufficient": True,
-                "citations": [],
-                "route": "end",
-            }
-
-        embedding = embedder.embed_query(state["question"])
-        topic = route_topic(embedding, profiles)
-        return {
-            "language": language,
-            "unsupported_language": False,
-            "topic": topic,
-            "retrieval_round": 0,
-            "refined_query": None,
-            "chunks": [],
-            "route": "retrieve",
-        }
-
-    def retrieve(state: AgentState) -> dict:
-        query = state["refined_query"] or state["question"]
-        chunks = retrieve_chunks(query, state["topic"], embedder, rpc)
-        if not chunks:
-            answer, citations = portal_reply(state["topic"], state["language"])
-            return {
-                "chunks": [],
-                "answer": answer,
-                "citations": citations,
-                "insufficient": True,
-                "route": "end",
-            }
-        return {
-            "chunks": chunks,
-            "route": "generate",
-        }
-
-    def generate(state: AgentState) -> dict:
-        messages = build_prompt(state)
-        raw = complete(messages)
-        answer, citation_ids, refine = parse_generation(raw)
-        citations = validate_citations(citation_ids, state["chunks"])
-        result: dict = {
-            "answer": answer,
-            "citations": citations,
-            "insufficient": False,
-        }
-
-        if state["retrieval_round"] == 1:
-            result["refined_query"] = None
-            result["route"] = "end"
-            return result
-
-        if refine:
-            result["refined_query"] = refine
-            result["retrieval_round"] = 1
-            result["route"] = "retrieve"
-            return result
-
-        result["route"] = "end"
-        return result
-
-    graph = StateGraph(AgentState)
-    graph.add_node("prepare", prepare)
-    graph.add_node("retrieve", retrieve)
-    graph.add_node("generate", generate)
-    graph.set_entry_point("prepare")
-    graph.add_conditional_edges("prepare", _route, _ROUTE_MAP)
-    graph.add_conditional_edges("retrieve", _route, _ROUTE_MAP)
-    graph.add_conditional_edges("generate", _route, _ROUTE_MAP)
-    return graph.compile()
+    # the last exchange goes last: a short reply means nothing without it
+    while len(history) > 2 and over() > 0:
+        history = history[1:]
+    excess = over()
+    if document and excess > 0:
+        text = document.removesuffix(CUT_MARK)
+        keep = max(_LEAST_DOCUMENT_CHARS, len(text) - excess - len(CUT_MARK))
+        if keep < len(text):
+            document = text[:keep] + CUT_MARK
+    while history and over() > 0:
+        history = history[1:]
+    return history, document
 
 
 def _groq_model():
     """The configured model, with a second one for when its rate limit is reached."""
-    from groq import RateLimitError
+    from groq import APIStatusError
     from langchain_groq import ChatGroq
 
     settings = get_settings()
@@ -188,6 +111,7 @@ def _groq_model():
             model_name=name,
             temperature=0.1,
             max_tokens=1600,
+            timeout=60.0,
             **options,
         )
 
@@ -199,7 +123,7 @@ def _groq_model():
     # there, leaving an answer cut short or empty.
     name = settings.llm_fallback_model
     options = {"reasoning_effort": "low"} if name.startswith("openai/gpt-oss") else {}
-    return model.with_fallbacks([build(name, **options)], exceptions_to_handle=(RateLimitError,))
+    return model.with_fallbacks([build(name, **options)], exceptions_to_handle=(APIStatusError,))
 
 
 def groq_complete(messages: list[dict]) -> str:
@@ -229,30 +153,23 @@ def _piece_text(piece) -> str:
     return str(content)
 
 
-def iter_model_chunks(messages: list[dict], complete: Callable):
-    """Yield model text. A string return is one chunk; ChatGroq.stream is many."""
+def iter_model_chunks(messages: list[dict], complete: Callable, meta: dict):
+    """Yield model text. A string return is one chunk; ChatGroq.stream is many.
+
+    `meta` receives the reason the model gave for stopping.
+    """
     result = complete(messages)
     if isinstance(result, str):
         if result:
             yield result
         return
     for piece in result:
+        reason = (getattr(piece, "response_metadata", None) or {}).get("finish_reason")
+        if reason:
+            meta["finish_reason"] = reason
         text = _piece_text(piece)
         if text:
             yield text
-
-
-def _visible_tail(held: str) -> str:
-    if not held:
-        return ""
-    marker = unwrap(held)
-    if is_bare_marker(marker.partition("\n")[0]):
-        return ""
-    if marker.startswith(("CITATIONS:", "REFINE:")):
-        return ""
-    if "CITATIONS:".startswith(marker) or "REFINE:".startswith(marker):
-        return ""
-    return held
 
 
 def groq_stream(messages: list[dict]):
@@ -280,37 +197,44 @@ def answer_stream(messages: list[dict]):
         yield from groq_stream(messages)
 
 
-def stream_grounded_answer(question, history, embedder, complete, profiles, rpc, document=""):
+def stream_grounded_answer(
+    question, history, embedder, complete, profiles, rpc, document="", ui_language=None
+):
     asked, details = resolve_reply(question, history)
-    language, unsupported_language = detect_language(asked)
-    if unsupported_language:
+    detected, unsupported_language = detect_language(asked, ui_language)
+    requested = requested_language(question)
+    language = requested or detected
+    if unsupported_language and not requested:
         yield ("token", _UNSUPPORTED_ANSWER)
         yield ("result", {"answer": _UNSUPPORTED_ANSWER, "citations": []})
         return
 
     searched = f"{asked}\n{details}" if details else asked
+    expired = mentions_expired_permit(searched)
     topic = route_topic(embedder.embed_query(searched), profiles)
     context = document[:_SEARCH_CONTEXT_CHARS]
     if document:
         document_topic = route_topic(embedder.embed_query(f"{searched}\n{context}"), profiles)
+    history, document = _within_budget(question, language, history, document)
     refined_query = None
     retrieval_round = 0
     expiry_rule = None
+    first_draft = None
 
     while retrieval_round < 2:
         query = refined_query or asked
         extra = "" if refined_query else details
-        chunks = retrieve_chunks(query, topic, embedder, rpc, extra)
+        chunks = retrieve_chunks(query, topic, embedder, rpc, extra, expired=expired)
         if document:
             # search the question alone too: it may be about something the document is not
             both = f"{extra}\n{context}" if extra else context
-            related = retrieve_chunks(query, document_topic, embedder, rpc, both)
+            related = retrieve_chunks(query, document_topic, embedder, rpc, both, expired=expired)
             chunks = [
                 {**chunk, "content": chunk["content"][:_PASSAGE_CHARS_WITH_DOCUMENT]}
                 for chunk in _interleave(chunks, related, _PASSAGES_WITH_DOCUMENT)
             ]
-        # kept from the first search: a refined query no longer says the permit has expired
-        expiry_rule = expiry_rule or expiry_rule_passage(asked, chunks)
+        # kept from the first search: a refined query can lead away from the rule
+        expiry_rule = expiry_rule or expiry_rule_passage(searched, chunks)
         # with a document there is still something to explain, even without official passages
         if not chunks and not document:
             answer, citations = portal_reply(topic, language)
@@ -319,49 +243,44 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
             yield ("result", {"answer": answer, "citations": citations})
             return
 
-        raw_parts: list[str] = []
-        held = ""
-        visible_chunks: list[str] = []
-        for piece in iter_model_chunks(
-            _bounded_prompt(
-                {
-                    "question": question,
-                    "language": language,
-                    "history": history,
-                    "chunks": chunks,
-                    "document": document,
-                }
-            ),
-            complete,
-        ):
-            raw_parts.append(piece)
-            visible, held = split_stream_chunk(held, piece)
-            if visible:
-                visible_chunks.append(visible)
-        tail = _visible_tail(held)
-        if tail:
-            visible_chunks.append(tail)
-
-        raw = "".join(raw_parts)
-        answer, citation_ids, refine = parse_generation(raw)
+        meta: dict = {}
+        prompt = _bounded_prompt(
+            {
+                "question": question,
+                "language": language,
+                "history": history,
+                "chunks": chunks,
+                "document": document,
+            }
+        )
+        # cleaned whole: an address or a source id can arrive split over several pieces
+        raw = "".join(iter_model_chunks(prompt, complete, meta))
+        answer, citation_ids, refine = parse_generation(raw, [chunk["id"] for chunk in chunks])
         citations = validate_citations(citation_ids, chunks)
+        cut_short = meta.get("finish_reason") == "length"
         # a second round would send the document twice within the provider's per-minute limit
         if refine and retrieval_round == 0 and not document:
+            if answer:
+                first_draft = (answer, citations, cut_short)
             refined_query = refine
             retrieval_round = 1
             continue
-        # cleaned whole: an address or a source id can arrive split over several pieces
-        shown = clean_answer("".join(visible_chunks))
-        if shown:
-            yield ("token", shown)
+        if not answer and first_draft:
+            answer, citations, cut_short = first_draft
+        if not answer:
+            raise EmptyAnswer("the model wrote no answer")
+        yield ("token", answer)
+        notes = []
+        if cut_short:
+            notes.append(CUT_SHORT[language])
         if expiry_rule:
-            note = f"\n\n{_EXPIRED_TOO_LONG[language]}"
-            yield ("token", note)
-            answer += note
+            notes.append(EXPIRED_TOO_LONG[language])
             if all(cite["chunk_id"] != expiry_rule["id"] for cite in citations):
                 citations += validate_citations([expiry_rule["id"]], [expiry_rule])
         if document.endswith(CUT_MARK):
-            note = f"\n\n{_PARTLY_READ[language]}"
+            notes.append(PARTLY_READ[language])
+        for text in notes:
+            note = f"\n\n{text}"
             yield ("token", note)
             answer += note
         yield ("result", {"answer": answer, "citations": citations})

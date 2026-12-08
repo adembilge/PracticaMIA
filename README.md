@@ -4,7 +4,6 @@
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langchain&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-pgvector-3FCF8E?logo=supabase&logoColor=white)
 
 Ask about Italian bureaucracy in English or Italian and get an answer grounded in official pages,
@@ -78,7 +77,7 @@ flowchart LR
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, React Router |
 | API | Python 3.12, FastAPI, server-sent events |
-| Agent | LangGraph, `openai/gpt-oss-120b` on Groq, through Vercel AI Gateway or directly (`gpt-oss-20b` as fallback) |
+| Agent | LangChain model clients, `openai/gpt-oss-120b` on Groq, through Vercel AI Gateway or directly (`gpt-oss-20b` as fallback) |
 | Embeddings | `bge-m3` on Cloudflare Workers AI, 1024 dimensions |
 | Data and auth | Supabase (Postgres, pgvector, Auth, RLS) |
 | Ingest | httpx, trafilatura, pypdf |

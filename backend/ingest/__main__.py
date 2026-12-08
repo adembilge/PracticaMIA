@@ -70,7 +70,7 @@ class SupabaseIngestStore:
     def find_document(self, url: str) -> dict | None:
         resp = (
             self._client.table("documents")
-            .select("id, content_hash, title")
+            .select("id, content_hash, title, topic, source_id")
             .eq("url", url)
             .limit(1)
             .execute()
@@ -111,6 +111,9 @@ class SupabaseIngestStore:
 
     def update_title(self, document_id: str, title: str) -> None:
         self._client.table("documents").update({"title": title}).eq("id", document_id).execute()
+
+    def update_topic(self, document_id: str, topic: str) -> None:
+        self._client.table("documents").update({"topic": topic}).eq("id", document_id).execute()
 
     def list_documents(self, source_id: str) -> list[dict]:
         resp = (
@@ -203,6 +206,9 @@ class DryRunStore(SupabaseIngestStore):
     def update_title(self, document_id: str, title: str) -> None:
         print(f"would rename {document_id} to {title}")
 
+    def update_topic(self, document_id: str, topic: str) -> None:
+        print(f"would move {document_id} to {topic}")
+
     def delete_documents(self, documents: list[dict]) -> None:
         for row in documents:
             print(f"would delete {row['url']}")
@@ -242,6 +248,7 @@ def run_batch(
     # Shared by all sources: a page is stored once, and no source deletes another's page.
     kept_urls: set[str] = set()
     kept_hashes: set[str] = set()
+    failed = 0
     for source in sources:
         outcomes: list[str] = []
         errors: list[str] = []
@@ -257,67 +264,81 @@ def run_batch(
                 if url in seen:
                     continue
                 seen.add(url)
-                result = fetch(url)
-                if result.skipped_reason or not result.body or result.status != 200:
-                    # Keep the reason so the sources page says why a source has no pages.
-                    errors.append(result.skipped_reason or f"http {result.status}")
-                    outcomes.append("skipped")
-                    if url in source.urls or not _gone(result):
-                        complete = False
-                    continue
+                try:
+                    result = fetch(url)
+                    if result.skipped_reason or not result.body or result.status != 200:
+                        # Keep the reason so the sources page says why a source has no pages.
+                        errors.append(result.skipped_reason or f"http {result.status}")
+                        outcomes.append("skipped")
+                        if url in source.urls or not _gone(result):
+                            complete = False
+                        continue
 
-                media = result.content_type.casefold()
-                if media == "application/pdf":
-                    title, text = extract_pdf(result.body)
-                elif media == "text/html":
-                    decoded_html = result.body.decode("utf-8", errors="replace")
-                    if is_act_url(url):
-                        title = source.name
-                        text = read_act(url, decoded_html, source.name, fetch)
+                    media = result.content_type.casefold()
+                    if media == "application/pdf":
+                        title, text = extract_pdf(result.body)
+                    elif media == "text/html":
+                        decoded_html = result.body.decode("utf-8", errors="replace")
+                        if is_act_url(url):
+                            title = source.name
+                            text = read_act(url, decoded_html, source.name, fetch)
+                        else:
+                            title, text = extract_html(result.body, url)
+                            for link in discover(decoded_html, result.final_url or url, source, seen):
+                                queue.append(link)
                     else:
-                        title, text = extract_html(result.body, url)
-                        for link in discover(decoded_html, url, source, seen):
-                            queue.append(link)
-                else:
-                    outcomes.append("skipped")
-                    continue
+                        outcomes.append("skipped")
+                        continue
 
-                if (title or "").strip().casefold() in BLOCKED_TITLES:
+                    if (title or "").strip().casefold() in BLOCKED_TITLES:
+                        complete = False
+
+                    if not text.strip():
+                        errors.append("no text")
+                        outcomes.append("skipped")
+                        # the page answered, so what was stored from it stays
+                        kept_urls.add(url)
+                        continue
+
+                    if len(text.split()) < 200:
+                        errors.append("text too short")
+
+                    if (
+                        len(text.split()) >= 200
+                        and store.count_chunks() >= 20000
+                        and store.find_document(url) is None
+                    ):
+                        errors.append("corpus cap")
+                        outcomes.append("skipped")
+                        complete = False
+                        continue
+
+                    digest = text_hash(text)
+                    if digest in kept_hashes:
+                        outcomes.append("duplicate")
+                        continue
+
+                    outcome = upsert_document(
+                        source,
+                        url,
+                        title or "",
+                        text,
+                        embedder,
+                        store,
+                        count_chunks=store.count_chunks,
+                    )
+                    outcomes.append(outcome)
+                    if outcome in ("inserted", "unchanged"):
+                        kept_urls.add(url)
+                        kept_hashes.add(digest)
+                        stored += 1
+                    elif outcome == "skipped":
+                        # too short or blocked, as a maintenance notice is: keep the old copy
+                        kept_urls.add(url)
+                except Exception as exc:
+                    errors.append(str(exc) or type(exc).__name__)
+                    outcomes.append("skipped")
                     complete = False
-
-                if not text.strip():
-                    errors.append("no text")
-                    outcomes.append("skipped")
-                    continue
-
-                if len(text.split()) < 200:
-                    errors.append("text too short")
-
-                if len(text.split()) >= 200 and store.count_chunks() >= 20000:
-                    errors.append("corpus cap")
-                    outcomes.append("skipped")
-                    complete = False
-                    continue
-
-                digest = text_hash(text)
-                if digest in kept_hashes:
-                    outcomes.append("duplicate")
-                    continue
-
-                outcome = upsert_document(
-                    source,
-                    url,
-                    title or "",
-                    text,
-                    embedder,
-                    store,
-                    count_chunks=store.count_chunks,
-                )
-                outcomes.append(outcome)
-                if outcome in ("inserted", "unchanged"):
-                    kept_urls.add(url)
-                    kept_hashes.add(digest)
-                    stored += 1
         except Exception as exc:
             errors.append(str(exc))
             complete = False
@@ -346,6 +367,7 @@ def run_batch(
 
         finish_source(source.id, outcomes, errors, store)
         status = _source_status(outcomes)
+        failed += status == "error"
         inserted = _outcome_tally(outcomes, "inserted")
         unchanged = _outcome_tally(outcomes, "unchanged")
         skipped = _outcome_tally(outcomes, "skipped")
@@ -355,7 +377,8 @@ def run_batch(
             f"unchanged={unchanged} skipped={skipped} "
             f"duplicate={duplicate} deleted={deleted}"
         )
-    return 0
+    # one source down is normal; all of them means the run itself is broken
+    return 1 if sources and failed == len(sources) else 0
 
 
 def _gone(result: FetchResult) -> bool:

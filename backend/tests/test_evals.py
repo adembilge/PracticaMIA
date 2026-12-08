@@ -135,3 +135,12 @@ def test_an_expected_page_on_another_site_is_the_expected_source():
     result = score_search(case, Embedder(), PROFILES, lambda *_args: [dict(row)])
 
     assert (result["rank"], result["page"], passed(result)) == (1, 1, True)
+
+
+def test_other_ways_of_saying_it_is_not_there_count():
+    for reply in (
+        "Non è indicato nelle fonti.\nCITATIONS:",
+        "This is not stated in the indexed official pages.\nCITATIONS:",
+        "L'importo non è riportato nelle pagine ufficiali.\nCITATIONS:",
+    ):
+        assert _unanswerable(reply)["declined"], reply

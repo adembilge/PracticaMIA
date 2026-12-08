@@ -6,18 +6,25 @@ import { TransitionLink } from "./TransitionLink";
 import { useI18n } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
 
+const ERRORS: Record<string, string> = {
+  weak_password: "passwordWeak",
+  over_email_send_rate_limit: "tooManyTries",
+  over_request_rate_limit: "tooManyTries",
+  captcha_failed: "captchaFailed",
+};
+
 export function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
   const { t } = useI18n();
   const captcha = useCaptcha();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showBadCredentials, setShowBadCredentials] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const [showCheckEmail, setShowCheckEmail] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setShowBadCredentials(false);
+    setFailure(null);
     setShowCheckEmail(false);
     setSubmitting(true);
     const { error } = await supabase.auth.signUp({
@@ -28,7 +35,7 @@ export function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
     setSubmitting(false);
     captcha.reset();
     if (error) {
-      setShowBadCredentials(true);
+      setFailure(ERRORS[error.code ?? ""] ?? "badCredentials");
       return;
     }
     setShowCheckEmail(true);
@@ -51,7 +58,7 @@ export function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
           <button type="submit" className="seal block" disabled={submitting || captcha.blocked}>
             {t("createAccount")}
           </button>
-          {showBadCredentials ? <Alert>{t("badCredentials")}</Alert> : null}
+          {failure ? <Alert>{t(failure)}</Alert> : null}
         </form>
       )}
       <nav className="form-links">

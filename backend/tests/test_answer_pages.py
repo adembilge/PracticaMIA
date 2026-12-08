@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from app import answers
@@ -72,3 +73,48 @@ def test_preset_questions_are_read_with_their_language():
     source = 'a: { en: ["How?", "Why?"], it: ["Come?"] }, b: { en: ["How?"], it: [] }'
 
     assert preset_questions(source) == [("en", "How?"), ("en", "Why?"), ("it", "Come?")]
+
+
+def test_a_year_at_the_start_of_a_line_is_not_a_list():
+    assert "<ol" not in to_html("La legge è del\n2024. Da allora vale così.")
+
+
+def test_numbering_goes_on_after_a_paragraph():
+    out = to_html("1. Primo\n\nDettaglio.\n\n1. Secondo")
+
+    assert '<ol start="2">' in out
+
+
+def test_an_indented_line_stays_in_its_item():
+    out = to_html("1. Primo\n   ancora il primo\n2. Secondo")
+
+    assert out.count("<ol") == 1
+    assert "<li>Primo ancora il primo</li>" in out
+
+
+def test_code_fences_and_breaks_are_not_shown():
+    out = to_html("```\ncodice\n```\n\n| a | b |\n|---|---|\n| 1<br>2 | 3 |")
+
+    assert "```" not in out
+    assert "<td>1 2</td>" in out
+
+
+def test_a_table_needs_no_outer_pipe():
+    out = to_html("Voce | Costo\n--- | ---\nKit | 30\n\nFine")
+
+    assert "<th>Voce</th>" in out
+    assert "<td>30</td>" in out
+
+
+def test_no_published_answer_has_a_space_before_punctuation():
+    narrow = re.compile("[  ]+(?=[.,;:!?](?:\s|$))", re.MULTILINE)
+
+    assert [page["name"] for page in answers.load_pages() if narrow.search(page["answer"])] == []
+
+
+def test_a_list_introduced_anew_starts_at_one():
+    from app.pages import to_html
+
+    html = to_html("**Documenti:**\n\n1. Passaporto\n2. Foto\n\n**Passaggi:**\n\n1. Compila")
+
+    assert html.count('<ol start="1">') == 2
