@@ -569,3 +569,17 @@ def test_replacing_an_unknown_message_or_an_answer_removes_nothing(monkeypatch):
         assert _replace(client, conv["id"], message_id).status_code == 404
 
     assert store.list_messages(conv["id"]) == rows
+
+
+def test_a_source_id_split_over_pieces_is_not_shown(monkeypatch):
+    user_id = uuid4()
+    client, store = _client(monkeypatch, user_id)
+    conv = store.insert_conversation(str(user_id), "New chat")
+    _patch_quota(monkeypatch, {"allowed": True, "reason": "ok"}, [])
+    pieces = ["Free (vedi 27e009eb-6561", "-4efe-9c7b-7f3b6b9443f0).", """
+CITATIONS: chunk-1"""]
+    _install_context(monkeypatch, complete=lambda _m: iter(pieces), rpc=ChunkRpc())
+
+    events = parse_sse(_post(client, conv["id"], "Come rinnovo il permesso?").text)
+
+    assert "".join(data["text"] for name, data in events if name == "token") == "Free."
