@@ -264,8 +264,10 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
             refined_query = refine
             retrieval_round = 1
             continue
-        for chunk_text in visible_chunks:
-            yield ("token", clean_answer(chunk_text))
+        # cleaned whole: an address or a source id can arrive split over several pieces
+        shown = clean_answer("".join(visible_chunks))
+        if shown:
+            yield ("token", shown)
         if document.endswith(CUT_MARK):
             note = f"\n\n{_PARTLY_READ[language]}"
             yield ("token", note)
