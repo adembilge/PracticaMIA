@@ -4,7 +4,13 @@ from typing import Callable, Literal
 from langgraph.graph import END, StateGraph
 
 from app.agent.history import resolve_reply
-from app.agent.parse import clean_answer, parse_generation, unwrap, validate_citations
+from app.agent.parse import (
+    clean_answer,
+    is_bare_marker,
+    parse_generation,
+    unwrap,
+    validate_citations,
+)
 from app.agent.prompt import build_prompt
 from app.agent.state import AgentState
 from app.agent.stream import split_stream_chunk
@@ -24,6 +30,11 @@ _SEARCH_CONTEXT_CHARS = 1500
 # (tables, indexes) pack over 10,000 characters into one passage.
 _PASSAGES_WITH_DOCUMENT = 3
 _PASSAGE_CHARS_WITH_DOCUMENT = 2500
+
+# Groq's free tier refuses outright a request near 8,000 tokens. Pages full of tables run at little
+# over 2 characters a token, so this leaves room for them.
+_REQUEST_CHARS = 15000
+_MIN_PASSAGES_CHARS = 4000
 
 # said by the server, since the model does not reliably say it
 _PARTLY_READ = {
@@ -50,6 +61,24 @@ def _interleave(first: list[dict], second: list[dict], limit: int) -> list[dict]
     pairs = zip_longest(first, second)
     unique = {chunk["id"]: chunk for pair in pairs for chunk in pair if chunk}
     return list(unique.values())[:limit]
+
+
+def _fit(chunks: list[dict], room: int) -> list[dict]:
+    """Cuts the longest passages until all of them together take `room` characters."""
+    lengths = sorted(len(chunk["content"]) for chunk in chunks)
+    for done, length in enumerate(lengths):
+        share = room // (len(lengths) - done)
+        if length > share:
+            return [{**chunk, "content": chunk["content"][:share]} for chunk in chunks]
+        room -= length
+    return chunks
+
+
+def _bounded_prompt(state: dict) -> list[dict]:
+    empty = [{**chunk, "content": ""} for chunk in state["chunks"]]
+    rest = sum(len(message["content"]) for message in build_prompt({**state, "chunks": empty}))
+    room = max(_MIN_PASSAGES_CHARS, _REQUEST_CHARS - rest)
+    return build_prompt({**state, "chunks": _fit(state["chunks"], room)})
 
 
 _ROUTE_MAP = {
@@ -212,6 +241,8 @@ def _visible_tail(held: str) -> str:
     if not held:
         return ""
     marker = unwrap(held)
+    if is_bare_marker(marker.partition("\n")[0]):
+        return ""
     if marker.startswith(("CITATIONS:", "REFINE:")):
         return ""
     if "CITATIONS:".startswith(marker) or "REFINE:".startswith(marker):
@@ -266,7 +297,7 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
         held = ""
         visible_chunks: list[str] = []
         for piece in iter_model_chunks(
-            build_prompt(
+            _bounded_prompt(
                 {
                     "question": question,
                     "language": language,

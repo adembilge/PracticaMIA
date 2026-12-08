@@ -31,6 +31,11 @@ def unwrap(line: str) -> str:
     return _DECORATION.sub("", line).replace("**:", ":", 1)
 
 
+def is_bare_marker(line: str) -> bool:
+    """A marker that a model left without its colon, alone on its line."""
+    return unwrap(line).rstrip(_WRAPPING) in ("CITATIONS", "REFINE")
+
+
 def clean_answer(text: str) -> str:
     """Removes addresses, which the model must not write, and its inline source marks."""
     text = _SOURCE_MARK.sub("", text)
@@ -55,7 +60,9 @@ def parse_generation(raw: str) -> tuple[str, list[str], str | None]:
 
     for index, raw_line in enumerate(lines):
         line = unwrap(raw_line)
-        if line.startswith("CITATIONS:"):
+        if is_bare_marker(raw_line):
+            answer_end = min(answer_end, index)
+        elif line.startswith("CITATIONS:"):
             answer_end = min(answer_end, index)
             citation_ids = _parse_ids(line[len("CITATIONS:") :])
         elif line.startswith("REFINE:"):

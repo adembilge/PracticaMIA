@@ -1,0 +1,57 @@
+import pytest
+
+from app.agent.graph import stream_grounded_answer
+from app.agent.parse import parse_generation
+
+
+class Embedder:
+    def embed_query(self, _text):
+        return [1.0, 0.0]
+
+
+def _chunk(number: int, size: int) -> dict:
+    return {
+        "id": f"chunk-{number}",
+        "content": str(number) * size,
+        "heading": "",
+        "url": "https://example.gov.it/x",
+        "title": "Pagina",
+        "topic": "immigrazione",
+        "fetched_at": "2026-11-01",
+        "cosine_similarity": 0.8,
+    }
+
+
+def _run(chunks: list[dict], reply: str) -> tuple[str, str, dict]:
+    sent = []
+
+    def complete(messages):
+        sent.extend(messages)
+        return reply
+
+    events = list(
+        stream_grounded_answer(
+            "Come rinnovo il permesso di soggiorno?",
+            [],
+            Embedder(),
+            complete,
+            [{"topic": "immigrazione", "embedding": [1.0, 0.0]}],
+            lambda *_args: [dict(chunk) for chunk in chunks],
+        )
+    )
+    shown = "".join(payload for kind, payload in events if kind == "token")
+    return "".join(message["content"] for message in sent), shown, events[-1][1]
+
+
+@pytest.mark.parametrize("marker", ["CITATIONS", "**CITATIONS**", "CITATIONS\n", "REFINE"])
+def test_a_marker_without_its_colon_is_not_shown(marker):
+    _prompt, shown, result = _run([_chunk(1, 100)], f"Risposta.\n\n{marker}")
+
+    assert shown.strip() == "Risposta."
+    assert result["answer"] == "Risposta."
+
+
+def test_the_word_inside_a_sentence_stays():
+    answer, _ids, _refine = parse_generation("CITATIONS are listed below.\nCITATIONS: a")
+
+    assert answer == "CITATIONS are listed below."
