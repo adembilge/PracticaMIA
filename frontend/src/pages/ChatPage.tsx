@@ -3,7 +3,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Alert } from "../components/Alert";
 import { Composer } from "../components/Composer";
 import { MessageList, type UiMessage } from "../components/MessageList";
-import { CHATS_CHANGED, createConversation, listMessages, streamMessage } from "../lib/api";
+import {
+  CHATS_CHANGED,
+  createConversation,
+  listMessages,
+  streamMessage,
+  type Attachment,
+} from "../lib/api";
 import { protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { pageTurn, reducedMotion } from "../lib/motion";
@@ -22,7 +28,8 @@ const EXAMPLES: Record<"en" | "it", string[]> = {
 };
 
 /** The question that opened a chat, handed from the counter to the new conversation. */
-let opening: { conversationId: string; content: string } | null = null;
+let opening: { conversationId: string; content: string; attachment: Attachment | null } | null =
+  null;
 
 export function ChatPage() {
   const { t, lang } = useI18n();
@@ -35,6 +42,7 @@ export function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [streamingId, setStreamingId] = useState<string | null>(null);
+  const [attachment, setAttachment] = useState<Attachment | null>(null);
   const sendingRef = useRef(false);
   const flight = useRef(0);
   const conversationRef = useRef(conversationId);
@@ -65,6 +73,8 @@ export function ChatPage() {
     setSending(false);
     setStreamingId(null);
     followRef.current = true;
+    // a document belongs to the chat it was attached in
+    setAttachment(opening?.conversationId === conversationId ? (opening?.attachment ?? null) : null);
     if (!conversationId) {
       setMessages([]);
       setLoadError(null);
@@ -76,9 +86,9 @@ export function ChatPage() {
       // a chat just made has no history to load; the timer survives a repeated effect
       setLoading(false);
       const timer = window.setTimeout(() => {
-        const content = opening?.content;
+        const first = opening;
         opening = null;
-        if (content) void submit(content);
+        if (first) void submit(first.content, first.attachment);
       });
       return () => window.clearTimeout(timer);
     }
@@ -119,7 +129,7 @@ export function ChatPage() {
     setCreateError(null);
     try {
       const conv = await createConversation("New chat");
-      opening = { conversationId: conv.id, content };
+      opening = { conversationId: conv.id, content, attachment };
       pageTurn(() => navigate(`/app/c/${conv.id}`));
       return true;
     } catch (err) {
@@ -134,7 +144,7 @@ export function ChatPage() {
     }
   }
 
-  async function submit(content: string) {
+  async function submit(content: string, attached: Attachment | null = attachment) {
     const trimmed = content.trim();
     if (!trimmed || !conversationId || sendingRef.current || loading || loadError) return;
     const requestConversation = conversationId;
@@ -148,7 +158,13 @@ export function ChatPage() {
     setStreamingId(assistantId);
     setMessages((prev) => [
       ...prev,
-      { id: `pending-user-${stamp}`, role: "user", content: trimmed, citations: [] },
+      {
+        id: `pending-user-${stamp}`,
+        role: "user",
+        content: trimmed,
+        citations: [],
+        attachment: attached?.name,
+      },
       { id: assistantId, role: "assistant", content: "", citations: [] },
     ]);
 
@@ -192,6 +208,7 @@ export function ChatPage() {
           },
         },
         lang,
+        attached?.text,
       );
     } catch (err) {
       if (err instanceof Error && err.message === "Sign in again.") {
@@ -214,6 +231,11 @@ export function ChatPage() {
     // drop the failed pair; submit adds it again
     setMessages((prev) => prev.slice(0, -2));
     void submit(question);
+  }
+
+  // a file can finish reading after the reader has moved to another chat
+  function attach(next: Attachment | null) {
+    if (conversationRef.current === conversationId) setAttachment(next);
   }
 
   const examples = EXAMPLES[lang];
@@ -243,7 +265,12 @@ export function ChatPage() {
         <span className="label">{t("counterLabel")}</span>
         <h1>{t("emptyChat")}</h1>
         {createError ? <Alert>{createError}</Alert> : null}
-        <Composer disabled={creating} onSubmit={openChat} />
+        <Composer
+          disabled={creating}
+          onSubmit={openChat}
+          attachment={attachment}
+          onAttach={attach}
+        />
         {exampleList((question) => void openChat(question), creating)}
         <p className="disclaimer">{t("disclaimer")}</p>
       </section>
@@ -278,7 +305,12 @@ export function ChatPage() {
       </div>
       <p className="disclaimer">{t("disclaimer")}</p>
       <div className="composer-dock">
-        <Composer disabled={composerBlocked || sending} onSubmit={(content) => void submit(content)} />
+        <Composer
+          disabled={composerBlocked || sending}
+          onSubmit={(content) => void submit(content)}
+          attachment={attachment}
+          onAttach={attach}
+        />
       </div>
     </section>
   );

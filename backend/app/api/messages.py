@@ -10,6 +10,7 @@ from app import quota as quota_mod
 from app.agent.graph import stream_grounded_answer
 from app.agent.history import trim_history
 from app.auth import current_user_id
+from app.documents import MAX_DOCUMENT_CHARS
 from app.store import Message, get_store
 
 _QUOTA_IT = "La capacità giornaliera di risposte è esaurita. Riprova domani."
@@ -28,6 +29,8 @@ _MAX_QUESTION_LEN = 8000
 
 class ContentBody(BaseModel):
     content: str
+    # text of an attached PDF: used for this answer, never stored
+    document: str = ""
     model_config = ConfigDict(extra="ignore")
 
 
@@ -63,6 +66,14 @@ def validate_content(content: str) -> None:
         raise HTTPException(
             status_code=400,
             detail={"code": "bad_request", "message": "Question is too long."},
+        )
+
+
+def validate_document(document: str) -> None:
+    if len(document) > MAX_DOCUMENT_CHARS:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "bad_request", "message": "The document is too long."},
         )
 
 
@@ -135,6 +146,7 @@ def save_turn(
     content: str,
     accept_language: str | None,
     conv: dict,
+    document: str = "",
 ):
     day = quota_mod.rome_today()
     decision = quota_mod.reserve_quota(
@@ -170,6 +182,7 @@ def save_turn(
             context["complete"],
             context["profiles"],
             context["rpc"],
+            document,
         ):
             if kind == "token":
                 yield sse("token", {"text": payload})
@@ -210,6 +223,7 @@ async def post_conversation_message(
     user_id: UUID = Depends(current_user_id),
 ) -> StreamingResponse:
     validate_content(body.content)
+    validate_document(body.document)
     store = get_store()
     conv = store.get_conversation(str(user_id), conversation_id)
     if conv is None:
@@ -221,6 +235,7 @@ async def post_conversation_message(
             body.content,
             request.headers.get("accept-language"),
             conv,
+            body.document,
         ),
         media_type="text/event-stream",
     )

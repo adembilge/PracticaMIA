@@ -278,3 +278,38 @@ def test_retry_after_a_failure_stores_the_question_once(monkeypatch):
 
     rows = store.list_messages(conv_id)
     assert [row["role"] for row in rows] == ["user", "assistant"]
+
+
+def test_document_is_used_but_not_stored(monkeypatch):
+    _install_title_path(monkeypatch)
+    seen: list[str] = []
+
+    def answer(*args):
+        seen.append(args[-1])
+        yield ("result", {"answer": "Ok.", "citations": []})
+
+    monkeypatch.setattr("app.api.messages.stream_grounded_answer", answer)
+    user_id = uuid4()
+    client, store = _client(monkeypatch, user_id)
+    conv_id = store.insert_conversation(str(user_id), "New chat")["id"]
+
+    client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={"content": "What is this?", "document": "Convocazione riservata"},
+    )
+
+    assert seen == ["Convocazione riservata"]
+    assert "Convocazione" not in str(store.list_messages(conv_id))
+
+
+def test_document_too_long_returns_bad_request(monkeypatch):
+    user_id = uuid4()
+    client, store = _client(monkeypatch, user_id)
+    conv_id = store.insert_conversation(str(user_id), "My chat")["id"]
+
+    response = client.post(
+        f"/api/conversations/{conv_id}/messages",
+        json={"content": "What is this?", "document": "a" * 6001},
+    )
+
+    assert response.status_code == 400

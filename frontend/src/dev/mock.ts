@@ -119,6 +119,12 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
   const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
   if (path === "/api/sources") return json(sources);
   if (path === "/api/account") return new Response(null, { status: 204 });
+  if (path === "/api/documents") {
+    await wait(900);
+    const name = init?.body instanceof File ? init.body.name : "";
+    if (name.includes("scan")) return json({ code: "no_text", message: "No text." }, 400);
+    return json({ text: "Sample text.", pages: 1, truncated: name.includes("long") });
+  }
   const [, , , id, child] = path.split("/");
   if (!id) {
     if (method === "GET") return json(conversations);

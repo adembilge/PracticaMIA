@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from app.api.account import router as account_router
 from app.api.conversations import router as conversations_router
+from app.api.documents import router as documents_router
 from app.api.messages import router as messages_router
 from app.api.sources import router as sources_router
 from app.config import get_settings
@@ -15,6 +16,7 @@ app = FastAPI(title="PracticaMIA", docs_url=None, redoc_url=None, openapi_url=No
 app.add_middleware(SecurityMiddleware)
 app.include_router(account_router)
 app.include_router(conversations_router)
+app.include_router(documents_router)
 app.include_router(messages_router)
 app.include_router(sources_router)
 STATIC_DIR = Path(__file__).resolve().parent / "static"

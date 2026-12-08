@@ -13,7 +13,7 @@ const REDACTED = [
   { key: "redactPhoto", sample: "IMG_0000.jpg" },
 ];
 const ROUTE = ["You", "Server", "Search", "Model", "Store"];
-const ARTICLES = ["Keep", "Browser", "Bot", "Delete"];
+const ARTICLES = ["Keep", "File", "Browser", "Bot", "Delete"];
 
 function order(index: number): CSSProperties {
   return { "--i": index } as CSSProperties;

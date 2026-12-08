@@ -1,3 +1,4 @@
+from itertools import zip_longest
 from typing import Callable, Literal
 
 from langgraph.graph import END, StateGraph
@@ -7,6 +8,7 @@ from app.agent.prompt import build_prompt
 from app.agent.state import AgentState
 from app.agent.stream import split_stream_chunk
 from app.config import get_settings
+from app.documents import CUT_MARK
 from app.rag.language import detect_language
 from app.rag.retrieve import portal_reply, retrieve_chunks, route_topic
 
@@ -14,6 +16,27 @@ _UNSUPPORTED_ANSWER = (
     "PracticaMIA answers in English and Italian. "
     "Ask your question again in one of those languages."
 )
+
+# A question about an attached letter rarely names its subject, so its opening joins the search.
+_SEARCH_CONTEXT_CHARS = 1500
+# Fewer and shorter passages make room for the document in the model request. Some pages
+# (tables, indexes) pack over 10,000 characters into one passage.
+_PASSAGES_WITH_DOCUMENT = 3
+_PASSAGE_CHARS_WITH_DOCUMENT = 2500
+
+# said by the server, since the model does not reliably say it
+_PARTLY_READ = {
+    "en": "Only the first part of your document was read. Check the rest of it yourself.",
+    "it": "È stata letta solo la prima parte del documento. Controlla tu il resto.",
+}
+
+
+def _interleave(first: list[dict], second: list[dict], limit: int) -> list[dict]:
+    """Alternates the two result lists, starting with the first, without repeats."""
+    pairs = zip_longest(first, second)
+    unique = {chunk["id"]: chunk for pair in pairs for chunk in pair if chunk}
+    return list(unique.values())[:limit]
+
 
 _ROUTE_MAP = {
     "retrieve": "retrieve",
@@ -178,22 +201,32 @@ def groq_stream(messages: list[dict]):
     return model.stream(messages)
 
 
-def stream_grounded_answer(question, history, embedder, complete, profiles, rpc):
+def stream_grounded_answer(question, history, embedder, complete, profiles, rpc, document=""):
     language, unsupported_language = detect_language(question)
     if unsupported_language:
         yield ("token", _UNSUPPORTED_ANSWER)
         yield ("result", {"answer": _UNSUPPORTED_ANSWER, "citations": []})
         return
 
-    embedding = embedder.embed_query(question)
-    topic = route_topic(embedding, profiles)
+    topic = route_topic(embedder.embed_query(question), profiles)
+    context = document[:_SEARCH_CONTEXT_CHARS]
+    if document:
+        document_topic = route_topic(embedder.embed_query(f"{question}\n{context}"), profiles)
     refined_query = None
     retrieval_round = 0
 
     while retrieval_round < 2:
         query = refined_query or question
         chunks = retrieve_chunks(query, topic, embedder, rpc)
-        if not chunks:
+        if document:
+            # search the question alone too: it may be about something the document is not
+            related = retrieve_chunks(query, document_topic, embedder, rpc, context)
+            chunks = [
+                {**chunk, "content": chunk["content"][:_PASSAGE_CHARS_WITH_DOCUMENT]}
+                for chunk in _interleave(chunks, related, _PASSAGES_WITH_DOCUMENT)
+            ]
+        # with a document there is still something to explain, even without official passages
+        if not chunks and not document:
             answer, citations = portal_reply(topic, language)
             if answer:
                 yield ("token", answer)
@@ -210,6 +243,7 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc)
                     "language": language,
                     "history": history,
                     "chunks": chunks,
+                    "document": document,
                 }
             ),
             complete,
@@ -225,11 +259,16 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc)
         raw = "".join(raw_parts)
         answer, citation_ids, refine = parse_generation(raw)
         citations = validate_citations(citation_ids, chunks)
-        if refine and retrieval_round == 0:
+        # a second round would send the document twice within the provider's per-minute limit
+        if refine and retrieval_round == 0 and not document:
             refined_query = refine
             retrieval_round = 1
             continue
         for chunk_text in visible_chunks:
             yield ("token", strip_urls(chunk_text))
+        if document.endswith(CUT_MARK):
+            note = f"\n\n{_PARTLY_READ[language]}"
+            yield ("token", note)
+            answer += note
         yield ("result", {"answer": answer, "citations": citations})
         return

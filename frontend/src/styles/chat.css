@@ -363,13 +363,50 @@
   display: flex;
   align-items: flex-end;
   gap: var(--s2);
-  padding: var(--s1) var(--s1) var(--s1) var(--s3);
+  padding: var(--s1);
   border: 1px solid var(--rule-strong);
   border-radius: 22px;
   background: var(--sheet);
 }
 .composer-row:focus-within {
   border-color: var(--ink);
+}
+.attach-btn {
+  flex: none;
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+}
+.attach-btn:disabled {
+  opacity: 0.35;
+}
+.attachment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  margin-bottom: var(--s2);
+  font-size: var(--fs-meta);
+}
+.attachment > .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.attachment-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.attachment-note {
+  flex-basis: 100%;
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.turn--user .attachment {
+  margin: var(--s2) 0 0;
 }
 .send-btn {
   display: inline-grid;
@@ -396,6 +433,7 @@
 }
 @media (pointer: coarse) {
   .send-btn,
+  .attach-btn,
   .text-btn {
     width: 44px;
     height: 44px;

@@ -15,6 +15,7 @@ class AgentState(TypedDict):
     unsupported_language: bool
     topic: str
     history: list[dict]
+    document: str
     chunks: list[dict]
     retrieval_round: int
     refined_query: str | None

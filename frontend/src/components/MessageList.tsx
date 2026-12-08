@@ -10,9 +10,14 @@ import { Alert } from "./Alert";
 import { AnswerActions } from "./AnswerActions";
 import { AnswerText } from "./AnswerText";
 import { CitationList, visibleCitations } from "./CitationList";
+import { Icon } from "./Icons";
 import { RoundStamp } from "./Stamp";
 
-export type UiMessage = ChatMessage & { notice?: "quota" | "error" };
+export type UiMessage = ChatMessage & {
+  notice?: "quota" | "error";
+  /** File name of the PDF sent with a question. Known only until the page is reloaded. */
+  attachment?: string;
+};
 
 type MessageListProps = {
   messages: UiMessage[];
@@ -30,7 +35,14 @@ export function MessageList({ messages, streamingId, onRetry }: MessageListProps
         if (message.role === "user") {
           question += 1;
           asked = message.content;
-          return <Question key={message.id} number={question} content={message.content} />;
+          return (
+            <Question
+              key={message.id}
+              number={question}
+              content={message.content}
+              attachment={message.attachment}
+            />
+          );
         }
         const last = index === messages.length - 1;
         const failed = asked;
@@ -49,7 +61,15 @@ export function MessageList({ messages, streamingId, onRetry }: MessageListProps
   );
 }
 
-function Question({ number, content }: { number: number; content: string }) {
+function Question({
+  number,
+  content,
+  attachment,
+}: {
+  number: number;
+  content: string;
+  attachment?: string;
+}) {
   const { t } = useI18n();
   return (
     <article className="turn turn--user">
@@ -57,6 +77,12 @@ function Question({ number, content }: { number: number; content: string }) {
       <div className="turn-body">
         <span className="label">{t("questionN").replace("{n}", String(number))}</span>
         <p>{content}</p>
+        {attachment ? (
+          <span className="attachment">
+            <Icon name="clip" />
+            <span className="attachment-name">{attachment}</span>
+          </span>
+        ) : null}
       </div>
     </article>
   );
