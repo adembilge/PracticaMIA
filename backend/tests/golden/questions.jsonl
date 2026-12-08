@@ -1,20 +1,22 @@
 {"question":"How do I renew a residence permit?","language":"en","topic":"immigrazione","host":"poliziadistato.it"}
-{"question":"Entro quanti giorni va chiesto il permesso dopo l'ingresso?","language":"it","topic":"immigrazione","host":"poliziadistato.it"}
+{"question":"Entro quanti giorni va chiesto il permesso dopo l'ingresso?","language":"it","topic":"immigrazione","host":"poliziadistato.it","expect":["8 giorni lavorativi","otto giorni lavorativi"]}
 {"question":"Come cambio residenza in un altro comune?","language":"it","topic":"anagrafe","host":"anagrafenazionale.interno.it"}
 {"question":"What documents are needed for residency registration as a non-EU citizen?","language":"en","topic":"anagrafe","host":"interno.gov.it"}
 {"question":"How do I apply for Italian citizenship by residence?","language":"en","topic":"cittadinanza","host":"interno.gov.it"}
-{"question":"Qual è il contributo per la domanda di cittadinanza?","language":"it","topic":"cittadinanza","host":"interno.gov.it"}
+{"question":"Qual è il contributo per la domanda di cittadinanza?","language":"it","topic":"cittadinanza","host":"interno.gov.it","expect":["euro 250","250 euro","250,00","€ 250","€250"]}
 {"question":"How do I get SPID?","language":"en","topic":"identita_digitale","host":"spid.gov.it"}
-{"question":"Come funziona l'autocertificazione?","language":"it","topic":"anagrafe","host":"normattiva.it"}
+{"question":"Come funziona l'autocertificazione?","language":"it","topic":"anagrafe","host":"normattiva.it","expect":["dichiarazioni sostitutive"]}
 {"question":"Come chiedo il codice fiscale?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it"}
-{"question":"What is NASpI?","language":"en","topic":"lavoro_previdenza","host":"inps.it"}
-{"question":"Come mi iscrivo al servizio sanitario nazionale?","language":"it","topic":"sanita","host":"sanita.finanze.it"}
+{"question":"What is NASpI?","language":"en","topic":"lavoro_previdenza","host":"inps.it","expect":["perduto involontariamente","perso involontariamente","disoccupazione involontaria"]}
+{"question":"Come mi iscrivo al servizio sanitario nazionale?","language":"it","topic":"sanita","host":"sanita.finanze.it","expect":["ASL"]}
 {"question":"Come registro un contratto di locazione?","language":"it","topic":"casa","host":"agenziaentrate.gov.it"}
-{"question":"How do I convert a foreign driving licence?","language":"en","topic":"mobilita","host":"mit.gov.it"}
+{"question":"How do I convert a foreign driving licence?","language":"en","topic":"mobilita","host":"mit.gov.it","expect":["un anno"]}
 {"question":"Come apro una partita IVA?","language":"it","topic":"impresa","host":"registroimprese.it"}
 {"question":"Come chiedo il riconoscimento di un titolo di studio estero?","language":"it","topic":"istruzione","host":"cimea.it"}
-{"question":"Quali sono i requisiti per l'assegno unico per i figli?","language":"it","topic":"famiglia","host":"inps.it"}
+{"question":"Quali sono i requisiti per l'assegno unico per i figli?","language":"it","topic":"famiglia","host":"inps.it","expect":["21 anni"]}
 {"question":"Come si iscrive uno studente straniero all'università in Italia?","language":"it","topic":"istruzione","host":"universitaly.it"}
 {"question":"Come iscrivo mio figlio alla scuola primaria?","language":"it","topic":"istruzione","host":"unica.istruzione.gov.it"}
 {"question":"Come richiedo il certificato del casellario giudiziale?","language":"it","topic":"giustizia","host":"giustizia.it"}
-{"question":"Dopo quanti anni di residenza uno straniero può chiedere la cittadinanza?","language":"it","topic":"cittadinanza","host":"normattiva.it"}
+{"question":"Dopo quanti anni di residenza uno straniero può chiedere la cittadinanza?","language":"it","topic":"cittadinanza","host":"normattiva.it","expect":["dieci anni","10 anni"]}
+{"question":"Posso lavorare mentre aspetto il rinnovo del permesso di soggiorno?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente l'attività","svolgere temporaneamente l’attività"]}
+{"question":"Can I keep working while my residence permit is being renewed?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente l'attività","svolgere temporaneamente l’attività"]}

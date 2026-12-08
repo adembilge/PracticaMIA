@@ -164,11 +164,27 @@ cd frontend && npm run build
 Tests marked `integration` need Supabase, Groq or Cloudflare. CI runs the unit tests, the type
 check and the build, then starts the container and checks it.
 
+## Answer quality
+
+The golden questions in [`backend/tests/golden`](backend/tests/golden) are scored against the live
+search: right subject, expected source, and, where `expect` lists how the sources word the answer,
+whether the retrieved passages hold it.
+
+```bash
+python -m evals --baseline backend/evals/baseline.json
+```
+
+It fails when a question that passed in the baseline no longer does. After a change that improves
+the results, record them with `--save backend/evals/baseline.json`. `--answers` also asks the model
+and checks the citations; it spends the same Groq allowance as the app, so `--only` can narrow it to
+a few questions.
+
 ## Project layout
 
 ```text
 backend/app/        API, agent graph, retrieval, quotas
 backend/ingest/     crawler, extraction, chunking, source catalog
+backend/evals/      answer quality report
 backend/tests/      unit tests and golden questions
 frontend/src/       React interface
 supabase/           database schema
@@ -176,7 +192,7 @@ docs/               build plan, phase by phase (Turkish)
 ```
 
 A weekly GitHub Actions job recrawls the core sources (batch A: immigration, citizenship, civil
-registry, digital identity).
+registry, digital identity), then runs the quality report.
 
 ## Contributing and security
 
