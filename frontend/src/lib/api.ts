@@ -135,6 +135,7 @@ export async function streamMessage(
   },
   lang: "en" | "it",
   document?: string,
+  signal?: AbortSignal,
 ): Promise<void> {
   const { onToken, onCitations, onDone, onError } = handlers;
   const headers = await authHeader();
@@ -148,9 +149,11 @@ export async function streamMessage(
         "Accept-Language": lang,
       },
       body: JSON.stringify({ content, document }),
+      signal,
     });
   } catch {
-    onError("upstream", "API unreachable");
+    // a stop by the reader is not a failure
+    if (!signal?.aborted) onError("upstream", "API unreachable");
     return;
   }
 
@@ -163,6 +166,9 @@ export async function streamMessage(
   }
 
   const reader = response.body.getReader();
+  const cancel = () => void reader.cancel().catch(() => {});
+  signal?.addEventListener("abort", cancel, { once: true });
+  if (signal?.aborted) cancel();
   const decoder = new TextDecoder();
   let pending = "";
   let eventName: string | null = null;
@@ -249,10 +255,11 @@ export async function streamMessage(
         pending = "";
       }
     }
-    if (!stopped) onError("upstream", "API unreachable");
+    if (!stopped && !signal?.aborted) onError("upstream", "API unreachable");
   } catch {
-    if (!stopped) onError("upstream", "API unreachable");
+    if (!stopped && !signal?.aborted) onError("upstream", "API unreachable");
   } finally {
+    signal?.removeEventListener("abort", cancel);
     if (stopped) {
       try {
         await reader.cancel();

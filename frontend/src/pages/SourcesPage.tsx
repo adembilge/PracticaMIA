@@ -4,9 +4,10 @@ import { Alert } from "../components/Alert";
 import { Icon } from "../components/Icons";
 import { RectStamp } from "../components/Stamp";
 import { listSources, type Source } from "../lib/api";
-import { formatDate, hostOf } from "../lib/format";
+import { TOPIC_EXAMPLES } from "../lib/examples";
+import { fold, formatDate, hostOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
-import { reducedMotion } from "../lib/motion";
+import { pageTurn, reducedMotion } from "../lib/motion";
 import { TOPIC_ORDER, topicLabel } from "../lib/topics";
 
 const STATUS = {
@@ -66,6 +67,8 @@ export function SourcesPage() {
   const navigate = useNavigate();
   const [sources, setSources] = useState<Source[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const needle = fold(search.trim());
   // on small screens only the first folder starts open
   const [narrow] = useState(() => window.matchMedia("(max-width: 800px)").matches);
 
@@ -95,6 +98,18 @@ export function SourcesPage() {
       ([a], [b]) => rank(a) - rank(b) || a.localeCompare(b),
     );
   }, [sources]);
+
+  // a subject name keeps all its sources; otherwise each source is matched on its own
+  const shown = needle
+    ? byTopic
+        .map(([topic, rows]): [string, Source[]] => [
+          topic,
+          fold(topicLabel(t, topic)).includes(needle)
+            ? rows
+            : rows.filter((row) => fold(`${row.name} ${hostOf(row.portal_url)}`).includes(needle)),
+        ])
+        .filter(([, rows]) => rows.length > 0)
+    : byTopic;
 
   const header = (
     <header className="sources-head">
@@ -144,9 +159,24 @@ export function SourcesPage() {
   return (
     <>
       {header}
+      <label className="history-search sources-search">
+        <Icon name="search" />
+        <input
+          type="search"
+          value={search}
+          placeholder={t("searchSources")}
+          aria-label={t("searchSources")}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      </label>
+      {shown.length === 0 ? (
+        <p className="empty-folder typed" role="status">
+          {t("searchSourcesNone")}
+        </p>
+      ) : null}
       <div className="sources-grid">
         <nav className="tab-index" aria-label={t("topicIndexTitle")}>
-          {byTopic.map(([topic, rows]) => (
+          {shown.map(([topic, rows]) => (
             <button key={topic} type="button" onClick={() => jumpTo(topic)}>
               <span>{topicLabel(t, topic)}</span>
               <span className="count">{rows.length}</span>
@@ -154,12 +184,12 @@ export function SourcesPage() {
           ))}
         </nav>
         <div>
-          {byTopic.map(([topic, rows], index) => (
+          {shown.map(([topic, rows], index) => (
             <details
               key={topic}
               id={`topic-${topic}`}
               className="folder"
-              open={!narrow || index === 0}
+              open={Boolean(needle) || !narrow || index === 0}
               style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
             >
               <summary>
@@ -172,6 +202,17 @@ export function SourcesPage() {
                 {rows.map((row) => (
                   <SourceRow key={row.id} row={row} />
                 ))}
+                {TOPIC_EXAMPLES[topic] ? (
+                  <li className="folder-ask">
+                    <button
+                      type="button"
+                      className="btn-ghost btn-small"
+                      onClick={() => pageTurn(() => navigate("/app", { state: { topic } }))}
+                    >
+                      {t("askTopic")}
+                    </button>
+                  </li>
+                ) : null}
               </ul>
             </details>
           ))}

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Alert } from "../components/Alert";
-import { Composer } from "../components/Composer";
+import { Composer, type Prefill } from "../components/Composer";
 import { MessageList, type UiMessage } from "../components/MessageList";
+import { QuestionPicker } from "../components/QuestionPicker";
 import {
   CHATS_CHANGED,
   createConversation,
@@ -14,19 +15,6 @@ import { protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { pageTurn, reducedMotion } from "../lib/motion";
 
-const EXAMPLES: Record<"en" | "it", string[]> = {
-  en: [
-    "How do I renew a residence permit?",
-    "How do I change my registered address?",
-    "How do I apply for Italian citizenship by residence?",
-  ],
-  it: [
-    "Come rinnovo il permesso di soggiorno?",
-    "Come cambio residenza?",
-    "Come chiedo la cittadinanza per residenza?",
-  ],
-};
-
 /** The question that opened a chat, handed from the counter to the new conversation. */
 let opening: { conversationId: string; content: string; attachment: Attachment | null } | null =
   null;
@@ -35,6 +23,7 @@ export function ChatPage() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { conversationId } = useParams();
+  const initialTopic = (useLocation().state as { topic?: string } | null)?.topic;
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -43,6 +32,8 @@ export function ChatPage() {
   const [sending, setSending] = useState(false);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const [prefill, setPrefill] = useState<Prefill | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const sendingRef = useRef(false);
   const flight = useRef(0);
   const conversationRef = useRef(conversationId);
@@ -72,6 +63,8 @@ export function ChatPage() {
     sendingRef.current = false;
     setSending(false);
     setStreamingId(null);
+    setPrefill(null);
+    abortRef.current = null;
     followRef.current = true;
     // a document belongs to the chat it was attached in
     setAttachment(opening?.conversationId === conversationId ? (opening?.attachment ?? null) : null);
@@ -168,6 +161,9 @@ export function ChatPage() {
       { id: assistantId, role: "assistant", content: "", citations: [] },
     ]);
 
+    const abort = new AbortController();
+    abortRef.current = abort;
+
     function stillHere() {
       return conversationRef.current === requestConversation && flight.current === ticket;
     }
@@ -209,7 +205,13 @@ export function ChatPage() {
         },
         lang,
         attached?.text,
+        abort.signal,
       );
+      if (abort.signal.aborted && stillHere()) {
+        setMessages((prev) =>
+          prev.map((row) => (row.id === assistantId ? { ...row, notice: "stopped" } : row)),
+        );
+      }
     } catch (err) {
       if (err instanceof Error && err.message === "Sign in again.") {
         navigate("/");
@@ -238,27 +240,6 @@ export function ChatPage() {
     if (conversationRef.current === conversationId) setAttachment(next);
   }
 
-  const examples = EXAMPLES[lang];
-  const exampleList = (ask: (question: string) => void, disabled: boolean) => (
-    <div className="examples">
-      <span className="label">{t("examplesLabel")}</span>
-      {examples.map((question, index) => (
-        <button
-          key={question}
-          type="button"
-          className="example"
-          disabled={disabled}
-          onClick={() => ask(question)}
-        >
-          <span className="example-mod" aria-hidden="true">
-            MOD. {index + 1}
-          </span>
-          <span>{question}</span>
-        </button>
-      ))}
-    </div>
-  );
-
   if (!conversationId) {
     return (
       <section className="counter">
@@ -271,7 +252,12 @@ export function ChatPage() {
           attachment={attachment}
           onAttach={attach}
         />
-        {exampleList((question) => void openChat(question), creating)}
+        <QuestionPicker
+          key={initialTopic ?? ""}
+          initialTopic={initialTopic}
+          disabled={creating}
+          ask={(question) => void openChat(question)}
+        />
         <p className="disclaimer">{t("disclaimer")}</p>
       </section>
     );
@@ -298,16 +284,21 @@ export function ChatPage() {
           messages={messages}
           streamingId={streamingId}
           onRetry={sending ? undefined : retry}
+          onEdit={
+            sending ? undefined : (text) => setPrefill((last) => ({ text, id: (last?.id ?? 0) + 1 }))
+          }
         />
-        {messages.length === 0 && loadError === null && !loading
-          ? exampleList((question) => void submit(question), sending)
-          : null}
+        {messages.length === 0 && loadError === null && !loading ? (
+          <QuestionPicker disabled={sending} ask={(question) => void submit(question)} />
+        ) : null}
       </div>
       <p className="disclaimer">{t("disclaimer")}</p>
       <div className="composer-dock">
         <Composer
           disabled={composerBlocked || sending}
           onSubmit={(content) => void submit(content)}
+          onStop={sending ? () => abortRef.current?.abort() : undefined}
+          prefill={prefill}
           attachment={attachment}
           onAttach={attach}
         />

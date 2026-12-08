@@ -11,6 +11,12 @@ export function visibleCitations(citations: Citation[]): Citation[] {
   );
 }
 
+const STALE_AFTER_DAYS = 90;
+
+function isStale(fetchedAt: string): boolean {
+  return Date.now() - Date.parse(fetchedAt) > STALE_AFTER_DAYS * 86_400_000;
+}
+
 type CitationListProps = {
   citations: Citation[];
   animateIn?: boolean;
@@ -38,6 +44,12 @@ export function CitationList({ citations, animateIn = false }: CitationListProps
               <span className="citation-title">{citation.title}</span>
               {citation.heading && citation.heading !== citation.title ? (
                 <span className="citation-heading">{citation.heading}</span>
+              ) : null}
+              {citation.chunk_id && isStale(citation.fetched_at) ? (
+                <span className="citation-stale">
+                  <Icon name="alert" />
+                  {t("staleSource")}
+                </span>
               ) : null}
               <span className="citation-foot">
                 <span>

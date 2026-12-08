@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import type { Checks } from "../lib/checklist";
 import { parseBlocks, parseInline, type Block, type Inline } from "../lib/markdown";
 import { withTerms } from "./Terms";
 
@@ -38,7 +37,6 @@ function renderBlock(
   stamp: number,
   caret: ReactNode,
   seen?: Set<string>,
-  checks?: Checks,
 ) {
   if (block.kind === "hr") return <hr key={key} className="perf-rule" />;
   if (block.kind === "h") {
@@ -84,16 +82,6 @@ function renderBlock(
   const items = block.items.map((item, i) => {
     const last = i === block.items.length - 1;
     const body = inline(item, last ? fresh : 0, stamp, seen);
-    const id = `${key}.${i}`;
-    if (checks) {
-      const done = checks.done.has(id);
-      return (
-        <li key={i} className={done ? "check is-done" : "check"}>
-          <input type="checkbox" checked={done} aria-labelledby={`${checks.name}-${id}`} onChange={() => checks.toggle(id)} />
-          <span id={`${checks.name}-${id}`}>{body}</span>
-        </li>
-      );
-    }
     return (
       <li key={i}>
         {body}
@@ -110,9 +98,9 @@ function renderBlock(
   );
 }
 
-type AnswerTextProps = { content: string; streaming: boolean; checks?: Checks };
+type AnswerTextProps = { content: string; streaming: boolean };
 
-export function AnswerText({ content, streaming, checks }: AnswerTextProps) {
+export function AnswerText({ content, streaming }: AnswerTextProps) {
   const committed = useRef(0);
   const fresh = streaming ? Math.max(0, content.length - committed.current) : 0;
 
@@ -136,7 +124,6 @@ export function AnswerText({ content, streaming, checks }: AnswerTextProps) {
           content.length,
           last ? caret : null,
           seen,
-          checks,
         );
       })}
     </div>
