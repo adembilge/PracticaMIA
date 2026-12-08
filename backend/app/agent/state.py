@@ -8,6 +8,8 @@ class Citation(TypedDict):
     heading: str
     fetched_at: str
     topic: NotRequired[str]
+    # kept with the answer, because a recrawl removes the chunk it came from
+    passage: NotRequired[str]
 
 
 class AgentState(TypedDict):

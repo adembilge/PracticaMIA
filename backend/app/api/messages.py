@@ -135,8 +135,9 @@ def _jsonable_citations(citations: list) -> list[dict]:
             "heading": item.get("heading", ""),
             "fetched_at": "" if fetched is None else fetched,
         }
-        if item.get("topic"):
-            row["topic"] = item["topic"]
+        for key in ("topic", "passage"):
+            if item.get(key):
+                row[key] = item[key]
         rendered.append(row)
     return rendered
 

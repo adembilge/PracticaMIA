@@ -126,6 +126,16 @@
 .answer-text p {
   white-space: pre-line;
 }
+.answer-text .ans-quote {
+  padding-left: var(--s4);
+  border-left: 3px solid var(--timbro);
+}
+.ans-quote > * {
+  margin: 0 0 28px;
+}
+.ans-quote > *:last-child {
+  margin-bottom: 0;
+}
 .answer-text ul,
 .answer-text ol {
   padding-left: var(--s5);

@@ -40,7 +40,9 @@ This is **sample text** for reviewing the layout, not real guidance.
 4. Wait for the questura to call you, with a marca da bollo and your codice fiscale.
 
 - Keep the *receipt* 【1】
-- Check the [official page]() before acting`;
+- Check the [official page]() before acting
+
+> **Note:** local offices may apply the rules differently.`;
 
 const conversations: Conversation[] = [
   {

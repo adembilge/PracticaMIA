@@ -39,6 +39,16 @@ function renderBlock(
   seen?: Set<string>,
 ) {
   if (block.kind === "hr") return <hr key={key} className="perf-rule" />;
+  if (block.kind === "quote") {
+    return (
+      <blockquote key={key} className="ans-quote">
+        {block.blocks.map((inner, i) => {
+          const last = i === block.blocks.length - 1;
+          return renderBlock(inner, i, last ? fresh : 0, stamp, last ? caret : null, seen);
+        })}
+      </blockquote>
+    );
+  }
   if (block.kind === "h") {
     return (
       <h3 key={key} className="ans-h">

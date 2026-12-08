@@ -31,6 +31,8 @@ export type Citation = {
   fetched_at: string;
   /** Subject of the cited page. Missing on answers saved before it was recorded. */
   topic?: string;
+  /** The official text as it was when the answer was written. Missing on older answers. */
+  passage?: string;
 };
 export type Source = {
   id: string;

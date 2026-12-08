@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { readPassage, type Citation } from "../lib/api";
+import { formatDate } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { Alert } from "./Alert";
 import { Icon } from "./Icons";
@@ -8,12 +9,14 @@ import { Icon } from "./Icons";
 type State = { text?: string | null; failed?: boolean };
 
 export function PassageDialog({ citation, onClose }: { citation: Citation; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [{ text, failed }, setState] = useState<State>({});
+  const [{ text, failed }, setState] = useState<State>({ text: citation.passage });
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
+    // answers saved before the text was kept with them ask for it
+    if (citation.passage) return;
     let cancelled = false;
     readPassage(citation.chunk_id).then(
       (next) => !cancelled && setState({ text: next }),
@@ -22,12 +25,15 @@ export function PassageDialog({ citation, onClose }: { citation: Citation; onClo
     return () => {
       cancelled = true;
     };
-  }, [citation.chunk_id]);
+  }, [citation.chunk_id, citation.passage]);
 
   return (
     <dialog ref={dialog} className="slip passage" onClose={onClose}>
       <span className="label">{t("passageLabel")}</span>
       <p className="passage-title">{citation.title}</p>
+      <p className="label">
+        {t("retrievedOn")} {formatDate(citation.fetched_at, lang)}
+      </p>
       {failed ? <Alert>{t("passageFailed")}</Alert> : null}
       {text === null ? <p role="status">{t("passageGone")}</p> : null}
       {text === undefined && !failed ? (
