@@ -8,7 +8,8 @@ from ingest.normattiva import is_act_url
 
 
 # Pages that answer nobody's question but still turn up in a search: site policies, search
-# forms, event and press listings, developer manuals, office lists and half-empty translations.
+# forms, news, event and press listings, ministry menus, developer manuals, office lists
+# and half-empty translations.
 _EXCLUDED = re.compile(
     r"cookie|privacy-policy|note-legali|media-policy|informativa-sul-trattamento"
     r"|/ricerca-[a-z]+(/(regione|comune)/.*|/?$)"
@@ -16,7 +17,11 @@ _EXCLUDED = re.compile(
     r"|/comunicazione/eventi/|/comunicati-stampa/|/stampa-e-media/"
     r"|documenti-e-specifiche-tecniche|diventa-fornitore-di-servizi"
     r"|mg_form_submit|//trasparenza\."
-    r"|cartaidentita\.interno\.gov\.it/(de|fr|slv)/",
+    r"|cartaidentita\.interno\.gov\.it/(de|fr|slv)/"
+    r"|/ricerca-news/|mur\.gov\.it/it/news/|interno\.gov\.it/it/notizie/"
+    r"|lavoro\.gov\.it/(documenti-e-norme|ministro-e-ministero|pagine/osservatorio)"
+    r"|lavoro\.gov\.it/temi-e-priorita/[^/]+/pagine/default"
+    r"|//pninclusione|//www\.lavoro\.gov\.it/?$",
     re.IGNORECASE,
 )
 

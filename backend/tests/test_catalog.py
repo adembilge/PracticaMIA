@@ -72,9 +72,9 @@ def test_http_portal_url_raises_value_error():
         )
 
 
-def test_load_sources_batch_a_official_catalog_returns_fifteen():
+def test_load_sources_batch_a_official_catalog_returns_fourteen():
     sources = load_sources("a")
-    assert len(sources) == 15
+    assert len(sources) == 14
     normattiva = [s for s in sources if s.id.startswith("normattiva-")]
     assert len(normattiva) == 5
     # The 1954 anagrafe law page holds under 200 words, so it never indexes.
@@ -82,13 +82,12 @@ def test_load_sources_batch_a_official_catalog_returns_fifteen():
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
 
 
-def test_load_sources_batch_b_official_catalog_returns_ten():
+def test_load_sources_batch_b_official_catalog_returns_nine():
     expected_ids = {
         "agenzia-entrate",
         "inps",
         "inail",
         "sistema-ts",
-        "lavoro",
         "agenzia-codice-fiscale",
         "lavoro-dimissioni",
         "normattiva-orario-lavoro",
@@ -96,7 +95,7 @@ def test_load_sources_batch_b_official_catalog_returns_ten():
         "agenzia-forfetario",
     }
     sources = load_sources("b")
-    assert len(sources) == 10
+    assert len(sources) == 9
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "b" for s in sources)
 
@@ -234,6 +233,15 @@ def test_pages_that_answer_nothing_are_not_followed():
     assert excluded("https://www.integrazionemigranti.gov.it/it-it/Ricerca-bandi")
     assert excluded("https://www.integrazionemigranti.gov.it/it-it/Ricerca-news/comune/101/Comuni")
     assert not excluded("https://www.registroimprese.it/ricerca-libera-e-acquisto")
+
+def test_news_and_ministry_menus_are_not_indexed():
+    work = "https://www.lavoro.gov.it"
+    assert excluded("https://www.integrazionemigranti.gov.it/it-it/Ricerca-news/Dettaglio-news/id/1")
+    assert excluded("https://www.mur.gov.it/it/news/venerdi-27112026/universita")
+    assert excluded("https://www.interno.gov.it/it/notizie/viterbo-protocollo")
+    assert excluded(f"{work}/temi-e-priorita/previdenza/Pagine/default")
+    assert excluded(f"{work}/documenti-e-norme/interpelli/Pagine/default")
+    assert not excluded(f"{work}/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default")
     assert not excluded(
-        "https://www.integrazionemigranti.gov.it/it-it/Ricerca-news/Dettaglio-news/id/5046/Flussi"
+        f"{work}/temi-e-priorita/occupazione/focus-on/riconoscimento-delle-qualifiche/pagine/default"
     )
