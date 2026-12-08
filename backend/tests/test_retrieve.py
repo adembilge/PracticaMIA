@@ -165,6 +165,28 @@ def test_everyday_word_is_searched_by_the_official_term():
     assert rpc.calls[0][1] == "Come assumo una lavoratore domestico?"
 
 
+@pytest.mark.parametrize(
+    ("asked", "searched"),
+    [
+        ("Come chiudo la mia ditta?", "Come chiudo la mia impresa individuale?"),
+        ("La mia ditta non mi paga", "La mia ditta non mi paga"),
+        (
+            "Posso avere la NASpI tutta insieme?",
+            "Posso avere la NASpI anticipata in un'unica soluzione?",
+        ),
+        ("Devo portare i documenti tutta insieme?", "Devo portare i documenti tutta insieme?"),
+        (
+            "Devo rinunciare al mio passaporto di origine?",
+            "Devo rinunciare o conservare la cittadinanza di origine (doppia cittadinanza)?",
+        ),
+    ],
+)
+def test_everyday_phrases_are_searched_as_the_pages_word_them(asked, searched):
+    embedder = FakeEmbedder()
+    retrieve_chunks(asked, "genel", embedder, RecordingRpc([[]]))
+    assert embedder.queries == [searched]
+
+
 def _rows(topic: str, similarity: float, *ids: str) -> list[dict]:
     return [{"id": i, "content": i, "topic": topic, "cosine_similarity": similarity} for i in ids]
 
