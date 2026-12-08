@@ -131,6 +131,12 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
   const method = init?.method ?? "GET";
   const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
   if (path === "/api/sources") return json(sources);
+  if (path.startsWith("/api/sources/passages/")) {
+    await wait(600);
+    // the second card reviews a passage that is gone
+    if (path.endsWith("mock-2")) return json({ code: "not_found" }, 404);
+    return json({ content: "Testo di esempio per la revisione del layout.\n".repeat(20) });
+  }
   if (path === "/api/account") return new Response(null, { status: 204 });
   if (path === "/api/account/export") {
     const chats = conversations.map((row) => ({ ...row, messages: messages.get(row.id) ?? [] }));

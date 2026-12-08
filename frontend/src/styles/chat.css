@@ -183,8 +183,59 @@
   padding: 0;
   list-style: none;
 }
+.citation-peek {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 36px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: var(--folder-hi);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.citation-peek .icon {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .citation-peek:hover {
+    color: var(--ink);
+    background: var(--folder);
+  }
+}
+.citation-peek:focus-visible {
+  outline-offset: -4px;
+}
+@media (pointer: coarse) {
+  .citation-peek {
+    min-height: 44px;
+  }
+}
+/* two classes, so the width of .slip does not win */
+.slip.passage {
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+}
+.passage-title {
+  font-weight: 700;
+}
+.passage-text {
+  max-height: 50dvh;
+  overflow-y: auto;
+  margin: var(--s3) 0;
+  padding: 0 var(--s3);
+  border-left: 3px solid var(--timbro);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+}
 .citation-wrap {
   display: flex;
+  flex-direction: column;
   filter: drop-shadow(0 2px 3px rgb(28 25 21 / 0.16));
   transition: transform var(--d-quick) var(--e-out), filter var(--d-quick);
 }

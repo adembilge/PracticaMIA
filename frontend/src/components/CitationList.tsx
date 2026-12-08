@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Citation } from "../lib/api";
 import { formatDate, hostOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { slideIn } from "../lib/motion";
 import { Icon } from "./Icons";
+import { PassageDialog } from "./PassageDialog";
 
 export function visibleCitations(citations: Citation[]): Citation[] {
   return citations.filter(
@@ -26,6 +27,7 @@ export function CitationList({ citations, animateIn = false }: CitationListProps
   const { t, lang } = useI18n();
   const list = useRef<HTMLUListElement>(null);
   const visible = visibleCitations(citations);
+  const [open, setOpen] = useState<Citation | null>(null);
 
   useLayoutEffect(() => {
     if (animateIn && list.current) slideIn([...list.current.children], 70, 200, -14);
@@ -33,6 +35,7 @@ export function CitationList({ citations, animateIn = false }: CitationListProps
 
   if (visible.length === 0) return null;
   return (
+    <>
     <ul className="citations" ref={list}>
       {visible.map((citation, index) => (
         <li key={`${citation.url}-${index}`}>
@@ -61,9 +64,22 @@ export function CitationList({ citations, animateIn = false }: CitationListProps
               </span>
               <span className="visually-hidden">{t("opensNewTab")}</span>
             </a>
+            {citation.chunk_id ? (
+              <button
+                type="button"
+                className="citation-peek"
+                aria-label={`${t("showPassage")}: N. ${index + 1}`}
+                onClick={() => setOpen(citation)}
+              >
+                <Icon name="eye" />
+                {t("showPassage")}
+              </button>
+            ) : null}
           </div>
         </li>
       ))}
     </ul>
+    {open ? <PassageDialog citation={open} onClose={() => setOpen(null)} /> : null}
+    </>
   );
 }

@@ -90,6 +90,16 @@ export async function listSources(): Promise<Source[]> {
   return response.json();
 }
 
+/** The official text behind a citation, or null once the page has been read anew. */
+export async function readPassage(chunkId: string): Promise<string | null> {
+  const response = await fetch(`/api/sources/passages/${encodeURIComponent(chunkId)}`, {
+    headers: await authHeader(),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) await readError(response);
+  return (await response.json()).content;
+}
+
 export async function listConversations(): Promise<Conversation[]> {
   const response = await fetch("/api/conversations", { headers: await authHeader() });
   if (!response.ok) await readError(response);

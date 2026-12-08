@@ -178,37 +178,6 @@ docs/               build plan, phase by phase (Turkish)
 A weekly GitHub Actions job recrawls the core sources (batch A: immigration, citizenship, civil
 registry, digital identity).
 
-## TODO
-
-- [ ] Read scanned PDFs and photos of documents
-- [ ] Point `practicamia.eu.org` at the app once the domain is approved
-
-### Interface
-
-- [ ] Rate an answer up or down, to find the weak ones
-- [ ] Preview the source passage behind an answer from its citation card
-- [ ] Make an edited question replace the old one instead of being added below it
-- [ ] Pin chats
-
-### Search and sources
-
-- [ ] Merge the best unfiltered matches into topic-filtered results, so an answer filed under another
-  topic is still found
-
-### Agent tools
-
-Let the model call these itself, with at most three tool rounds per question to stay within the
-daily and per-minute limits.
-
-- [ ] `search_sources`: search the indexed official sources again, with its own query and topic,
-  for questions that span several topics
-- [ ] `ask_user`: ask for a missing detail before answering, such as EU or non-EU citizen, comune or
-  permit type
-- [ ] `calculate_deadline`: work out a due date, counting weekends and public holidays, from a period
-  stated in a source or in the user's letter
-- [ ] `create_checklist`: return structured steps with documents, office, fee and source
-- [ ] `find_office`: find the questura, ASL, CAF or patronato for a comune (needs a reliable dataset)
-
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to propose a change and [SECURITY.md](SECURITY.md) to report a
