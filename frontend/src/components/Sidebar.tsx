@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   CHATS_CHANGED,
@@ -7,7 +7,7 @@ import {
   renameConversation,
   type Conversation,
 } from "../lib/api";
-import { fold, formatDate, protocolOf } from "../lib/format";
+import { ageOf, fold, formatDate, protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { slideIn, stampThud, tearAway } from "../lib/motion";
 import { supabase } from "../lib/supabase";
@@ -214,11 +214,15 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
           </p>
         ) : null}
         <ul ref={listRef}>
-          {shown.map((row) => {
+          {shown.map((row, index) => {
             const path = `/app/c/${row.id}`;
             const active = location.pathname === path;
+            const age = ageOf(row.updated_at);
+            const starts = index === 0 || ageOf(shown[index - 1].updated_at) !== age;
             return (
-              <li key={row.id} data-id={row.id} className={active ? "file is-active" : "file"}>
+              <Fragment key={row.id}>
+              {starts ? <li className="history-group label">{t(age)}</li> : null}
+              <li data-id={row.id} className={active ? "file is-active" : "file"}>
                 <div className="file-inner">
                   <span className="file-stub" aria-hidden="true" />
                   <span className="perf-stub" aria-hidden="true" />
@@ -285,6 +289,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                   {savedId === row.id ? <SavedStamp text={t("stampSaved")} /> : null}
                 </div>
               </li>
+              </Fragment>
             );
           })}
         </ul>
@@ -293,6 +298,10 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
         <TransitionLink to="/app/sources" aria-current={location.pathname === "/app/sources" ? "page" : undefined}>
           <Icon name="folder" />
           {t("sources")}
+        </TransitionLink>
+        <TransitionLink to="/app/glossary" aria-current={location.pathname === "/app/glossary" ? "page" : undefined}>
+          <Icon name="book" />
+          {t("glossary")}
         </TransitionLink>
         <TransitionLink to="/app/account" aria-current={location.pathname === "/app/account" ? "page" : undefined}>
           <Icon name="user" />

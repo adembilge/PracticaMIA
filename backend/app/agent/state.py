@@ -1,4 +1,4 @@
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 
 class Citation(TypedDict):
@@ -7,6 +7,7 @@ class Citation(TypedDict):
     url: str
     heading: str
     fetched_at: str
+    topic: NotRequired[str]
 
 
 class AgentState(TypedDict):

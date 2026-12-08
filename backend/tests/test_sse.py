@@ -240,6 +240,7 @@ def test_stream_token_citations_done_and_saves_rows(monkeypatch):
             "url": CHUNK_URL,
             "heading": "Rinnovo",
             "fetched_at": "2026-11-01T00:00:00+00:00",
+            "topic": "immigrazione",
         }
     ]
     rows = store.list_messages(conv["id"])

@@ -337,6 +337,23 @@ const copy: Record<string, { en: string; it: string }> = {
   lastCrawled: { en: "Read on", it: "Letta il" },
   neverCrawled: { en: "Not read yet", it: "Non ancora letta" },
   accountLabel: { en: "User record", it: "Scheda utente" },
+  jumpLatest: { en: "Jump to the latest message", it: "Vai all'ultimo messaggio" },
+  followUps: { en: "Suggested questions", it: "Domande suggerite" },
+  ageToday: { en: "Today", it: "Oggi" },
+  ageWeek: { en: "This week", it: "Questa settimana" },
+  ageOlder: { en: "Older", it: "Meno recenti" },
+  glossary: { en: "Glossary", it: "Glossario" },
+  glossaryLead: {
+    en: "The Italian words that answers keep in the original.",
+    it: "Le parole della burocrazia che trovi nelle risposte.",
+  },
+  searchGlossary: { en: "Search the glossary", it: "Cerca nel glossario" },
+  searchGlossaryNone: { en: "No matching term.", it: "Nessuna voce trovata." },
+  exportData: { en: "Download my data", it: "Scarica i miei dati" },
+  exportLead: {
+    en: "A JSON file with your email, your chats and how many questions you asked each day.",
+    it: "Un file JSON con la tua email, le tue chat e quante domande hai fatto ogni giorno.",
+  },
   deleteLead: {
     en: "Deleting the account also deletes every chat. This cannot be undone.",
     it: "Eliminando l'account si eliminano anche tutte le chat. L'azione è definitiva.",

@@ -56,13 +56,14 @@ def validate_citations(ids: list[str], chunks: list[dict]) -> list[Citation]:
             continue
         chunk_id = chunk["id"]
         seen.add(chunk_id)
-        cites.append(
-            Citation(
-                chunk_id=chunk_id,
-                title=chunk["title"],
-                url=chunk["url"],
-                heading=chunk["heading"],
-                fetched_at=chunk["fetched_at"],
-            )
+        cite = Citation(
+            chunk_id=chunk_id,
+            title=chunk["title"],
+            url=chunk["url"],
+            heading=chunk["heading"],
+            fetched_at=chunk["fetched_at"],
         )
+        if chunk.get("topic"):
+            cite["topic"] = chunk["topic"]
+        cites.append(cite)
     return cites

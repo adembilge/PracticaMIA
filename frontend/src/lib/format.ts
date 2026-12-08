@@ -12,6 +12,15 @@ export function formatDate(iso: string, lang: "en" | "it"): string {
   }).format(date);
 }
 
+/** Which heading a chat is listed under. The week is the last seven calendar days. */
+export function ageOf(iso: string, now = new Date()): "ageToday" | "ageWeek" | "ageOlder" {
+  const date = new Date(iso);
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (date >= start) return "ageToday";
+  start.setDate(start.getDate() - 6);
+  return date >= start ? "ageWeek" : "ageOlder";
+}
+
 /** Case and accent insensitive, so "identita" finds "identità". */
 export function fold(text: string): string {
   return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();

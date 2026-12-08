@@ -240,6 +240,9 @@
   padding: var(--s1) var(--s2);
   list-style: none;
 }
+.history-group {
+  padding: var(--s2) 0 var(--s1);
+}
 .history-empty {
   font-size: var(--fs-meta);
   color: var(--ink-2);

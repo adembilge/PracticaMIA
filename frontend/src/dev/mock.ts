@@ -12,6 +12,7 @@ const citations: Citation[] = [
     url: "https://www.poliziadistato.it/articolo/225",
     heading: "Rinnovo del permesso di soggiorno",
     fetched_at: "2026-12-01T08:00:00Z",
+    topic: "immigrazione",
   },
   {
     chunk_id: "mock-2",
@@ -131,6 +132,10 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
   const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
   if (path === "/api/sources") return json(sources);
   if (path === "/api/account") return new Response(null, { status: 204 });
+  if (path === "/api/account/export") {
+    const chats = conversations.map((row) => ({ ...row, messages: messages.get(row.id) ?? [] }));
+    return json({ chats, questions_per_day: [{ day: "2026-12-06", request_count: 1 }] });
+  }
   if (path === "/api/documents") {
     await wait(900);
     const name = init?.body instanceof File ? init.body.name : "";

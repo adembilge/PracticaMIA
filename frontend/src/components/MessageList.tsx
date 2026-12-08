@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ChatMessage } from "../lib/api";
+import { TOPIC_EXAMPLES } from "../lib/examples";
 import { useI18n } from "../lib/i18n";
 import { nudge, stampThud } from "../lib/motion";
 import { useTypewriter } from "../lib/typewriter";
@@ -23,9 +24,12 @@ type MessageListProps = {
   onRetry?: (question: string) => void;
   /** Puts a question back in the box to be changed. Left out while another is being sent. */
   onEdit?: (question: string) => void;
+  /** Asks a suggested follow-up. Left out while another is being sent. */
+  onAsk?: (question: string) => void;
 };
 
-export function MessageList({ messages, streamingId, onRetry, onEdit }: MessageListProps) {
+export function MessageList({ messages, streamingId, onRetry, onEdit, onAsk }: MessageListProps) {
+  const { lang } = useI18n();
   let question = 0;
   let asked = "";
   return (
@@ -53,11 +57,21 @@ export function MessageList({ messages, streamingId, onRetry, onEdit }: MessageL
             number={question}
             streaming={message.id === streamingId}
             onRetry={last && onRetry ? () => onRetry(failed) : undefined}
+            followUps={last && onAsk ? followUps(messages, message, lang) : []}
+            onAsk={onAsk}
           />
         );
       })}
     </div>
   );
+}
+
+/** Ready-made questions on the subject of an answer, so suggesting them costs no tokens. */
+function followUps(messages: UiMessage[], answer: UiMessage, lang: "en" | "it"): string[] {
+  const topic = visibleCitations(answer.citations).find((item) => item.topic)?.topic;
+  const examples = topic ? TOPIC_EXAMPLES[topic]?.[lang] : undefined;
+  const asked = new Set(messages.map((row) => row.content));
+  return (examples ?? []).filter((example) => !asked.has(example));
 }
 
 function Question({
@@ -105,11 +119,15 @@ function Answer({
   number,
   streaming,
   onRetry,
+  followUps,
+  onAsk,
 }: {
   message: UiMessage;
   number: number;
   streaming: boolean;
   onRetry?: () => void;
+  followUps: string[];
+  onAsk?: (question: string) => void;
 }) {
   const { t } = useI18n();
   const live = message.id.startsWith("pending-assistant-");
@@ -185,6 +203,15 @@ function Answer({
       )}
       {!writing && message.content ? (
         <AnswerActions content={message.content} citations={visibleCitations(message.citations)} />
+      ) : null}
+      {!writing && followUps.length > 0 ? (
+        <div className="follow-ups" role="group" aria-label={t("followUps")}>
+          {followUps.map((example) => (
+            <button key={example} type="button" className="chip" onClick={() => onAsk?.(example)}>
+              {example}
+            </button>
+          ))}
+        </div>
       ) : null}
       {live && !writing && message.content ? (
         <span className="visually-hidden" role="status">
