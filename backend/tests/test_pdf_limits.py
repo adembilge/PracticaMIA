@@ -80,3 +80,12 @@ def test_only_a_few_files_are_read_at_once(monkeypatch):
         read_pdf_bounded(_heavy_pdf(3), seconds=0.1)
 
     assert caught.value.code == "busy"
+
+
+@pytest.mark.parametrize("text", ["+" * 60_000, "a." * 30_000])
+def test_masking_a_long_run_does_not_stall(text):
+    started = time.perf_counter()
+
+    documents.mask_identifiers(text)
+
+    assert time.perf_counter() - started < 1

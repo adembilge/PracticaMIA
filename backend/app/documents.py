@@ -19,7 +19,9 @@ _MASK = "[hidden]"
 # tells the model that a missing fact may be further on
 CUT_MARK = "\n[NOT READ: the document continues, but the rest was left out.]"
 # The answer never needs these, so they leave with neither the search nor the model request.
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]*\w")
+# Tried only where an address can start, and no longer than one can be: a run of dots or pluses
+# would otherwise take quadratic time.
+_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]{1,254}@[\w-]{1,63}\.[\w.-]{0,189}\w")
 # IBAN, Italian layout, with or without spaces
 _ITALIAN_IBAN = re.compile(
     r"\bIT\s?\d{2}\s?[A-Z](?:\s?\d){10}(?:\s?[A-Z0-9]){12}\b", re.IGNORECASE
