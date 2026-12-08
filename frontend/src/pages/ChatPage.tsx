@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Alert } from "../components/Alert";
 import { Composer } from "../components/Composer";
 import { Icon } from "../components/Icons";
-import { MessageList, type UiMessage } from "../components/MessageList";
+import { MessageList, storedIdOf, type UiMessage } from "../components/MessageList";
 import { QuestionPicker } from "../components/QuestionPicker";
 import {
   CHATS_CHANGED,
@@ -139,7 +139,11 @@ export function ChatPage() {
     }
   }
 
-  async function submit(content: string, attached: Attachment | null = attachment) {
+  async function submit(
+    content: string,
+    attached: Attachment | null = attachment,
+    replaces?: string,
+  ) {
     const trimmed = content.trim();
     if (!trimmed || !conversationId || sendingRef.current || loading || loadError) return;
     const requestConversation = conversationId;
@@ -182,6 +186,14 @@ export function ChatPage() {
         requestConversation,
         trimmed,
         {
+          onQuestion: (id) => {
+            if (!stillHere()) return;
+            setMessages((prev) =>
+              prev.map((row) =>
+                row.id === `pending-user-${stamp}` ? { ...row, storedId: id } : row,
+              ),
+            );
+          },
           onToken: (text) => {
             if (!stillHere()) return;
             setMessages((prev) =>
@@ -208,6 +220,7 @@ export function ChatPage() {
         lang,
         attached?.text,
         abort.signal,
+        replaces,
       );
       if (abort.signal.aborted && stillHere()) {
         setMessages((prev) =>
@@ -235,6 +248,19 @@ export function ChatPage() {
     // drop the failed pair; submit adds it again
     setMessages((prev) => prev.slice(0, -2));
     void submit(question);
+  }
+
+  function edit(id: string, question: string) {
+    const start = messages.findIndex((row) => row.id === id);
+    if (start < 0) return;
+    // the server drops from the first stored question among those leaving the page
+    const replaces = messages
+      .slice(start)
+      .filter((row) => row.role === "user")
+      .map(storedIdOf)
+      .find(Boolean);
+    setMessages(messages.slice(0, start));
+    void submit(question, attachment, replaces);
   }
 
   function jumpToLatest() {
@@ -293,7 +319,7 @@ export function ChatPage() {
           messages={messages}
           streamingId={streamingId}
           onRetry={sending ? undefined : retry}
-          onEdit={sending ? undefined : (question) => void submit(question)}
+          onEdit={sending ? undefined : edit}
           onAsk={sending ? undefined : (question) => void submit(question)}
         />
         {messages.length === 0 && loadError === null && !loading ? (

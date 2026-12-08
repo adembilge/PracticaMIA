@@ -4,6 +4,7 @@ import {
   CHATS_CHANGED,
   deleteConversation,
   listConversations,
+  pinConversation,
   renameConversation,
   type Conversation,
 } from "../lib/api";
@@ -73,9 +74,12 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const [searching, setSearching] = useState(false);
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const needle = fold(search.trim());
-  const shown = needle
+  const matching = needle
     ? conversations.filter((row) => fold(row.title).includes(needle))
     : conversations;
+  // pinned chats come first; the sort keeps the order inside both parts
+  const shown = [...matching].sort((a, b) => Number(b.pinned ?? false) - Number(a.pinned ?? false));
+  const groupOf = (row: Conversation) => (row.pinned ? "pinned" : ageOf(row.updated_at));
 
   const page = location.pathname === "/privacy" ? "privacy" : location.pathname.split("/")[2];
   useTitle(
@@ -146,10 +150,10 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     setSearching(false);
   }
 
-  function toggleGroup(age: string) {
+  function toggleGroup(group: string) {
     setFolded((prev) => {
       const next = new Set(prev);
-      if (!next.delete(age)) next.add(age);
+      if (!next.delete(group)) next.add(group);
       return next;
     });
   }
@@ -181,6 +185,16 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     setTitles((prev) => ({ ...prev, [row.id]: row.title }));
     focusedTitleIdRef.current = null;
     setEditingId(null);
+  }
+
+  async function togglePin(row: Conversation) {
+    try {
+      const updated = await pinConversation(row.id, !row.pinned);
+      setHistoryError(null);
+      setConversations((prev) => prev.map((item) => (item.id === row.id ? updated : item)));
+    } catch {
+      setHistoryError(t("pinFailed"));
+    }
   }
 
   function openDelete(id: string) {
@@ -274,8 +288,8 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
           {shown.map((row, index) => {
             const path = `/app/c/${row.id}`;
             const active = location.pathname === path;
-            const age = ageOf(row.updated_at);
-            const starts = index === 0 || ageOf(shown[index - 1].updated_at) !== age;
+            const group = groupOf(row);
+            const starts = index === 0 || groupOf(shown[index - 1]) !== group;
             return (
               <Fragment key={row.id}>
               {starts ? (
@@ -283,16 +297,16 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                   <button
                     type="button"
                     className="label"
-                    aria-expanded={Boolean(needle) || !folded.has(age)}
-                    onClick={() => toggleGroup(age)}
+                    aria-expanded={Boolean(needle) || !folded.has(group)}
+                    onClick={() => toggleGroup(group)}
                   >
-                    {t(age)}
+                    {t(group)}
                     <Icon name="chevron" />
                   </button>
                 </li>
               ) : null}
               {/* a search looks inside folded groups too */}
-              {needle || !folded.has(age) ? (
+              {needle || !folded.has(group) ? (
               <li data-id={row.id} className={active ? "file is-active" : "file"}>
                 <div className="file-inner">
                   <span className="file-stub" aria-hidden="true" />
@@ -347,6 +361,9 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                         </span>
                       </TransitionLink>
                       <span className="file-actions">
+                        <button type="button" className="icon-btn" aria-label={`${t(row.pinned ? "unpinChat" : "pinChat")}: ${row.title}`} title={t(row.pinned ? "unpinChat" : "pinChat")} onClick={() => void togglePin(row)}>
+                          <Icon name={row.pinned ? "unpin" : "pin"} />
+                        </button>
                         <button type="button" className="icon-btn" aria-label={`${t("renameChat")}: ${row.title}`} onClick={() => startRename(row)}>
                           <Icon name="pencil" />
                         </button>

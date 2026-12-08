@@ -22,6 +22,7 @@ class MemoryChatStore:
             "title": title,
             "created_at": now,
             "updated_at": now,
+            "pinned": False,
         }
         self._conversations[conv_id] = conv
         return conv
@@ -43,6 +44,16 @@ class MemoryChatStore:
         if conv is None:
             return None
         updated: Conversation = {**conv, "title": title, "updated_at": _now()}
+        self._conversations[conversation_id] = updated
+        return updated
+
+    def pin_conversation(
+        self, user_id: str, conversation_id: str, pinned: bool
+    ) -> Conversation | None:
+        conv = self.get_conversation(user_id, conversation_id)
+        if conv is None:
+            return None
+        updated: Conversation = {**conv, "pinned": pinned}
         self._conversations[conversation_id] = updated
         return updated
 
@@ -76,6 +87,10 @@ class MemoryChatStore:
                 "updated_at": now,
             }
         return msg
+
+    def delete_messages(self, conversation_id: str, message_ids: list[str]) -> None:
+        rows = self._messages.get(conversation_id, [])
+        self._messages[conversation_id] = [r for r in rows if r["id"] not in message_ids]
 
     def touch(self, conversation_id: str, title: str | None) -> None:
         conv = self._conversations.get(conversation_id)

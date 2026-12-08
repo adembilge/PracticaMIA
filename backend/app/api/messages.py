@@ -31,6 +31,8 @@ class ContentBody(BaseModel):
     content: str
     # text of an attached PDF: used for this answer, never stored
     document: str = ""
+    # id of an earlier question: it and everything after it are removed
+    replaces: str | None = None
     model_config = ConfigDict(extra="ignore")
 
 
@@ -149,6 +151,7 @@ def save_turn(
     accept_language: str | None,
     conv: dict,
     document: str = "",
+    replaces: str | None = None,
 ):
     day = quota_mod.rome_today()
     decision = quota_mod.reserve_quota(
@@ -164,15 +167,27 @@ def save_turn(
 
     store = get_store()
     prior = store.list_messages(conversation_id)
+    named = conv["title"] != "New chat"
+    if replaces is not None:
+        start = next((i for i, row in enumerate(prior) if row["id"] == replaces), None)
+        if start is not None:
+            # a chat still named after its first question takes the new wording
+            if start == 0 and conv["title"] == _title_from_question(prior[0]["content"]):
+                named = False
+            store.delete_messages(conversation_id, [row["id"] for row in prior[start:]])
+            prior = prior[:start]
     # A retry asks the question that failed again: it is already stored.
     retry = bool(prior) and prior[-1]["role"] == "user" and prior[-1]["content"] == content
     if retry:
+        stored = prior[-1]
         prior = prior[:-1]
     history = trim_history(
         [{"role": row["role"], "content": row["content"]} for row in prior]
     )
     if not retry:
-        store.insert_message(conversation_id, "user", content, [])
+        stored = store.insert_message(conversation_id, "user", content, [])
+    # the page needs this id to replace the question later
+    yield sse("question", {"id": stored["id"]})
     answer = ""
     citations: list[dict] = []
     try:
@@ -200,7 +215,7 @@ def save_turn(
         return
 
     message = store.insert_message(conversation_id, "assistant", answer, citations)
-    title = _title_from_question(content) if conv["title"] == "New chat" else None
+    title = None if named else _title_from_question(content)
     store.touch(conversation_id, title)
     yield sse("citations", {"citations": citations})
     yield sse("done", {"message_id": message["id"], "answer": answer})
@@ -230,6 +245,14 @@ async def post_conversation_message(
     conv = store.get_conversation(str(user_id), conversation_id)
     if conv is None:
         raise _not_found()
+    if body.replaces is not None and not any(
+        row["id"] == body.replaces and row["role"] == "user"
+        for row in store.list_messages(conversation_id)
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": "Question not found."},
+        )
     return StreamingResponse(
         save_turn(
             user_id,
@@ -238,6 +261,7 @@ async def post_conversation_message(
             request.headers.get("accept-language"),
             conv,
             body.document,
+            body.replaces,
         ),
         media_type="text/event-stream",
     )

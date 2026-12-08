@@ -144,3 +144,19 @@ def test_body_user_id_is_ignored_message_stays_with_token_user(monkeypatch):
 
     other_client = _messages_client(monkeypatch, other_user, store)
     assert other_client.get("/api/conversations").json() == []
+
+
+def test_pin_keeps_the_title_and_the_time(monkeypatch):
+    user_id = uuid4()
+    client, store = _client(monkeypatch, user_id)
+    conv = store.insert_conversation(str(user_id), "Owned")
+    path = f"/api/conversations/{conv['id']}"
+
+    pinned = client.patch(path, json={"pinned": True}).json()
+
+    assert pinned["pinned"] is True
+    assert (pinned["title"], pinned["updated_at"]) == ("Owned", conv["updated_at"])
+    assert client.patch(path, json={"pinned": False}).json()["pinned"] is False
+    assert client.patch(path, json={}).status_code == 400
+    other, _ = _client(monkeypatch, uuid4(), store=store)
+    assert other.patch(path, json={"pinned": True}).status_code == 404

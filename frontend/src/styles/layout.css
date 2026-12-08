@@ -346,7 +346,7 @@
   pointer-events: auto;
 }
 .file-inner:focus-within .file-link {
-  padding-right: 80px;
+  padding-right: 116px;
 }
 @media (hover: hover) {
   .file:not(.is-active) .file-inner:hover {
@@ -358,7 +358,7 @@
     pointer-events: auto;
   }
   .file-inner:hover .file-link {
-    padding-right: 80px;
+    padding-right: 116px;
   }
 }
 @media (hover: none) {

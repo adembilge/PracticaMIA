@@ -22,6 +22,7 @@ export type Conversation = {
   title: string;
   created_at: string;
   updated_at: string;
+  pinned?: boolean;
 };
 export type Citation = {
   chunk_id: string;
@@ -128,6 +129,16 @@ export async function renameConversation(id: string, title: string): Promise<Con
   return response.json();
 }
 
+export async function pinConversation(id: string, pinned: boolean): Promise<Conversation> {
+  const response = await fetch(`/api/conversations/${id}`, {
+    method: "PATCH",
+    headers: { ...(await authHeader()), "Content-Type": "application/json" },
+    body: JSON.stringify({ pinned }),
+  });
+  if (!response.ok) await readError(response);
+  return response.json();
+}
+
 export async function deleteConversation(id: string): Promise<void> {
   const response = await fetch(`/api/conversations/${id}`, {
     method: "DELETE",
@@ -149,6 +160,7 @@ export async function streamMessage(
   id: string,
   content: string,
   handlers: {
+    onQuestion: (id: string) => void;
     onToken: (text: string) => void;
     onCitations: (items: Citation[]) => void;
     onDone: (answer: string) => void;
@@ -157,8 +169,9 @@ export async function streamMessage(
   lang: "en" | "it",
   document?: string,
   signal?: AbortSignal,
+  replaces?: string,
 ): Promise<void> {
-  const { onToken, onCitations, onDone, onError } = handlers;
+  const { onQuestion, onToken, onCitations, onDone, onError } = handlers;
   const headers = await authHeader();
   let response: Response;
   try {
@@ -169,7 +182,7 @@ export async function streamMessage(
         "Content-Type": "application/json",
         "Accept-Language": lang,
       },
-      body: JSON.stringify({ content, document }),
+      body: JSON.stringify({ content, document, replaces }),
       signal,
     });
   } catch {
@@ -207,6 +220,10 @@ export async function streamMessage(
     }
     const record =
       payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
+    if (name === "question") {
+      if (typeof record.id === "string") onQuestion(record.id);
+      return;
+    }
     if (name === "token") {
       onToken(typeof record.text === "string" ? record.text : "");
       return;
