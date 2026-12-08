@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Icon } from "../components/Icons";
 import { PlainFrame } from "../components/PublicFrame";
 import { RectStamp } from "../components/Stamp";
 import { TransitionLink } from "../components/TransitionLink";
@@ -23,7 +24,14 @@ export function PrivacyPage({ signedIn }: { signedIn: boolean }) {
   const { t } = useI18n();
   const ref = useReveal<HTMLElement>();
   return (
-    <PlainFrame>
+    <PlainFrame
+      action={
+        <TransitionLink to={signedIn ? "/app" : "/"} className="btn-ghost btn-small">
+          <Icon name="back" />
+          {t(signedIn ? "backToChat" : "signIn")}
+        </TransitionLink>
+      }
+    >
       <article className="privacy" ref={ref}>
         <header className="privacy-head sheet sheet--pile">
           <span className="label">{t("privacyLabel")}</span>
@@ -76,9 +84,6 @@ export function PrivacyPage({ signedIn }: { signedIn: boolean }) {
           ))}
         </div>
       </article>
-      <TransitionLink to={signedIn ? "/app" : "/"} className="back-link">
-        {t(signedIn ? "backToChat" : "signIn")}
-      </TransitionLink>
     </PlainFrame>
   );
 }

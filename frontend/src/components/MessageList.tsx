@@ -1,9 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ChatMessage } from "../lib/api";
-import { useChecklist } from "../lib/checklist";
-import { formatDate } from "../lib/format";
 import { useI18n } from "../lib/i18n";
-import { parseBlocks } from "../lib/markdown";
 import { nudge, stampThud } from "../lib/motion";
 import { useTypewriter } from "../lib/typewriter";
 import { Alert } from "./Alert";
@@ -14,7 +11,7 @@ import { Icon } from "./Icons";
 import { RoundStamp } from "./Stamp";
 
 export type UiMessage = ChatMessage & {
-  notice?: "quota" | "error";
+  notice?: "quota" | "error" | "stopped";
   /** File name of the PDF sent with a question. Known only until the page is reloaded. */
   attachment?: string;
 };
@@ -24,9 +21,11 @@ type MessageListProps = {
   streamingId: string | null;
   /** Asks the question of a failed turn again. Left out while another is being sent. */
   onRetry?: (question: string) => void;
+  /** Puts a question back in the box to be changed. Left out while another is being sent. */
+  onEdit?: (question: string) => void;
 };
 
-export function MessageList({ messages, streamingId, onRetry }: MessageListProps) {
+export function MessageList({ messages, streamingId, onRetry, onEdit }: MessageListProps) {
   let question = 0;
   let asked = "";
   return (
@@ -41,6 +40,7 @@ export function MessageList({ messages, streamingId, onRetry }: MessageListProps
               number={question}
               content={message.content}
               attachment={message.attachment}
+              onEdit={onEdit ? () => onEdit(message.content) : undefined}
             />
           );
         }
@@ -51,7 +51,6 @@ export function MessageList({ messages, streamingId, onRetry }: MessageListProps
             key={message.id}
             message={message}
             number={question}
-            question={asked}
             streaming={message.id === streamingId}
             onRetry={last && onRetry ? () => onRetry(failed) : undefined}
           />
@@ -65,10 +64,12 @@ function Question({
   number,
   content,
   attachment,
+  onEdit,
 }: {
   number: number;
   content: string;
   attachment?: string;
+  onEdit?: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -84,6 +85,17 @@ function Question({
           </span>
         ) : null}
       </div>
+      {onEdit ? (
+        <button
+          type="button"
+          className="turn-edit text-btn"
+          aria-label={t("editQuestion")}
+          title={t("editQuestion")}
+          onClick={onEdit}
+        >
+          <Icon name="pencil" />
+        </button>
+      ) : null}
     </article>
   );
 }
@@ -91,24 +103,19 @@ function Question({
 function Answer({
   message,
   number,
-  question,
   streaming,
   onRetry,
 }: {
   message: UiMessage;
   number: number;
-  question: string;
   streaming: boolean;
   onRetry?: () => void;
 }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const live = message.id.startsWith("pending-assistant-");
   const count = visibleCitations(message.citations).length;
   const { text, typing, skip } = useTypewriter(message.content, live);
   const writing = streaming || typing;
-  const list = useChecklist(message.content);
-  const hasList =
-    !writing && parseBlocks(message.content).some((b) => b.kind === "ul" || b.kind === "ol");
   const end = useRef<HTMLSpanElement>(null);
 
   // keep the line being typed in view, unless the reader has scrolled up
@@ -140,23 +147,32 @@ function Answer({
     );
   }
 
+  if (message.notice === "stopped") {
+    return (
+      <article className="turn">
+        {message.content ? <AnswerText content={message.content} streaming={false} /> : null}
+        <p className="stopped" role="status">
+          {t("stopped")}
+        </p>
+        {onRetry ? (
+          <button type="button" className="btn-ghost retry" onClick={onRetry}>
+            {t("retry")}
+          </button>
+        ) : null}
+      </article>
+    );
+  }
+
   const waiting = streaming && message.content === "";
   return (
     <article className="turn turn--answer" aria-busy={writing}>
-      <header className="print-only">
-        <strong>{t("appName")}</strong>
-        <span>
-          {t("printDate")} {formatDate(new Date().toISOString(), lang)}
-        </span>
-        <p>{question}</p>
-      </header>
       {/* a click anywhere on the sheet finishes the typing; the button below does it by keyboard */}
       <div className={typing ? "answer ruled is-typing" : "answer ruled"} onClick={typing ? skip : undefined}>
         <span className="label">{t("answerLabel")}</span>
         {waiting ? (
           <QueueTicket number={number} />
         ) : (
-          <AnswerText content={text} streaming={writing} checks={writing ? undefined : list.checks} />
+          <AnswerText content={text} streaming={writing} />
         )}
         {count > 0 && !typing ? <AnswerStamp count={count} animate={live} /> : null}
       </div>
@@ -168,13 +184,8 @@ function Answer({
         <CitationList citations={message.citations} animateIn={live} />
       )}
       {!writing && message.content ? (
-        <AnswerActions
-          content={message.content}
-          citations={visibleCitations(message.citations)}
-          checklist={hasList ? { on: list.on, onSwitch: list.switchList } : undefined}
-        />
+        <AnswerActions content={message.content} citations={visibleCitations(message.citations)} />
       ) : null}
-      <p className="print-only">{t("disclaimer")}</p>
       {live && !writing && message.content ? (
         <span className="visually-hidden" role="status">
           {t("answerReady")}

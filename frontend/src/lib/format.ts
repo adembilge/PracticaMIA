@@ -12,6 +12,11 @@ export function formatDate(iso: string, lang: "en" | "it"): string {
   }).format(date);
 }
 
+/** Case and accent insensitive, so "identita" finds "identità". */
+export function fold(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
 export function hostOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");

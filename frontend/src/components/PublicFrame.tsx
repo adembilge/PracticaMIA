@@ -7,15 +7,18 @@ import { LangToggle } from "./LangToggle";
 import { MarcaDaBollo } from "./MarcaDaBollo";
 import { TransitionLink } from "./TransitionLink";
 
-function Bar() {
+function Bar({ action }: { action?: ReactNode }) {
   const { t } = useI18n();
   return (
-    <header className="public-bar">
+    <header className={action ? "public-bar public-bar--sticky" : "public-bar"}>
       <TransitionLink to="/" className="brand">
         <MarcaDaBollo size={40} />
         {t("appName")}
       </TransitionLink>
-      <LangToggle />
+      <div className="public-actions">
+        {action}
+        <LangToggle />
+      </div>
     </header>
   );
 }
@@ -100,10 +103,10 @@ export function PublicFrame({ title, children }: { title: string; children: Reac
   );
 }
 
-export function PlainFrame({ children }: { children: ReactNode }) {
+export function PlainFrame({ action, children }: { action?: ReactNode; children: ReactNode }) {
   return (
     <div className="public">
-      <Bar />
+      <Bar action={action} />
       <main className="public-narrow">{children}</main>
     </div>
   );

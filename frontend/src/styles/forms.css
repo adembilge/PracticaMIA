@@ -41,67 +41,83 @@
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  min-height: 34px;
-  padding: var(--s1) var(--s3);
-  border-radius: 6px;
+  min-height: 40px;
+  padding: var(--s2) var(--s4);
+  border: 1px solid;
+  border-radius: var(--r-btn);
   font-weight: 600;
   font-size: var(--fs-meta);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
   text-decoration: none;
-  transition: transform var(--d-press) var(--e-out), box-shadow var(--d-press) var(--e-out),
-    background-color var(--d-quick);
+  box-shadow: var(--sh-btn);
+  transition: transform var(--d-press) var(--e-out), box-shadow var(--d-quick) var(--e-out),
+    border-color var(--d-quick), filter var(--d-quick);
 }
 .seal {
-  background: var(--seal);
+  background: linear-gradient(180deg, #9e3b37, var(--seal));
   color: var(--sheet);
-  border: 1px solid var(--seal-press);
-  box-shadow: 0 2px 0 var(--seal-press);
+  border-color: var(--seal-press);
 }
 .btn-ink {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--ink);
+  background: linear-gradient(180deg, #37312a, var(--ink));
+  color: var(--sheet);
+  border-color: var(--ink);
 }
 .btn-ghost {
-  background: transparent;
-  border: 1px solid var(--rule-strong);
+  background: linear-gradient(180deg, var(--sheet), #f8f4ea);
+  color: var(--ink);
+  border-color: var(--rule);
 }
 .btn-danger {
-  background: transparent;
+  background: linear-gradient(180deg, var(--sheet), #fbf1e6);
   color: var(--alert-ink);
-  border: 1px solid var(--alert-ink);
+  border-color: rgb(122 61 12 / 0.4);
+}
+.btn-small {
+  min-height: 34px;
+  padding: var(--s1) var(--s3);
+  font-size: var(--fs-label);
 }
 @media (hover: hover) {
-  .seal:hover:not(:disabled) {
-    background: var(--seal-press);
-  }
-  .btn-ink:hover {
-    background: var(--sheet);
+  .seal:hover:not(:disabled),
+  .btn-ink:hover:not(:disabled),
+  .btn-ghost:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--sh-btn-hover);
     text-decoration: none;
   }
-  .btn-ghost:hover {
-    background: var(--folder-hi);
+  .seal:hover:not(:disabled),
+  .btn-ink:hover:not(:disabled) {
+    filter: brightness(1.08);
   }
-  .btn-danger:hover {
-    background: var(--alert-bg);
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--rule-strong);
+  }
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--alert-ink);
   }
 }
-.seal:active:not(:disabled) {
-  transform: translateY(2px) scale(0.99);
-  box-shadow: 0 1px 0 var(--seal-press);
+.seal:active:not(:disabled),
+.btn-ink:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.btn-danger:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: var(--sh-btn);
 }
-.btn-ink:active,
-.btn-ghost:active,
-.btn-danger:active {
-  transform: translateY(1px) scale(0.98);
-}
-.seal:disabled {
+.seal:disabled,
+.btn-ink:disabled,
+.btn-ghost:disabled,
+.btn-danger:disabled {
   opacity: 0.5;
-  box-shadow: 0 1px 0 var(--seal-press);
 }
 .block {
   width: 100%;
 }
 .btn-ink .icon,
+.btn-ghost .icon,
 .btn-danger .icon {
   width: 16px;
   height: 16px;
@@ -124,9 +140,10 @@
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--r1);
+  border-radius: var(--r-btn);
   background: transparent;
   color: var(--ink-2);
+  transition: background-color var(--d-quick), color var(--d-quick);
 }
 @media (hover: hover) {
   .icon-btn:hover {
@@ -155,7 +172,8 @@
   grid-template-columns: 1fr 1fr;
   flex: none;
   border: 1px solid var(--rule-strong);
-  border-radius: var(--r1);
+  border-radius: 999px;
+  background: var(--sheet);
   font-family: var(--font-type);
   font-size: var(--fs-label);
   font-weight: 700;
@@ -167,6 +185,7 @@
   bottom: 2px;
   left: 2px;
   width: calc(50% - 2px);
+  border-radius: 999px;
   background: var(--ink);
   transition: transform var(--d-quick) var(--e-out);
 }
@@ -175,8 +194,9 @@
 }
 .lang button {
   position: relative;
-  min-width: 32px;
-  min-height: 26px;
+  min-width: 36px;
+  min-height: 28px;
+  border-radius: 999px;
   border: 0;
   background: transparent;
   transition: color var(--d-quick);

@@ -14,6 +14,13 @@ const citations: Citation[] = [
     fetched_at: "2026-12-01T08:00:00Z",
   },
   {
+    chunk_id: "mock-2",
+    title: "Ricevuta del permesso",
+    url: "https://www.interno.gov.it/",
+    heading: "An old page, to review the warning",
+    fetched_at: "2026-03-01T08:00:00Z",
+  },
+  {
     chunk_id: "",
     title: "Portale Immigrazione",
     url: "https://www.portaleimmigrazione.it/",
@@ -83,10 +90,12 @@ const sources: Source[] = [
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 function stream(question: string): Response {
+  let cancelled = false;
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (event: string, data: unknown) =>
+        !cancelled &&
         controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
       await wait(1800);
       if (question.includes("quota")) {
@@ -101,7 +110,10 @@ function stream(question: string): Response {
         send("citations", { citations });
         send("done", { answer });
       }
-      controller.close();
+      if (!cancelled) controller.close();
+    },
+    cancel() {
+      cancelled = true;
     },
   });
   return new Response(body, { headers: { "Content-Type": "text/event-stream" } });

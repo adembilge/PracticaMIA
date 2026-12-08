@@ -1,5 +1,19 @@
 type Pair = { en: string[]; it: string[] };
 
+/** Shown before a subject is picked. */
+export const GENERAL_EXAMPLES: Pair = {
+  en: [
+    "How do I renew a residence permit?",
+    "How do I change my registered address?",
+    "How do I apply for Italian citizenship by residence?",
+  ],
+  it: [
+    "Come rinnovo il permesso di soggiorno?",
+    "Come cambio residenza?",
+    "Come chiedo la cittadinanza per residenza?",
+  ],
+};
+
 /** Starter questions per subject. The keys follow TOPIC_ORDER. */
 export const TOPIC_EXAMPLES: Record<string, Pair> = {
   immigrazione: {
