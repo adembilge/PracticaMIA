@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
@@ -70,6 +71,55 @@ def test_list_sources_omits_content_and_selects_columns(monkeypatch):
         "status": "ok",
     }
     assert select_args == ["id,name,topic,batch,portal_url,last_crawled_at,status"]
+
+
+def _passage_client(monkeypatch, rows):
+    class FakeQuery:
+        def select(self, columns):
+            assert columns == "content"
+            return self
+
+        def eq(self, column, value):
+            assert column == "id"
+            return self
+
+        def limit(self, count):
+            return self
+
+        def execute(self):
+            return SimpleNamespace(data=rows)
+
+    class FakeClient:
+        def table(self, name):
+            assert name == "chunks"
+            return FakeQuery()
+
+    async def fake_user():
+        return uuid4()
+
+    monkeypatch.setattr("app.api.sources.get_supabase", lambda: FakeClient())
+
+    from app.auth import current_user_id as auth_current_user_id
+    from app.api.sources import router
+
+    application = FastAPI()
+    application.add_exception_handler(HTTPException, http_exception_handler)
+    application.dependency_overrides[auth_current_user_id] = fake_user
+    application.include_router(router)
+    return TestClient(application)
+
+
+def test_read_passage_returns_its_text(monkeypatch):
+    client = _passage_client(monkeypatch, [{"content": "Il rinnovo si chiede in Questura."}])
+    response = client.get(f"/api/sources/passages/{uuid4()}")
+    assert response.status_code == 200
+    assert response.json() == {"content": "Il rinnovo si chiede in Questura."}
+
+
+def test_read_passage_gone_after_a_recrawl_is_404(monkeypatch):
+    response = _passage_client(monkeypatch, []).get(f"/api/sources/passages/{uuid4()}")
+    assert response.status_code == 404
+    assert response.json()["code"] == "not_found"
 
 
 def test_list_sources_without_auth_is_401():

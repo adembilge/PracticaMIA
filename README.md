@@ -178,45 +178,6 @@ docs/               build plan, phase by phase (Turkish)
 A weekly GitHub Actions job recrawls the core sources (batch A: immigration, citizenship, civil
 registry, digital identity).
 
-## TODO
-
-- [ ] Read scanned PDFs and photos of documents
-- [ ] Point `practicamia.eu.org` at the app once the domain is approved
-
-### Interface
-
-- [ ] Rate an answer up or down, to find the weak ones
-- [ ] Preview the source passage behind an answer from its citation card
-- [ ] Make an edited question replace the old one instead of being added below it
-- [ ] Pin chats
-
-### Search and sources
-
-- [ ] Merge the best unfiltered matches into topic-filtered results, so an answer filed under another
-  topic is still found
-- [ ] Add [ISEE](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.Portale-unico-ISEE.html) (INPS)
-- [ ] Add [online resignation](https://www.lavoro.gov.it/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default)
-  and [D.lgs. 66/2003](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2003-04-08;66) on paid leave
-- [ ] Add [hiring a domestic worker](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.formalizzare-l-assunzione-di-un-lavoratore-domestico.html) (INPS)
-- [ ] Add [marriage with a foreign citizen](https://www.giustizia.it/giustizia/page/it/coppie_di_nazionalita_diverse_matrimonio)
-  (last updated 2020, check it is still current)
-- [ ] Add the [flat-rate tax scheme](https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-) for a partita IVA
-- [ ] Add the [passport](https://www.poliziadistato.it/articolo/passaporto) page
-
-### Agent tools
-
-Let the model call these itself, with at most three tool rounds per question to stay within the
-daily and per-minute limits.
-
-- [ ] `search_sources`: search the indexed official sources again, with its own query and topic,
-  for questions that span several topics
-- [ ] `ask_user`: ask for a missing detail before answering, such as EU or non-EU citizen, comune or
-  permit type
-- [ ] `calculate_deadline`: work out a due date, counting weekends and public holidays, from a period
-  stated in a source or in the user's letter
-- [ ] `create_checklist`: return structured steps with documents, office, fee and source
-- [ ] `find_office`: find the questura, ASL, CAF or patronato for a comune (needs a reliable dataset)
-
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to propose a change and [SECURITY.md](SECURITY.md) to report a
