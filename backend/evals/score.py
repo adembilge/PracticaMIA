@@ -7,6 +7,7 @@ from app.agent.graph import stream_grounded_answer
 from app.rag.language import detect_language
 from app.rag.retrieve import retrieve_chunks, route_topic
 from app.rag.topics import TOPICS
+from evals.judge import build_messages, parse_verdict
 
 # an address or a passage id that reached the reader
 _LEAK = re.compile(r"https?://|\bwww\.|[0-9a-f]{8}[-‐-–][0-9a-f]{4}", re.IGNORECASE)
@@ -82,7 +83,7 @@ def _ask(question: str, embedder, profiles, rpc, complete) -> tuple[str, list[di
     return answer, citations
 
 
-def score_answer(case: dict, embedder, profiles: list[dict], rpc, complete) -> dict:
+def score_answer(case: dict, embedder, profiles: list[dict], rpc, complete, judge=None) -> dict:
     answer, citations = _ask(case["question"], embedder, profiles, rpc, complete)
 
     def expected(item: dict) -> bool:
@@ -90,11 +91,21 @@ def score_answer(case: dict, embedder, profiles: list[dict], rpc, complete) -> d
             return on_page(item, case["pages"])
         return from_host(item["url"], case["host"], case["topic"])
 
-    return {
+    result = {
         "cited": any(item["chunk_id"] and expected(item) for item in citations),
         "leak": bool(_LEAK.search(answer)),
         "answer": answer,
     }
+    if judge:
+        wordings = case.get("expect", [])
+        messages = build_messages(case["question"], answer, citations, wordings)
+        verdict = parse_verdict(judge(messages))
+        result["supported"] = not verdict["unsupported"]
+        result["claims"] = verdict["claims"]
+        result["unsupported"] = verdict["unsupported"]
+        if wordings:
+            result["correct"] = verdict["correct"] is True
+    return result
 
 
 def score_unanswerable(case: dict, embedder, profiles: list[dict], rpc, complete) -> dict:
@@ -120,6 +131,8 @@ def passed(result: dict) -> bool:
         and result.get("declined", True)
         and result.get("fact", True)
         and result.get("cited", True)
+        and result.get("supported", True)
+        and result.get("correct", True)
         and not result.get("leak", False)
     )
 
@@ -137,6 +150,8 @@ def summary(results: list[dict]) -> list[tuple[str, str]]:
         ("Expected page found", "page", bool),
         ("Passages hold the answer", "fact", bool),
         ("Expected page cited", "cited", bool),
+        ("Answer supported by cited passages", "supported", bool),
+        ("Answer states the expected fact", "correct", bool),
         ("Says it does not know", "declined", bool),
         ("Answers free of ids and links", "leak", lambda leak: not leak),
     ]
@@ -145,6 +160,11 @@ def summary(results: list[dict]) -> list[tuple[str, str]]:
         for name, key, good in checks
         if any(key in result for result in results)
     ]
+    judged = [result for result in results if "claims" in result]
+    if judged:
+        total = sum(result["claims"] for result in judged)
+        held = total - sum(len(result["unsupported"]) for result in judged)
+        rows.append(("Claims supported", f"{held}/{total}"))
     return rows
 
 
