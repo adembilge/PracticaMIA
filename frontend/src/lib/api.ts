@@ -7,14 +7,36 @@ async function authHeader(): Promise<HeadersInit> {
   return { Authorization: `Bearer ${token}` };
 }
 
+/** A refused request. The message is the server's, or empty when it sent none. */
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/** What to show for a failed request. */
+export function errorMessage(err: unknown, t: (key: string) => string): string {
+  return err instanceof ApiError && err.message ? err.message : t("apiDown");
+}
+
+// keeping a session the server refuses would send the reader back and forth
+async function dropSession(): Promise<never> {
+  await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+  throw new Error("Sign in again.");
+}
+
 async function readError(response: Response): Promise<never> {
-  const body = await response.json();
-  const detail = body.detail;
+  if (response.status === 401) return dropSession();
+  // a proxy or a crash can answer with something that is not JSON
+  const body = await response.json().catch(() => null);
+  const detail = body?.detail;
   const message =
     typeof detail === "object" && detail !== null && "message" in detail
-      ? String(detail.message)
-      : body.message;
-  throw new Error(message ?? "Request failed");
+      ? detail.message
+      : body?.message;
+  throw new ApiError(typeof message === "string" ? message : "", response.status);
 }
 
 export type Conversation = {
@@ -66,6 +88,7 @@ export async function readDocument(file: File): Promise<Attachment> {
     headers: { ...(await authHeader()), "Content-Type": "application/pdf" },
     body: file,
   });
+  if (response.status === 401) return dropSession();
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     const known = ["too_large", "not_pdf", "unreadable", "no_text"];
@@ -201,7 +224,7 @@ export async function streamMessage(
     });
   } catch {
     // a stop by the reader is not a failure
-    if (!signal?.aborted) onError("upstream", "API unreachable");
+    if (!signal?.aborted) onError("network", "");
     return;
   }
 
@@ -209,7 +232,7 @@ export async function streamMessage(
     await readError(response);
   }
   if (!response.body) {
-    onError("upstream", "API unreachable");
+    onError("network", "");
     return;
   }
 
@@ -229,7 +252,7 @@ export async function streamMessage(
       payload = JSON.parse(raw);
     } catch {
       stopped = true;
-      onError("upstream", "API unreachable");
+      onError("network", "");
       return;
     }
     const record =
@@ -255,7 +278,7 @@ export async function streamMessage(
       stopped = true;
       onError(
         typeof record.code === "string" ? record.code : "upstream",
-        typeof record.message === "string" ? record.message : "API unreachable",
+        typeof record.message === "string" ? record.message : "",
       );
       return;
     }
@@ -307,9 +330,9 @@ export async function streamMessage(
         pending = "";
       }
     }
-    if (!stopped && !signal?.aborted) onError("upstream", "API unreachable");
+    if (!stopped && !signal?.aborted) onError("network", "");
   } catch {
-    if (!stopped && !signal?.aborted) onError("upstream", "API unreachable");
+    if (!stopped && !signal?.aborted) onError("network", "");
   } finally {
     signal?.removeEventListener("abort", cancel);
     if (stopped) {

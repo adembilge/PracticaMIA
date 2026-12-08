@@ -20,6 +20,8 @@ export type UiMessage = ChatMessage & {
   attachment?: string;
   /** Server id of a question sent from this page, whose own id is a stand-in. */
   storedId?: string;
+  /** The stored question this one was written to replace, kept for a retry. */
+  replaces?: string;
 };
 
 /** Undefined for a question the server has not stored. */
@@ -183,6 +185,7 @@ function QuestionEditor({
           setFound([]);
         }}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Escape") {
             event.stopPropagation();
             onCancel();
@@ -259,10 +262,12 @@ function Answer({
       </article>
     );
   }
-  if (message.notice === "error") {
+  // an answer saved empty by an earlier fault is a failed turn too
+  const empty = !streaming && !message.notice && !message.content;
+  if (message.notice === "error" || empty) {
     return (
       <article className="turn">
-        <Alert>{message.content}</Alert>
+        <Alert>{message.content || t("upstream")}</Alert>
         {onRetry ? (
           <button type="button" className="btn-ghost retry" onClick={onRetry}>
             {t("retry")}

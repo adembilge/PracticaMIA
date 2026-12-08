@@ -191,6 +191,8 @@ export function Composer({
             setFound([]);
           }}
           onKeyDown={(event) => {
+            // the Enter that picks a word in an input method is not a send
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
               void send();

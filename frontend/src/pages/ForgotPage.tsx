@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { Alert } from "../components/Alert";
 import { useCaptcha } from "../components/Captcha";
 import { EmailField, SentReceipt } from "../components/Fields";
 import { PublicFrame } from "../components/PublicFrame";
@@ -12,10 +13,12 @@ export function ForgotPage() {
   const [email, setEmail] = useState("");
   const [showCheckEmail, setShowCheckEmail] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setShowCheckEmail(false);
+    setFailed(false);
     setSubmitting(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin,
@@ -23,7 +26,8 @@ export function ForgotPage() {
     });
     setSubmitting(false);
     captcha.reset();
-    if (!error) setShowCheckEmail(true);
+    if (error) setFailed(true);
+    else setShowCheckEmail(true);
   }
 
   return (
@@ -38,6 +42,7 @@ export function ForgotPage() {
           <button type="submit" className="seal block" disabled={submitting || captcha.blocked}>
             {t("forgot")}
           </button>
+          {failed ? <Alert>{t("forgotFailed")}</Alert> : null}
         </form>
       )}
       <nav className="form-links">

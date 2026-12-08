@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   CHATS_CHANGED,
   deleteConversation,
+  errorMessage,
   listConversations,
   pinConversation,
   renameConversation,
@@ -76,6 +77,8 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const [searching, setSearching] = useState(false);
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const needle = fold(search.trim());
+  // "New chat" is how the server marks a chat it has not named yet
+  const nameOf = (title: string) => (title === "New chat" ? t("newChat") : title);
   // titles are matched here at once; the words inside the chats are looked up on the server
   const query = search.trim().length > 1 ? search.trim() : "";
   const [found, setFound] = useState<{ query: string; hits: ChatHit[]; failed?: boolean }>({
@@ -87,16 +90,17 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     (query && !looking ? found.hits : []).map((hit) => [hit.conversation_id, hit]),
   );
   const matching = needle
-    ? conversations.filter((row) => fold(row.title).includes(needle) || hits.has(row.id))
+    ? conversations.filter((row) => fold(nameOf(row.title)).includes(needle) || hits.has(row.id))
     : conversations;
   // pinned chats come first; the sort keeps the order inside both parts
   const shown = [...matching].sort((a, b) => Number(b.pinned ?? false) - Number(a.pinned ?? false));
   const groupOf = (row: Conversation) => (row.pinned ? "pinned" : ageOf(row.updated_at));
 
   const page = location.pathname === "/privacy" ? "privacy" : location.pathname.split("/")[2];
+  const open = conversations.find((row) => location.pathname === `/app/c/${row.id}`);
   useTitle(
     page === "c"
-      ? conversations.find((row) => location.pathname === `/app/c/${row.id}`)?.title
+      ? open && nameOf(open.title)
       : page
         ? t(page)
         : t("newChat"),
@@ -118,8 +122,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
         navigate("/");
         return;
       }
-      const message = err instanceof Error ? err.message : "Request failed";
-      setHistoryError(message);
+      setHistoryError(errorMessage(err, t));
     }
   }
 
@@ -238,7 +241,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     try {
       await deleteConversation(deleteId);
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : "Request failed");
+      setDeleteError(errorMessage(err, t));
       return;
     }
     dialogRef.current?.close();
@@ -386,7 +389,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                         className="file-link"
                         aria-current={active ? "page" : undefined}
                       >
-                        <span className="file-title">{row.title}</span>
+                        <span className="file-title">{nameOf(row.title)}</span>
                         {hit ? (
                           <span className="file-hit">
                             {hit.before}
@@ -399,13 +402,13 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                         </span>
                       </TransitionLink>
                       <span className="file-actions">
-                        <button type="button" className="icon-btn" aria-label={`${t(row.pinned ? "unpinChat" : "pinChat")}: ${row.title}`} title={t(row.pinned ? "unpinChat" : "pinChat")} onClick={() => void togglePin(row)}>
+                        <button type="button" className="icon-btn" aria-label={`${t(row.pinned ? "unpinChat" : "pinChat")}: ${nameOf(row.title)}`} title={t(row.pinned ? "unpinChat" : "pinChat")} onClick={() => void togglePin(row)}>
                           <Icon name={row.pinned ? "unpin" : "pin"} />
                         </button>
-                        <button type="button" className="icon-btn" aria-label={`${t("renameChat")}: ${row.title}`} onClick={() => startRename(row)}>
+                        <button type="button" className="icon-btn" aria-label={`${t("renameChat")}: ${nameOf(row.title)}`} onClick={() => startRename(row)}>
                           <Icon name="pencil" />
                         </button>
-                        <button type="button" className="icon-btn" aria-label={`${t("delete")}: ${row.title}`} onClick={() => openDelete(row.id)}>
+                        <button type="button" className="icon-btn" aria-label={`${t("delete")}: ${nameOf(row.title)}`} onClick={() => openDelete(row.id)}>
                           <Icon name="scissors" />
                         </button>
                       </span>

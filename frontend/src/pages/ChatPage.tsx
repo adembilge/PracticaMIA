@@ -7,7 +7,9 @@ import { MessageList, storedIdOf, type UiMessage } from "../components/MessageLi
 import { QuestionPicker } from "../components/QuestionPicker";
 import {
   CHATS_CHANGED,
+  ApiError,
   createConversation,
+  errorMessage,
   listMessages,
   streamMessage,
   type Attachment,
@@ -34,6 +36,8 @@ export function ChatPage() {
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sendingRef = useRef(false);
+  // submit can run from a closure made before the state settled, so it reads these
+  const blockedRef = useRef(false);
   const flight = useRef(0);
   const conversationRef = useRef(conversationId);
   conversationRef.current = conversationId;
@@ -70,16 +74,14 @@ export function ChatPage() {
     setAway(false);
     // a document belongs to the chat it was attached in
     setAttachment(opening?.conversationId === conversationId ? (opening?.attachment ?? null) : null);
-    if (!conversationId) {
-      setMessages([]);
-      setLoadError(null);
-      return;
-    }
     setMessages([]);
+    // a load that was left behind never finishes here, so nothing of it is kept
     setLoadError(null);
+    setLoading(false);
+    blockedRef.current = false;
+    if (!conversationId) return;
     if (opening?.conversationId === conversationId) {
       // a chat just made has no history to load; the timer survives a repeated effect
-      setLoading(false);
       const timer = window.setTimeout(() => {
         const first = opening;
         opening = null;
@@ -89,12 +91,13 @@ export function ChatPage() {
     }
     let cancelled = false;
     setLoading(true);
+    blockedRef.current = true;
     (async () => {
       try {
         const rows = await listMessages(conversationId);
         if (!cancelled) {
           setMessages(rows);
-          setLoadError(null);
+          blockedRef.current = false;
         }
       } catch (err) {
         if (cancelled) return;
@@ -106,8 +109,7 @@ export function ChatPage() {
           navigate("/app");
           return;
         }
-        const message = err instanceof Error ? err.message : "Request failed";
-        setLoadError(message);
+        setLoadError(errorMessage(err, t));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -132,7 +134,7 @@ export function ChatPage() {
         navigate("/");
         return false;
       }
-      setCreateError(err instanceof Error ? err.message : "Request failed");
+      setCreateError(errorMessage(err, t));
       return false;
     } finally {
       setCreating(false);
@@ -145,7 +147,7 @@ export function ChatPage() {
     replaces?: string,
   ) {
     const trimmed = content.trim();
-    if (!trimmed || !conversationId || sendingRef.current || loading || loadError) return;
+    if (!trimmed || !conversationId || sendingRef.current || blockedRef.current) return;
     const requestConversation = conversationId;
     const ticket = flight.current + 1;
     flight.current = ticket;
@@ -163,6 +165,7 @@ export function ChatPage() {
         content: trimmed,
         citations: [],
         attachment: attached?.name,
+        replaces,
       },
       { id: assistantId, role: "assistant", content: "", citations: [] },
     ]);
@@ -181,19 +184,24 @@ export function ChatPage() {
       );
     }
 
+    function markQuestion(change: Partial<UiMessage>) {
+      if (!stillHere()) return;
+      setMessages((prev) =>
+        prev.map((row) => (row.id === `pending-user-${stamp}` ? { ...row, ...change } : row)),
+      );
+    }
+
+    // a failed edit leaves the chat on the server as it was before
+    function keepEdited() {
+      if (replaces) markQuestion({ storedId: replaces });
+    }
+
     try {
       await streamMessage(
         requestConversation,
         trimmed,
         {
-          onQuestion: (id) => {
-            if (!stillHere()) return;
-            setMessages((prev) =>
-              prev.map((row) =>
-                row.id === `pending-user-${stamp}` ? { ...row, storedId: id } : row,
-              ),
-            );
-          },
+          onQuestion: (id) => markQuestion({ storedId: id }),
           onToken: (text) => {
             if (!stillHere()) return;
             setMessages((prev) =>
@@ -212,9 +220,12 @@ export function ChatPage() {
             replaceAssistant(answer);
           },
           onError: (code, message) => {
+            keepEdited();
             if (code === "quota_user" || code === "quota_global") {
               replaceAssistant(t("quota"), "quota");
-            } else replaceAssistant(message, "error");
+            } else if (code === "network") replaceAssistant(t("apiDown"), "error");
+            else if (code === "upstream") replaceAssistant(t("upstream"), "error");
+            else replaceAssistant(message || t("upstream"), "error");
           },
         },
         lang,
@@ -232,7 +243,11 @@ export function ChatPage() {
         navigate("/");
         return;
       }
-      replaceAssistant(err instanceof Error ? err.message : "API unreachable", "error");
+      // the question to replace is gone: asking again must not name it
+      if (err instanceof ApiError && err.status === 404) {
+        markQuestion({ replaces: undefined, storedId: undefined });
+      } else keepEdited();
+      replaceAssistant(errorMessage(err, t), "error");
     } finally {
       // the server names a new chat from its first question
       window.dispatchEvent(new Event(CHATS_CHANGED));
@@ -245,9 +260,13 @@ export function ChatPage() {
   }
 
   function retry(question: string) {
+    const failed = messages[messages.length - 2];
+    const last = messages[messages.length - 1];
+    // an answer saved empty is replaced together with its question
+    const saved = last && !last.notice && !last.content ? failed && storedIdOf(failed) : undefined;
     // drop the failed pair; submit adds it again
     setMessages((prev) => prev.slice(0, -2));
-    void submit(question);
+    void submit(question, attachment, failed?.replaces ?? saved);
   }
 
   function edit(id: string, question: string) {
@@ -340,6 +359,8 @@ export function ChatPage() {
           </button>
         ) : null}
         <Composer
+          // a draft belongs to the chat it was typed in
+          key={conversationId}
           disabled={composerBlocked || sending}
           onSubmit={(content) => void submit(content)}
           onStop={sending ? () => abortRef.current?.abort() : undefined}
