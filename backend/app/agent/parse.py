@@ -42,7 +42,9 @@ def clean_answer(text: str) -> str:
 
 def _parse_ids(value: str) -> list[str]:
     pieces = value.translate(_PLAIN_HYPHENS).split(",")
-    return [part for part in (piece.strip(_WRAPPING) for piece in pieces) if part]
+    # some models repeat the "id:" label of the chunk before each id
+    parts = (piece.strip(_WRAPPING).removeprefix("id:").strip(_WRAPPING) for piece in pieces)
+    return [part for part in parts if part]
 
 
 def parse_generation(raw: str) -> tuple[str, list[str], str | None]:

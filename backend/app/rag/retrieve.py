@@ -22,6 +22,7 @@ _EXPIRED_PERMIT = re.compile(
     r"(?=.*\b(?:permesso|permit)\b)(?=.*\b(?:scadut[oa]|expired)\b)", re.IGNORECASE | re.DOTALL
 )
 _EXPIRY_RULE = "espulsione permesso di soggiorno scaduto da più di sessanta giorni"
+_EXPIRY_WORDING = "scaduto da più di sessanta giorni"
 
 _PORTAL_EN = (
     "The indexed official pages do not state this. Start from {portal_name}: {portal_url}"
@@ -72,6 +73,15 @@ def _with_expiry_rule(chunks: list[dict], embedder, rpc) -> list[dict]:
     if not found or any(chunk["id"] == found[0]["id"] for chunk in chunks):
         return chunks
     return (chunks[:1] + found + chunks[1:])[:PASSAGES]
+
+
+def expiry_rule_passage(question: str, chunks: list[dict]) -> dict | None:
+    """The passage stating the sixty-day rule, when the question is about an expired permit."""
+    if not _EXPIRED_PERMIT.match(question):
+        return None
+    return next(
+        (c for c in chunks if _EXPIRY_WORDING in " ".join(c.get("content", "").split())), None
+    )
 
 
 def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") -> list[dict]:

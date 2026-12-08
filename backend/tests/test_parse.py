@@ -137,3 +137,8 @@ def test_clean_answer_removes_source_ids(mark):
 def test_cited_id_with_typographic_hyphens_is_read():
     _answer, ids, _refine = parse_generation(f"Answer.\nCITATIONS: {_ID_B}")
     assert ids == [_ID_B.replace("‑", "-")]
+
+
+def test_ids_written_with_their_label_are_read():
+    _answer, ids, _refine = parse_generation("Text\n**CITATIONS:** id: abc, id: def")
+    assert ids == ["abc", "def"]

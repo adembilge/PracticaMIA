@@ -44,7 +44,7 @@ An answer with its citation cards:
   searched, renamed and deleted.
 - **Accounts and privacy.** Supabase Auth, row level security, and account deletion from the app.
 - **Free-tier friendly.** Embeddings on the Workers AI free allocation, at most two model calls per question, daily quotas per
-  user and overall.
+  user and overall. A second Groq model answers when the first reaches its rate limit.
 
 ## How it works
 
@@ -77,7 +77,7 @@ flowchart LR
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, React Router |
 | API | Python 3.12, FastAPI, server-sent events |
-| Agent | LangGraph, Groq (`openai/gpt-oss-120b`) |
+| Agent | LangGraph, Groq (`openai/gpt-oss-120b`, `gpt-oss-20b` as fallback) |
 | Embeddings | `bge-m3` on Cloudflare Workers AI, 1024 dimensions |
 | Data and auth | Supabase (Postgres, pgvector, Auth, RLS) |
 | Ingest | httpx, trafilatura, pypdf |

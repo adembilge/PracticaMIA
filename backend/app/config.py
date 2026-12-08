@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     supabase_service_role_key: str = ""
     supabase_anon_key: str = ""
     llm_model: str = "openai/gpt-oss-120b"
+    llm_fallback_model: str = "openai/gpt-oss-20b"
     cloudflare_account_id: str = ""
     cloudflare_api_token: str = ""
     user_daily_limit: int = 15
