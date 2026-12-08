@@ -462,6 +462,9 @@
   }
 }
 
+.google-btn {
+  margin-bottom: var(--s5);
+}
 .guest-auth {
   display: grid;
   gap: var(--s2);

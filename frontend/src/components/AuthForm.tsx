@@ -1,3 +1,4 @@
+import { GoogleButton } from "./GoogleButton";
 import { LoginForm } from "./LoginForm";
 import { RegisterForm } from "./RegisterForm";
 
@@ -5,9 +6,14 @@ import { RegisterForm } from "./RegisterForm";
 export type AuthMode = "signIn" | "createAccount";
 
 export function AuthForm({ mode, onMode }: { mode: AuthMode; onMode: (mode: AuthMode) => void }) {
-  return mode === "signIn" ? (
-    <LoginForm onSignUp={() => onMode("createAccount")} />
-  ) : (
-    <RegisterForm onSignIn={() => onMode("signIn")} />
+  return (
+    <>
+      <GoogleButton />
+      {mode === "signIn" ? (
+        <LoginForm onSignUp={() => onMode("createAccount")} />
+      ) : (
+        <RegisterForm onSignIn={() => onMode("signIn")} />
+      )}
+    </>
   );
 }

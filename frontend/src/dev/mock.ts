@@ -226,6 +226,11 @@ export function installMock(): void {
       await wait(500);
       return { error: password.length < 6 ? { code: "weak_password" } : null };
     },
+    signInWithOAuth: async () => {
+      await wait(500);
+      set(demo);
+      return { error: null };
+    },
     signOut: async () => {
       set(null);
       return { error: null };
@@ -233,6 +238,9 @@ export function installMock(): void {
   });
 
   const real = window.fetch.bind(window);
-  window.fetch = (input, init) =>
-    typeof input === "string" && input.startsWith("/api/") ? api(input, init) : real(input, init);
+  window.fetch = async (input, init) => {
+    if (typeof input !== "string") return real(input, init);
+    if (input.endsWith("/auth/v1/settings")) return json({ external: { google: true } });
+    return input.startsWith("/api/") ? api(input, init) : real(input, init);
+  };
 }
