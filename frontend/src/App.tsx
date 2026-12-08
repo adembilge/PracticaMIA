@@ -25,6 +25,13 @@ function ScrollToTop() {
   return null;
 }
 
+/** The chat for a visitor, except on arrival from a dead link: the sign-in page says why. */
+function Landing() {
+  // only the entry the page was opened on has the "default" key
+  const { key } = useLocation();
+  return openedFromDeadLink && key === "default" ? <Navigate to="/login" replace /> : <GuestPage />;
+}
+
 export function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
@@ -66,18 +73,7 @@ export function App() {
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
-          <Route
-            path="/"
-            element={
-              session ? (
-                <Navigate to="/app" replace />
-              ) : openedFromDeadLink ? (
-                <Navigate to="/login" replace />
-              ) : (
-                <GuestPage />
-              )
-            }
-          />
+          <Route path="/" element={session ? <Navigate to="/app" replace /> : <Landing />} />
           <Route path="/login" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot" element={<ForgotPage />} />
