@@ -5,7 +5,6 @@ import { I18nProvider } from "./lib/i18n";
 import { openedFromDeadLink, openedFromRecovery, supabase } from "./lib/supabase";
 import { GuestPage } from "./pages/GuestPage";
 import { LoginPage } from "./pages/LoginPage";
-import { RegisterPage } from "./pages/RegisterPage";
 import { ForgotPage } from "./pages/ForgotPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { Shell } from "./components/Shell";
@@ -75,7 +74,7 @@ export function App() {
         <Routes>
           <Route path="/" element={session ? <Navigate to="/app" replace /> : <Landing />} />
           <Route path="/login" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<Navigate to="/" replace />} />
           <Route path="/forgot" element={<ForgotPage />} />
           {session ? (
             // signed in, the privacy page keeps the sidebar beside it

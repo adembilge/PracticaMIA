@@ -117,8 +117,14 @@
   margin-top: var(--s6);
   font-size: var(--fs-meta);
 }
-.form-links a {
+.form-links a,
+.form-links button {
   padding: var(--s2) 0;
+}
+.form-links button {
+  border: 0;
+  background: none;
+  text-decoration: underline;
 }
 .lead {
   margin-bottom: var(--s5);
@@ -454,6 +460,11 @@
   .side-nav button:hover {
     background: var(--folder-hi);
   }
+}
+
+.guest-auth {
+  display: grid;
+  gap: var(--s2);
 }
 
 .main {

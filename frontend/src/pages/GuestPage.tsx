@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { AuthForm, type AuthMode } from "../components/AuthForm";
 import { Composer } from "../components/Composer";
+import { GuestSidebar } from "../components/GuestSidebar";
 import { Icon } from "../components/Icons";
-import { LoginForm } from "../components/LoginForm";
-import { PlainFrame } from "../components/PublicFrame";
 import { QuestionPicker } from "../components/QuestionPicker";
-import { TransitionLink } from "../components/TransitionLink";
+import { Shell } from "../components/Shell";
 import { useI18n } from "../lib/i18n";
 import { pendingQuestion } from "../lib/pending";
 import { useTitle } from "../lib/title";
@@ -12,27 +12,21 @@ import { useTitle } from "../lib/title";
 /** The counter as a visitor sees it: asking anything opens the sign-in dialog. */
 export function GuestPage() {
   const { t } = useI18n();
-  const [asked, setAsked] = useState(false);
+  const [auth, setAuth] = useState<AuthMode | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useTitle(t("newChat"));
 
   function signIn(question?: string) {
     if (question) pendingQuestion.keep(question);
-    setAsked(true);
+    setAuth("signIn");
   }
 
   useEffect(() => {
-    if (asked) dialog.current?.showModal();
-  }, [asked]);
+    if (auth && !dialog.current?.open) dialog.current?.showModal();
+  }, [auth]);
 
   return (
-    <PlainFrame
-      action={
-        <button type="button" className="btn-ghost btn-small" onClick={() => signIn()}>
-          {t("signIn")}
-        </button>
-      }
-    >
+    <Shell sidebar={(props) => <GuestSidebar {...props} onAuth={setAuth} />}>
       <section className="counter">
         <h1>{t("emptyChat")}</h1>
         <p className="topic-hint">{t("guestHint")}</p>
@@ -48,11 +42,10 @@ export function GuestPage() {
         />
         <QuestionPicker disabled={false} ask={signIn} />
         <p className="disclaimer">{t("disclaimer")}</p>
-        <TransitionLink to="/privacy">{t("privacy")}</TransitionLink>
       </section>
-      <dialog ref={dialog} className="slip" onClose={() => setAsked(false)}>
+      <dialog ref={dialog} className="slip" onClose={() => setAuth(null)}>
         <div className="slip-head">
-          <h2>{t("signIn")}</h2>
+          <h2>{t(auth ?? "signIn")}</h2>
           <button
             type="button"
             className="icon-btn"
@@ -63,8 +56,8 @@ export function GuestPage() {
           </button>
         </div>
         {/* mounted only while open, so the captcha loads when it is needed */}
-        {asked ? <LoginForm /> : null}
+        {auth ? <AuthForm mode={auth} onMode={setAuth} /> : null}
       </dialog>
-    </PlainFrame>
+    </Shell>
   );
 }
