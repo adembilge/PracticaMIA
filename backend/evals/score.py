@@ -19,6 +19,27 @@ def from_host(url: str, host: str, topic: str) -> bool:
     return any(wanted and name.endswith(wanted.lower()) for wanted in (host, portal))
 
 
+# the ways an answer says that the sources do not hold it, as the prompt asks it to
+_DECLINED = re.compile(
+    r"\b(?:pages?|sources?)\b[^.\n]{0,40}?\b(?:do(?:es)? not|do(?:es)?n[’\']t)\b"
+    r"|\b(?:pagine|pagina|fonti)\b[^.\n]{0,40}?\bnon\b",
+    re.IGNORECASE,
+)
+
+
+def on_page(chunk: dict, pages: list[str]) -> bool:
+    """A page is part of an address; "|Art. 9" narrows a whole law to one article."""
+    for page in pages:
+        url, _, heading = page.partition("|")
+        if url in (chunk.get("url") or "") and heading in ("", chunk.get("heading")):
+            return True
+    return False
+
+
+def _first_place(chunks: list[dict], wanted) -> int | None:
+    return next((place for place, chunk in enumerate(chunks, 1) if wanted(chunk)), None)
+
+
 def _holds(text: str, wordings: list[str]) -> bool:
     """True when any of the ways the sources word the answer is in the text."""
     text = " ".join(text.split()).casefold()
@@ -30,13 +51,8 @@ def score_search(case: dict, embedder, profiles: list[dict], rpc) -> dict:
     language, uncertain = detect_language(question)
     topic = route_topic(embedder.embed_query(question), profiles)
     chunks = retrieve_chunks(question, topic, embedder, rpc)
-    rank = next(
-        (
-            place
-            for place, chunk in enumerate(chunks, 1)
-            if from_host(chunk.get("url", ""), case["host"], case["topic"])
-        ),
-        None,
+    rank = _first_place(
+        chunks, lambda chunk: from_host(chunk.get("url", ""), case["host"], case["topic"])
     )
     result = {
         "language": language == case["language"] and not uncertain,
@@ -45,25 +61,47 @@ def score_search(case: dict, embedder, profiles: list[dict], rpc) -> dict:
         "rank": rank,
         "other_topics": sum(chunk.get("topic") != case["topic"] for chunk in chunks),
     }
+    if case.get("pages"):
+        result["page"] = _first_place(chunks, lambda chunk: on_page(chunk, case["pages"]))
     if case.get("expect"):
         # whether the passages given to the model hold the answer at all
         result["fact"] = any(_holds(chunk.get("content", ""), case["expect"]) for chunk in chunks)
     return result
 
 
-def score_answer(case: dict, embedder, profiles: list[dict], rpc, complete) -> dict:
+def _ask(question: str, embedder, profiles, rpc, complete) -> tuple[str, list[dict]]:
     answer, citations = "", []
-    for kind, payload in stream_grounded_answer(
-        case["question"], [], embedder, complete, profiles, rpc
-    ):
+    for kind, payload in stream_grounded_answer(question, [], embedder, complete, profiles, rpc):
         if kind == "result":
             answer, citations = payload["answer"], payload["citations"]
+    return answer, citations
+
+
+def score_answer(case: dict, embedder, profiles: list[dict], rpc, complete) -> dict:
+    answer, citations = _ask(case["question"], embedder, profiles, rpc, complete)
+
+    def expected(item: dict) -> bool:
+        if case.get("pages"):
+            return on_page(item, case["pages"])
+        return from_host(item["url"], case["host"], case["topic"])
+
     return {
-        "cited": any(
-            item["chunk_id"] and from_host(item["url"], case["host"], case["topic"])
-            for item in citations
-        ),
+        "cited": any(item["chunk_id"] and expected(item) for item in citations),
         "leak": bool(_LEAK.search(answer)),
+        "answer": answer,
+    }
+
+
+def score_unanswerable(case: dict, embedder, profiles: list[dict], rpc, complete) -> dict:
+    """For a question the sources cannot answer: whether the reader is told so."""
+    language, uncertain = detect_language(case["question"])
+    answer, citations = _ask(case["question"], embedder, profiles, rpc, complete)
+    # the reply made without the model, whose address is meant to be there
+    portal_only = [item["chunk_id"] for item in citations] == [""]
+    return {
+        "language": language == case["language"] and not uncertain,
+        "declined": bool(_DECLINED.search(answer)),
+        "leak": not portal_only and bool(_LEAK.search(answer)),
         "answer": answer,
     }
 
@@ -71,8 +109,10 @@ def score_answer(case: dict, embedder, profiles: list[dict], rpc, complete) -> d
 def passed(result: dict) -> bool:
     return bool(
         result["language"]
-        and result["topic"]
-        and result["rank"]
+        and result.get("topic", True)
+        and result.get("rank", True)
+        and result.get("page", True)
+        and result.get("declined", True)
         and result.get("fact", True)
         and result.get("cited", True)
         and not result.get("leak", False)
@@ -84,17 +124,22 @@ def summary(results: list[dict]) -> list[tuple[str, str]]:
         values = [result[key] for result in results if key in result]
         return f"{sum(good(value) for value in values)}/{len(values)}"
 
-    rows = [
-        ("Passed", f"{sum(passed(result) for result in results)}/{len(results)}"),
-        ("Right subject", share("topic")),
-        ("Expected source found", share("rank")),
-        ("Expected source first", share("rank", lambda rank: rank == 1)),
+    rows = [("Passed", f"{sum(passed(result) for result in results)}/{len(results)}")]
+    checks = [
+        ("Right subject", "topic", bool),
+        ("Expected source found", "rank", bool),
+        ("Expected source first", "rank", lambda rank: rank == 1),
+        ("Expected page found", "page", bool),
+        ("Passages hold the answer", "fact", bool),
+        ("Expected page cited", "cited", bool),
+        ("Says it does not know", "declined", bool),
+        ("Answers free of ids and links", "leak", lambda leak: not leak),
     ]
-    if any("fact" in result for result in results):
-        rows.append(("Passages hold the answer", share("fact")))
-    if any("cited" in result for result in results):
-        rows.append(("Expected source cited", share("cited")))
-        rows.append(("Answers free of ids and links", share("leak", lambda leak: not leak)))
+    rows += [
+        (name, share(key, good))
+        for name, key, good in checks
+        if any(key in result for result in results)
+    ]
     return rows
 
 

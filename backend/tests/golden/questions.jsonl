@@ -1,25 +1,25 @@
-{"question":"How do I renew a residence permit?","language":"en","topic":"immigrazione","host":"poliziadistato.it"}
-{"question":"Entro quanti giorni va chiesto il permesso dopo l'ingresso?","language":"it","topic":"immigrazione","host":"poliziadistato.it","expect":["8 giorni lavorativi","otto giorni lavorativi"]}
-{"question":"Come cambio residenza in un altro comune?","language":"it","topic":"anagrafe","host":"anagrafenazionale.interno.it"}
-{"question":"What documents are needed for residency registration as a non-EU citizen?","language":"en","topic":"anagrafe","host":"interno.gov.it"}
-{"question":"How do I apply for Italian citizenship by residence?","language":"en","topic":"cittadinanza","host":"interno.gov.it"}
-{"question":"Qual è il contributo per la domanda di cittadinanza?","language":"it","topic":"cittadinanza","host":"interno.gov.it","expect":["euro 250","250 euro","250,00","€ 250","€250"]}
-{"question":"How do I get SPID?","language":"en","topic":"identita_digitale","host":"spid.gov.it"}
-{"question":"Come funziona l'autocertificazione?","language":"it","topic":"anagrafe","host":"normattiva.it","expect":["dichiarazioni sostitutive"]}
-{"question":"Come chiedo il codice fiscale?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it"}
-{"question":"What is NASpI?","language":"en","topic":"lavoro_previdenza","host":"inps.it","expect":["perduto involontariamente","perso involontariamente","disoccupazione involontaria"]}
-{"question":"Come mi iscrivo al servizio sanitario nazionale?","language":"it","topic":"sanita","host":"sanita.finanze.it","expect":["ASL"]}
-{"question":"Come registro un contratto di locazione?","language":"it","topic":"casa","host":"agenziaentrate.gov.it"}
-{"question":"How do I convert a foreign driving licence?","language":"en","topic":"mobilita","host":"mit.gov.it","expect":["un anno"]}
-{"question":"Come apro una partita IVA?","language":"it","topic":"impresa","host":"registroimprese.it"}
-{"question":"Come chiedo il riconoscimento di un titolo di studio estero?","language":"it","topic":"istruzione","host":"cimea.it"}
-{"question":"Quali sono i requisiti per l'assegno unico per i figli?","language":"it","topic":"famiglia","host":"inps.it","expect":["21 anni"]}
-{"question":"Come si iscrive uno studente straniero all'università in Italia?","language":"it","topic":"istruzione","host":"universitaly.it"}
-{"question":"Come iscrivo mio figlio alla scuola primaria?","language":"it","topic":"istruzione","host":"unica.istruzione.gov.it"}
-{"question":"Come richiedo il certificato del casellario giudiziale?","language":"it","topic":"giustizia","host":"giustizia.it"}
-{"question":"Dopo quanti anni di residenza uno straniero può chiedere la cittadinanza?","language":"it","topic":"cittadinanza","host":"normattiva.it","expect":["dieci anni","10 anni"]}
-{"question":"Posso lavorare mentre aspetto il rinnovo del permesso di soggiorno?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente attività lavorativa"]}
-{"question":"Can I keep working while my residence permit is being renewed?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente attività lavorativa"]}
-{"question":"How much does it cost to renew a residence permit?","language":"en","topic":"immigrazione","host":"poliziadistato.it","expect":["40,00 per i permessi"]}
-{"question":"Mi è scaduto il permesso di soggiorno da un mese, cosa faccio?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["scaduto da più di sessanta giorni"]}
-{"question":"I have a student residence permit. How many hours can I work?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["1.040 ore"]}
+{"question":"How do I renew a residence permit?","language":"en","topic":"immigrazione","host":"poliziadistato.it","pages":["poliziadistato.it/articolo/225","decreto:1999-08-31;394|Art. 13"]}
+{"question":"Entro quanti giorni va chiesto il permesso dopo l'ingresso?","language":"it","topic":"immigrazione","host":"poliziadistato.it","expect":["8 giorni lavorativi","otto giorni lavorativi"],"pages":["poliziadistato.it/articolo/225","decreto.legislativo:1998-07-25;286|Art. 5"]}
+{"question":"Come cambio residenza in un altro comune?","language":"it","topic":"anagrafe","host":"anagrafenazionale.interno.it","pages":["area-cittadino/cambio-di-residenza","decreto:1989-05-30;223|Art. 13"]}
+{"question":"What documents are needed for residency registration as a non-EU citizen?","language":"en","topic":"anagrafe","host":"interno.gov.it","pages":["decreto:1989-05-30;223|Art. 14"]}
+{"question":"How do I apply for Italian citizenship by residence?","language":"en","topic":"cittadinanza","host":"interno.gov.it","pages":["cittadinanza-invia-la-tua-domanda","concessione-della-cittadinanza-italiana-residenza","legge:1992-02-05;91|Art. 9"]}
+{"question":"Qual è il contributo per la domanda di cittadinanza?","language":"it","topic":"cittadinanza","host":"interno.gov.it","expect":["euro 250","250 euro","250,00","€ 250","€250"],"pages":["cittadinanza-invia-la-tua-domanda","legge:1992-02-05;91|Art. 9-bis"]}
+{"question":"How do I get SPID?","language":"en","topic":"identita_digitale","host":"spid.gov.it","pages":["come-attivare-spid","how-to-activate-spid"]}
+{"question":"Come funziona l'autocertificazione?","language":"it","topic":"anagrafe","host":"normattiva.it","expect":["dichiarazioni sostitutive"],"pages":["area-cittadino/autocertificazione","decreto:2000-12-28;445|Art. 46"]}
+{"question":"Come chiedo il codice fiscale?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it","pages":["Folder_CodiceFiscaleStranieri"]}
+{"question":"What is NASpI?","language":"en","topic":"lavoro_previdenza","host":"inps.it","expect":["perduto involontariamente","perso involontariamente","disoccupazione involontaria"],"pages":["/dossier/la-naspi/"]}
+{"question":"Come mi iscrivo al servizio sanitario nazionale?","language":"it","topic":"sanita","host":"sanita.finanze.it","expect":["ASL"],"pages":["decreto.legislativo:1998-07-25;286|Art. 34","decreto:1999-08-31;394|Art. 42"]}
+{"question":"Come registro un contratto di locazione?","language":"it","topic":"casa","host":"agenziaentrate.gov.it","pages":["contratto-di-locazione-regime-ordinario","registrazione-di-un-nuovo-contratto"]}
+{"question":"How do I convert a foreign driving licence?","language":"en","topic":"mobilita","host":"mit.gov.it","expect":["un anno"],"pages":["conversione-patente-estera"]}
+{"question":"Come apro una partita IVA?","language":"it","topic":"impresa","host":"registroimprese.it","pages":["registroimprese.it/impresa-individuale","Articol1+35"]}
+{"question":"Come chiedo il riconoscimento di un titolo di studio estero?","language":"it","topic":"istruzione","host":"cimea.it","pages":["pagina-riconoscimento-non-accademico","pagina-riconoscimento-accademico"]}
+{"question":"Quali sono i requisiti per l'assegno unico per i figli?","language":"it","topic":"famiglia","host":"inps.it","expect":["21 anni"],"pages":["assegno-unico-e-universale-per-i-figli-a-carico"]}
+{"question":"Come si iscrive uno studente straniero all'università in Italia?","language":"it","topic":"istruzione","host":"universitaly.it","pages":["universitaly.it/studenti-stranieri","decreto:1999-08-31;394|Art. 46"]}
+{"question":"Come iscrivo mio figlio alla scuola primaria?","language":"it","topic":"istruzione","host":"unica.istruzione.gov.it","pages":["/orientamento/iscrizioni","Guida-alle-Iscrizioni"]}
+{"question":"Come richiedo il certificato del casellario giudiziale?","language":"it","topic":"giustizia","host":"giustizia.it","pages":["come_fare_per_certificato_casellario_giudiziale_persone_fisiche"]}
+{"question":"Dopo quanti anni di residenza uno straniero può chiedere la cittadinanza?","language":"it","topic":"cittadinanza","host":"normattiva.it","expect":["dieci anni","10 anni"],"pages":["concessione-della-cittadinanza-italiana-residenza","legge:1992-02-05;91|Art. 9"]}
+{"question":"Posso lavorare mentre aspetto il rinnovo del permesso di soggiorno?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente attività lavorativa"],"pages":["poliziadistato.it/articolo/225","decreto.legislativo:1998-07-25;286|Art. 5"]}
+{"question":"Can I keep working while my residence permit is being renewed?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["svolgere temporaneamente attività lavorativa"],"pages":["poliziadistato.it/articolo/225","decreto.legislativo:1998-07-25;286|Art. 5"]}
+{"question":"How much does it cost to renew a residence permit?","language":"en","topic":"immigrazione","host":"poliziadistato.it","expect":["40,00 per i permessi"],"pages":["poliziadistato.it/articolo/225"]}
+{"question":"Mi è scaduto il permesso di soggiorno da un mese, cosa faccio?","language":"it","topic":"immigrazione","host":"normattiva.it","expect":["scaduto da più di sessanta giorni"],"pages":["decreto.legislativo:1998-07-25;286|Art. 13"]}
+{"question":"I have a student residence permit. How many hours can I work?","language":"en","topic":"immigrazione","host":"normattiva.it","expect":["1.040 ore"],"pages":["decreto:1999-08-31;394|Art. 14"]}

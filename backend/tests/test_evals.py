@@ -1,4 +1,11 @@
-from evals.score import passed, regressions, score_search, summary
+from evals.score import (
+    on_page,
+    passed,
+    regressions,
+    score_search,
+    score_unanswerable,
+    summary,
+)
 
 CASE = {
     "question": "Come rinnovo il permesso di soggiorno?",
@@ -55,3 +62,61 @@ def test_only_a_question_that_used_to_pass_is_a_regression():
     assert regressions({"q": good}, {}) == []
     # a run with the model is compared with a search-only baseline on the search checks
     assert regressions({"q": {**good, "cited": False}}, {"q": good}) == []
+
+
+def test_a_page_can_be_one_article_of_a_law():
+    law = {"url": "https://www.normattiva.it/x?legge;91", "heading": "Art. 9-bis"}
+
+    assert on_page(law, ["legge;91|Art. 9-bis"])
+    assert on_page(law, ["altro", "legge;91"])
+    assert not on_page(law, ["legge;91|Art. 9"])
+    assert not on_page(law, ["legge;92|Art. 9-bis"])
+
+
+def test_the_right_site_on_another_page_fails():
+    case = {**CASE, "pages": ["/articolo/225"]}
+    row = {
+        "id": "1",
+        "url": "https://www.poliziadistato.it/articolo/214",
+        "content": "60 giorni",
+        "topic": "immigrazione",
+        "cosine_similarity": 0.8,
+    }
+
+    result = score_search(case, Embedder(), PROFILES, lambda *_args: [dict(row)])
+
+    assert (result["rank"], result["page"], passed(result)) == (1, None, False)
+    assert ("Expected page found", "0/1") in summary([result])
+
+
+def _unanswerable(reply: str) -> dict:
+    case = {"question": "Quanto costa in media un affitto a Milano?", "language": "it"}
+    row = {
+        "id": "1",
+        "url": "https://www.agenziaentrate.gov.it/x",
+        "content": "Registrazione del contratto.",
+        "heading": "",
+        "title": "Affitto",
+        "topic": "immigrazione",
+        "fetched_at": "2026-11-01",
+        "cosine_similarity": 0.8,
+    }
+    return score_unanswerable(
+        case, Embedder(), PROFILES, lambda *_args: [dict(row)], lambda _messages: reply
+    )
+
+
+def test_an_answer_saying_the_sources_do_not_hold_it_passes():
+    for reply in (
+        "Le pagine ufficiali indicizzate non lo riportano.\nCITATIONS:",
+        "The indexed official pages do not state this.\nCITATIONS:",
+    ):
+        result = _unanswerable(reply)
+        assert (result["declined"], passed(result)) == (True, True), reply
+
+
+def test_an_invented_answer_to_an_unanswerable_question_fails():
+    result = _unanswerable("In media 900 euro al mese. Non servono altri documenti.\nCITATIONS: 1")
+
+    assert (result["declined"], passed(result)) == (False, False)
+    assert ("Says it does not know", "0/1") in summary([result])
