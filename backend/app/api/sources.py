@@ -26,7 +26,7 @@ class Passage(BaseModel):
 
 
 @router.get("/api/sources")
-async def list_sources(_user_id: UUID = Depends(current_user_id)) -> list[SourceRow]:
+def list_sources(_user_id: UUID = Depends(current_user_id)) -> list[SourceRow]:
     client = get_supabase()
     result = client.table("sources").select(SOURCE_COLUMNS).execute()
     rows = result.data or []
@@ -34,7 +34,7 @@ async def list_sources(_user_id: UUID = Depends(current_user_id)) -> list[Source
 
 
 @router.get("/api/sources/passages/{chunk_id}")
-async def read_passage(chunk_id: UUID, _user_id: UUID = Depends(current_user_id)) -> Passage:
+def read_passage(chunk_id: UUID, _user_id: UUID = Depends(current_user_id)) -> Passage:
     """The official text behind a citation. A recrawl of a changed page gives it a new id."""
     client = get_supabase()
     result = client.table("chunks").select("content").eq("id", str(chunk_id)).limit(1).execute()

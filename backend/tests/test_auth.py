@@ -47,8 +47,8 @@ def test_missing_header_is_401():
     application.add_exception_handler(HTTPException, http_exception_handler)
 
     @application.get("/who")
-    async def who():
-        return {"id": str(await current_user_id(authorization=None))}
+    def who():
+        return {"id": str(current_user_id(authorization=None))}
 
     response = TestClient(application).get("/who")
     assert response.status_code == 401

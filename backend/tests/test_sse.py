@@ -410,7 +410,7 @@ def test_unsupported_language_skips_model_and_still_increments(monkeypatch):
 
     monkeypatch.setattr(
         "app.agent.graph.detect_language",
-        lambda _text: ("en", True),
+        lambda _text, _fallback=None: ("en", True),
     )
     _install_context(
         monkeypatch,

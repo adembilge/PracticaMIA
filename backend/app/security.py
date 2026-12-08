@@ -1,5 +1,8 @@
 """Response headers and a request size limit, as plain ASGI so streaming is untouched."""
 
+import re
+from uuid import UUID
+
 from app.config import get_settings
 from app.documents import MAX_PDF_BYTES
 
@@ -31,6 +34,22 @@ def _headers() -> list[tuple[bytes, bytes]]:
     ]
 
 
+_SURROGATES = re.compile("[\ud800-\udfff]")
+
+
+def storable(text: str) -> str:
+    """Without the characters Postgres or UTF-8 refuse."""
+    return _SURROGATES.sub("\ufffd", text.replace("\x00", ""))
+
+
+def is_uuid(value: str) -> bool:
+    try:
+        UUID(value)
+    except ValueError:
+        return False
+    return True
+
+
 class SecurityMiddleware:
     def __init__(self, app) -> None:
         self.app = app
@@ -40,8 +59,12 @@ class SecurityMiddleware:
             await self.app(scope, receive, send)
             return
 
+        started = False
+
         async def send_with_headers(message):
+            nonlocal started
             if message["type"] == "http.response.start":
+                started = True
                 message = {**message, "headers": [*message.get("headers", []), *_headers()]}
             await send(message)
 
@@ -55,7 +78,11 @@ class SecurityMiddleware:
             buffered.append(message)
             size += len(message.get("body", b""))
             if size > limit:
-                await _too_large(send_with_headers)
+                await _refuse(
+                    send_with_headers,
+                    413,
+                    b'{"code":"too_large","message":"The request is too large."}',
+                )
                 return
             if message["type"] != "http.request" or not message.get("more_body"):
                 break
@@ -63,15 +90,22 @@ class SecurityMiddleware:
         async def replay():
             return buffered.pop(0) if buffered else await receive()
 
-        await self.app(scope, replay, send_with_headers)
+        try:
+            await self.app(scope, replay, send_with_headers)
+        except Exception:
+            # answered here to keep the headers; raised on so that it is still logged
+            if not started:
+                await _refuse(
+                    send_with_headers, 500, b'{"code":"error","message":"Something went wrong."}'
+                )
+            raise
 
 
-async def _too_large(send) -> None:
-    body = b'{"code":"too_large","message":"The request is too large."}'
+async def _refuse(send, status: int, body: bytes) -> None:
     await send(
         {
             "type": "http.response.start",
-            "status": 413,
+            "status": status,
             "headers": [(b"content-type", b"application/json")],
         }
     )

@@ -284,7 +284,7 @@ def test_document_is_used_but_not_stored(monkeypatch):
     _install_title_path(monkeypatch)
     seen: list[str] = []
 
-    def answer(*args):
+    def answer(*args, **_kwargs):
         seen.append(args[-1])
         yield ("result", {"answer": "Ok.", "citations": []})
 

@@ -1,4 +1,5 @@
 import json
+import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -11,7 +12,8 @@ from app.agent.graph import stream_grounded_answer
 from app.agent.history import trim_history
 from app.answers import stored_answer
 from app.auth import current_user_id
-from app.documents import MAX_DOCUMENT_CHARS
+from app.documents import MAX_DOCUMENT_CHARS, mask_identifiers
+from app.security import is_uuid, storable
 from app.store import Message, get_store
 from app.telemetry import QuestionLog
 
@@ -25,6 +27,7 @@ _QUOTA_CODES = {
 }
 
 router = APIRouter()
+_log = logging.getLogger(__name__)
 
 _MAX_QUESTION_LEN = 8000
 
@@ -158,6 +161,22 @@ def save_turn(*args, **kwargs):
         log.write()
 
 
+def _quietly(what: str, action) -> None:
+    """A step whose failure must not change what the user is told."""
+    try:
+        action()
+    except Exception as exc:
+        _log.warning("%s failed: %s", what, type(exc).__name__)
+
+
+def _checked_answer(content: str):
+    try:
+        return stored_answer(content)
+    except Exception as exc:
+        _log.warning("stored answer failed: %s", type(exc).__name__)
+        return None
+
+
 def _turn(
     log: QuestionLog,
     user_id: UUID,
@@ -168,57 +187,63 @@ def _turn(
     document: str = "",
     replaces: str | None = None,
 ):
-    store = get_store()
-    prior = store.list_messages(conversation_id)
-    named = conv["title"] != "New chat"
-    removed: list[str] = []
-    if replaces is not None:
-        start = next((i for i, row in enumerate(prior) if row["id"] == replaces), None)
-        if start is not None:
-            # a chat still named after its first question takes the new wording
-            if start == 0 and conv["title"] == _title_from_question(prior[0]["content"]):
-                named = False
-            removed = [row["id"] for row in prior[start:]]
-            prior = prior[:start]
-    # A retry asks the question that failed again: it is already stored.
-    retry = bool(prior) and prior[-1]["role"] == "user" and prior[-1]["content"] == content
-    if retry:
-        stored = prior[-1]
-        prior = prior[:-1]
-
-    # A checked answer costs no model call. A follow-up or a document changes what is asked.
-    ready = None if prior or document else stored_answer(content)
+    store = None
     day = quota_mod.rome_today()
-    if ready is None:
-        decision = quota_mod.reserve_quota(
-            user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
-        )
-        if not decision["allowed"]:
-            code = _QUOTA_CODES.get(decision["reason"], "quota_global")
-            log.outcome = code
-            yield sse(
-                "error",
-                {"code": code, "message": quota_denial_message(accept_language)},
-            )
-            return
-
-    if removed:
-        store.delete_messages(conversation_id, removed)
-    history = trim_history(
-        [{"role": row["role"], "content": row["content"]} for row in prior]
-    )
-    if not retry:
-        stored = store.insert_message(conversation_id, "user", content, [])
-    # the page needs this id to replace the question later
-    yield sse("question", {"id": stored["id"]})
-    answer = ""
-    citations: list[dict] = []
+    reserved = False
+    removed: list[str] = []
+    new_question: str | None = None
     try:
+        store = get_store()
+        prior = store.list_messages(conversation_id)
+        rename = conv["title"] == "New chat" and all(row["role"] != "assistant" for row in prior)
+        if replaces is not None:
+            start = next((i for i, row in enumerate(prior) if row["id"] == replaces), None)
+            if start is not None:
+                # a chat still named after its first question takes the new wording
+                if start == 0 and conv["title"] == _title_from_question(prior[0]["content"]):
+                    rename = True
+                removed = [row["id"] for row in prior[start:]]
+                prior = prior[:start]
+        # A retry asks the question that failed again: it is already stored.
+        retry = bool(prior) and prior[-1]["role"] == "user" and prior[-1]["content"] == content
+        if retry:
+            stored = prior[-1]
+            prior = prior[:-1]
+        first_question = next((row["content"] for row in prior if row["role"] == "user"), content)
+
+        # A checked answer costs no model call. A follow-up or a document changes what is asked.
+        ready = None if prior or document else _checked_answer(content)
+        if ready is None:
+            decision = quota_mod.reserve_quota(
+                user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
+            )
+            if not decision["allowed"]:
+                code = _QUOTA_CODES.get(decision["reason"])
+                log.outcome = code or "upstream"
+                message = quota_denial_message(accept_language) if code else _UPSTREAM
+                yield sse("error", {"code": code or "upstream", "message": message})
+                return
+            reserved = True
+
+        history = trim_history(
+            [{"role": row["role"], "content": row["content"]} for row in prior]
+        )
+        if not retry:
+            stored = store.insert_message(conversation_id, "user", content, [])
+            new_question = stored["id"]
+        # the page needs this id to replace the question later
+        yield sse("question", {"id": stored["id"]})
+
+        answer = ""
+        citations: list[dict] = []
         if ready:
             answer, citations = ready[0], _jsonable_citations(ready[1])
             yield sse("token", {"text": answer})
         else:
             context = build_turn_context()
+            asked_in = None
+            if accept_language:
+                asked_in = "it" if accept_language.strip().lower().startswith("it") else "en"
             for kind, payload in stream_grounded_answer(
                 content,
                 history,
@@ -227,24 +252,35 @@ def _turn(
                 context["profiles"],
                 context["rpc"],
                 document,
+                ui_language=asked_in,
             ):
                 if kind == "token":
                     yield sse("token", {"text": payload})
                 elif kind == "result":
                     answer = payload["answer"]
                     citations = _jsonable_citations(payload["citations"])
+        message = store.insert_message(conversation_id, "assistant", answer, citations)
+    # A client that disconnects raises GeneratorExit, which passes: the model call is spent.
     except Exception as exc:
         log.failed(exc)
-        # A client that disconnects is still charged: the model call has already been spent.
-        quota_mod.release_quota(
-            user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
-        )
+        if reserved:
+            _quietly(
+                "quota release",
+                lambda: quota_mod.release_quota(
+                    user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
+                ),
+            )
+        # a failed edit leaves the chat as it was, so the new wording goes
+        if removed and new_question:
+            _quietly("cleanup", lambda: store.delete_messages(conversation_id, [new_question]))
         yield sse("error", {"code": "upstream", "message": _UPSTREAM})
         return
 
-    message = store.insert_message(conversation_id, "assistant", answer, citations)
-    title = None if named else _title_from_question(content)
-    store.touch(conversation_id, title)
+    # only now that the new answer is saved do the replaced messages go
+    if removed:
+        _quietly("delete", lambda: store.delete_messages(conversation_id, removed))
+    title = _title_from_question(first_question) if rename else None
+    _quietly("touch", lambda: store.touch(conversation_id, title))
     # kept apart, so stored answers do not flatter the response times
     log.outcome = "stored" if ready else "answered"
     yield sse("citations", {"citations": citations})
@@ -252,10 +288,12 @@ def _turn(
 
 
 @router.get("/api/conversations/{conversation_id}/messages")
-async def list_conversation_messages(
+def list_conversation_messages(
     conversation_id: str,
     user_id: UUID = Depends(current_user_id),
 ) -> list[Message]:
+    if not is_uuid(conversation_id):
+        raise _not_found()
     store = get_store()
     if store.get_conversation(str(user_id), conversation_id) is None:
         raise _not_found()
@@ -263,14 +301,20 @@ async def list_conversation_messages(
 
 
 @router.post("/api/conversations/{conversation_id}/messages")
-async def post_conversation_message(
+def post_conversation_message(
     conversation_id: str,
     body: ContentBody,
     request: Request,
     user_id: UUID = Depends(current_user_id),
 ) -> StreamingResponse:
-    validate_content(body.content)
-    validate_document(body.document)
+    content = storable(body.content)
+    document = storable(body.document)
+    validate_content(content)
+    validate_document(document)
+    if not is_uuid(conversation_id):
+        raise _not_found()
+    # masked here too: the page that sends the text is not the only possible sender
+    document = mask_identifiers(document)
     store = get_store()
     conv = store.get_conversation(str(user_id), conversation_id)
     if conv is None:
@@ -287,10 +331,10 @@ async def post_conversation_message(
         save_turn(
             user_id,
             conversation_id,
-            body.content,
+            content,
             request.headers.get("accept-language"),
             conv,
-            body.document,
+            document,
             body.replaces,
         ),
         media_type="text/event-stream",
