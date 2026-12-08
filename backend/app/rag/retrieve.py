@@ -88,7 +88,8 @@ def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") ->
         and row["cosine_similarity"] >= best + _OTHER_TOPIC_MARGIN
     ]
     others = others[: max(_OTHER_TOPIC_PASSAGES, PASSAGES - len(chosen))]
-    return chosen[: PASSAGES - len(others)] + others
+    # second in line, so that they are not the first cut when a document leaves less room
+    return (chosen[:1] + others + chosen[1 : PASSAGES - len(others)])[:PASSAGES]
 
 
 def portal_reply(topic: str, language: Literal["en", "it"]) -> tuple[str, list[dict]]:

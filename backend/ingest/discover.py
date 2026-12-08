@@ -1,9 +1,28 @@
+import re
 from html.parser import HTMLParser
 from urllib.parse import urldefrag, urljoin
 
 from ingest.fetch import FORBIDDEN_URL_SUBSTRING, host_allowed
 from ingest.models import SourceSpec
 from ingest.normattiva import is_act_url
+
+
+# Pages that answer nobody's question but still turn up in a search: site policies, search
+# forms, event and press listings, developer manuals, office lists and half-empty translations.
+_EXCLUDED = re.compile(
+    r"cookie|privacy-policy|note-legali|media-policy|informativa-sul-trattamento"
+    r"|/ricerca-[a-z]+(/(regione|comune)/.*|/?$)"
+    r"|legal-e-privacy|pubblicita-legale|become-a-service-provider|/technical-procedure"
+    r"|/comunicazione/eventi/|/comunicati-stampa/|/stampa-e-media/"
+    r"|documenti-e-specifiche-tecniche|diventa-fornitore-di-servizi"
+    r"|mg_form_submit|//trasparenza\."
+    r"|cartaidentita\.interno\.gov\.it/(de|fr|slv)/",
+    re.IGNORECASE,
+)
+
+
+def excluded(url: str) -> bool:
+    return bool(_EXCLUDED.search(url))
 
 
 class _AnchorParser(HTMLParser):
@@ -61,7 +80,7 @@ def discover(html: str, page_url: str, source: SourceSpec, seen: set[str]) -> li
         absolute = urldefrag(urljoin(page_url, href)).url
         if absolute in seen or absolute in included:
             continue
-        if FORBIDDEN_URL_SUBSTRING in absolute:
+        if FORBIDDEN_URL_SUBSTRING in absolute or excluded(absolute):
             continue
         if not host_allowed(absolute):
             continue
