@@ -332,3 +332,30 @@ def test_a_reply_is_searched_and_answered_with_its_question():
     assert "Write in English." in prompts[0][0]["content"]
     assert prompts[0][1]["content"].endswith("QUESTION\nNein")
 
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "CA00000AA",
+        "YA 1234567",
+        "RSS MRA 80A01 H501U",
+        "DE89 3704 0044 0532 0130 00",
+        "GB29NWBK60161331926819",
+    ],
+)
+def test_hides_identifiers_written_in_other_ways(value):
+    assert mask_identifiers(f"Dato: {value}.") == "Dato: [hidden]."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "protocollo PR1234567",
+        "Prot. n. PR 1234567",
+        "il contributo e di a 1234567 euro",
+        "PERMESSO DI SOGGIORNO PER LAVORO SUBORDINATO",
+    ],
+)
+def test_keeps_what_only_looks_like_an_identifier(text):
+    assert mask_identifiers(text) == text
