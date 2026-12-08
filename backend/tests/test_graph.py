@@ -37,9 +37,11 @@ class ChunkRpc:
         self.queries: list[str] = []
 
     def __call__(self, embedding, query_text, topic_filter, match_count):
-        self.count += 1
-        self.queries.append(query_text)
-        return [CHUNK]
+        # one count per round: the search of all subjects that goes with it is left out
+        if topic_filter:
+            self.count += 1
+            self.queries.append(query_text)
+        return [dict(CHUNK)]
 
 
 class EmptyRpc:

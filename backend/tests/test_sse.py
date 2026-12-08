@@ -44,7 +44,9 @@ class ChunkRpc:
         self.queries: list[str] = []
 
     def __call__(self, embedding, query_text, topic_filter, match_count):
-        self.queries.append(query_text)
+        # one entry per round: the search of all subjects that goes with it is left out
+        if topic_filter:
+            self.queries.append(query_text)
         return [dict(row) for row in self.rows]
 
 
