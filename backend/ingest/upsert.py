@@ -36,12 +36,12 @@ def upsert_document(
     if len(text.split()) < 200 or title.strip().casefold() in BLOCKED_TITLES:
         return "skipped"
 
-    if count_chunks is not None and count_chunks() >= 20000:
-        return "skipped"
-
     title = readable_title(title, source.name, url)
     content_hash = text_hash(text)
     existing = store.find_document(url)
+    # the cap stops new pages only: a stored one still has to be kept up to date
+    if existing is None and count_chunks is not None and count_chunks() >= 20000:
+        return "skipped"
     if (
         existing is not None
         and existing["content_hash"] == content_hash
@@ -49,6 +49,10 @@ def upsert_document(
     ):
         if existing.get("title", title) != title:
             store.update_title(existing["id"], title)
+        # only the owning source decides: two sources can list the same page
+        owned = existing.get("source_id", source.id) == source.id
+        if owned and existing.get("topic", source.topic) != source.topic:
+            store.update_topic(existing["id"], source.topic)
         return "unchanged"
 
     existing_id = existing["id"] if existing is not None else None
@@ -66,6 +70,10 @@ def upsert_document(
                 "embedding": vectors[0],
             }
         )
+
+    # nothing to search: keep what is stored rather than replace it with an empty document
+    if not rows:
+        return "skipped"
 
     if existing_id is not None:
         store.delete_chunks(existing_id)

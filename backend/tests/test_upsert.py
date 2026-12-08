@@ -249,3 +249,36 @@ def test_blocked_page_is_not_stored():
     )
     assert outcome == "skipped"
     assert store.find_document("https://www.inps.it/a") is None
+
+
+def test_page_without_a_usable_chunk_keeps_the_old_one():
+    class ZeroEmbedder:
+        def embed_passages(self, texts: list[str]) -> list[list[float]]:
+            return []
+
+    source = _source()
+    url = "https://example.com/page"
+    store = FakeStore()
+    upsert_document(source, url, "Titolo", _long_text(), FakeEmbedder(), store)
+    doc_id = store.documents_by_url[url]["id"]
+
+    outcome = upsert_document(source, url, "Titolo", _long_text("nuovo"), ZeroEmbedder(), store)
+
+    assert outcome == "skipped"
+    assert store.has_chunks(doc_id)
+    assert store.documents_by_url[url]["content_hash"] == _doc_hash(_long_text())
+
+
+def test_cap_does_not_block_a_stored_page():
+    source = _source()
+    url = "https://example.com/page"
+    store = FakeStore()
+    upsert_document(source, url, "Titolo", _long_text(), FakeEmbedder(), store)
+
+    outcome = upsert_document(
+        source, url, "Titolo", _long_text("nuovo"), FakeEmbedder(), store,
+        count_chunks=lambda: 20000,
+    )
+
+    assert outcome == "inserted"
+

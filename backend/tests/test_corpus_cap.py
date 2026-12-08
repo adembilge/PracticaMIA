@@ -139,7 +139,8 @@ def test_run_batch_corpus_cap_skips_embed(monkeypatch, capsys):
         )
 
     embedder = CountingEmbedder()
-    assert run_batch("a", fetch, embedder, store) == 0
+    # the only source of the batch failed
+    assert run_batch("a", fetch, embedder, store) == 1
     assert embedder.embed_passages_calls == 0
     assert store.source_updates[-1]["error"] == "corpus cap"
 

@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from typing import NamedTuple
 from urllib.parse import urlparse
@@ -37,6 +38,8 @@ TIMEOUT_SECONDS = 20
 MAX_REDIRECTS = 3
 MAX_BODY_BYTES = 20 * 1024 * 1024
 FORBIDDEN_URL_SUBSTRING = "0554_initaliainregola"
+# a whole path segment: "/accedi-allo-spid" is a public page that explains how to sign in
+_SIGN_IN_PATH = re.compile(r"(?:^|/)(?:login|accedi)(?:[/.]|$)")
 
 
 class FetchResult(BaseModel):
@@ -45,6 +48,8 @@ class FetchResult(BaseModel):
     content_type: str
     body: bytes
     skipped_reason: str | None
+    # where the redirects ended, which is what relative links on the page are relative to
+    final_url: str = ""
 
 
 class BlockedURL(Exception):
@@ -176,7 +181,7 @@ def fetch_url(
 
     media = _media_type(response.content_type)
     final_path = urlparse(response.url).path.casefold()
-    if "login" in final_path or "accedi" in final_path:
+    if _SIGN_IN_PATH.search(final_path):
         reason = "login"
     elif media.casefold() not in ("text/html", "application/pdf"):
         reason = "type"
@@ -189,6 +194,7 @@ def fetch_url(
         content_type=media,
         body=b"" if reason else response.body,
         skipped_reason=reason,
+        final_url=response.url,
     )
 
 

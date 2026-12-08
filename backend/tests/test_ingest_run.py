@@ -58,7 +58,17 @@ class MemoryIngestStore:
         doc = self.documents_by_url.get(url)
         if doc is None:
             return None
-        return {"id": doc["id"], "content_hash": doc["content_hash"]}
+        return {
+            "id": doc["id"],
+            "content_hash": doc["content_hash"],
+            "topic": doc.get("topic"),
+            "source_id": doc.get("source_id"),
+        }
+
+    def update_topic(self, document_id: str, topic: str) -> None:
+        for doc in self.documents_by_url.values():
+            if doc["id"] == document_id:
+                doc["topic"] = topic
 
     def insert_document(self, **fields) -> str:
         url = fields["url"]
@@ -189,7 +199,7 @@ def test_run_batch_continues_after_source_exception(monkeypatch, capsys):
     assert store.source_updates[1]["status"] == "ok"
 
 
-def test_run_batch_robots_skip_returns_zero(monkeypatch, capsys):
+def test_run_batch_returns_one_when_every_source_fails(monkeypatch, capsys):
     source = _source()
     monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
 
@@ -203,7 +213,7 @@ def test_run_batch_robots_skip_returns_zero(monkeypatch, capsys):
         )
 
     store = MemoryIngestStore()
-    assert run_batch("a", fetch, FakeEmbedder(), store) == 0
+    assert run_batch("a", fetch, FakeEmbedder(), store) == 1
     line = capsys.readouterr().out.strip()
     assert line.startswith("src-test error")
     assert "skipped=1" in line
@@ -373,3 +383,129 @@ def test_run_batch_removes_an_excluded_page_even_after_an_incomplete_crawl(monke
     run_batch("a", fetch, FakeEmbedder(), store)
 
     assert set(store.documents_by_url) == {good, good + "#footer"}
+
+
+def _page(tag: str) -> bytes:
+    words = " ".join(f"{tag}{i}" for i in range(260))
+    return (
+        f"<!DOCTYPE html><html><head><title>Titolo {tag}</title></head>"
+        f"<body><article><p>{words}</p></article></body></html>"
+    ).encode()
+
+
+def _urls(*names: str) -> list[str]:
+    return [f"https://www.poliziadistato.it/{name}" for name in names]
+
+
+def _two_page_source(monkeypatch) -> SourceSpec:
+    urls = _urls("a", "b")
+    source = _source(url=urls[0]).model_copy(update={"urls": urls})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    return source
+
+
+def _fetch_pages(overrides: dict[str, bytes] | None = None):
+    def fetch(url: str) -> FetchResult:
+        body = (overrides or {}).get(url) or _page(url.rsplit("/", 1)[-1])
+        return _ok_fetch(body)(url)
+
+    return fetch
+
+
+def test_run_batch_goes_on_after_a_page_error(monkeypatch):
+    urls = _urls("a", "b", "c")
+    source = _source(url=urls[0]).model_copy(update={"urls": urls})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    store = _store_with_old_page(source)
+
+    def fetch(url: str) -> FetchResult:
+        if url == urls[1]:
+            raise TimeoutError("timed out")
+        return _fetch_pages()(url)
+
+    run_batch("a", fetch, FakeEmbedder(), store)
+
+    assert {urls[0], urls[2]} <= set(store.documents_by_url)
+    # the crawl was incomplete, so nothing old is deleted
+    assert urls[0] + "#footer" in store.documents_by_url
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"<html><body></body></html>",
+        b"<html><head><title>x</title></head><body><p>Sito in manutenzione.</p></body></html>",
+    ],
+)
+def test_run_batch_keeps_a_document_whose_page_came_back_empty(monkeypatch, body):
+    source = _two_page_source(monkeypatch)
+    store = MemoryIngestStore()
+    run_batch("a", _fetch_pages(), FakeEmbedder(), store)
+
+    run_batch("a", _fetch_pages({source.urls[1]: body}), FakeEmbedder(), store)
+
+    assert set(store.documents_by_url) == set(source.urls)
+
+
+class FullStore(MemoryIngestStore):
+    def count_chunks(self) -> int:
+        return 20000
+
+
+def test_run_batch_at_the_corpus_cap_still_refreshes_stored_pages(monkeypatch):
+    source = _two_page_source(monkeypatch)
+    first = MemoryIngestStore()
+    run_batch("a", _fetch_pages(), FakeEmbedder(), first)
+    full = FullStore()
+    full.__dict__.update(first.__dict__)
+
+    run_batch("a", _fetch_pages({source.urls[1]: _page("nuovo")}), FakeEmbedder(), full)
+
+    changed = full.documents_by_url[source.urls[1]]
+    assert "nuovo0" in full.chunks_by_doc_id[changed["id"]][0]["content"]
+    assert full.source_updates[-1]["status"] == "ok"
+
+
+def test_run_batch_applies_a_topic_change_to_unchanged_pages(monkeypatch):
+    source = _two_page_source(monkeypatch)
+    store = MemoryIngestStore()
+    run_batch("a", _fetch_pages(), FakeEmbedder(), store)
+    moved = source.model_copy(update={"topic": "fisco"})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [moved])
+
+    run_batch("a", _fetch_pages(), FakeEmbedder(), store)
+
+    assert {doc["topic"] for doc in store.documents_by_url.values()} == {"fisco"}
+
+
+def test_run_batch_leaves_the_topic_of_another_sources_page(monkeypatch):
+    source = _two_page_source(monkeypatch)
+    store = MemoryIngestStore()
+    run_batch("a", _fetch_pages(), FakeEmbedder(), store)
+    other = source.model_copy(update={"id": "src-other", "topic": "fisco"})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [other])
+
+    run_batch("a", _fetch_pages(), FakeEmbedder(), store)
+
+    assert {doc["topic"] for doc in store.documents_by_url.values()} == {"immigrazione"}
+
+
+def test_run_batch_resolves_links_against_the_redirected_url(monkeypatch):
+    start = _urls("permesso")[0]
+    source = _source(url=start).model_copy(update={"max_pages": 2})
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    html = _page("p").replace(b"</article>", b'<a href="rinnovo">permesso</a></article>')
+    asked: list[str] = []
+
+    def fetch(url: str) -> FetchResult:
+        asked.append(url)
+        result = _ok_fetch(html)(url)
+        if url == start:
+            return result.model_copy(
+                update={"final_url": "https://www.poliziadistato.it/it/permesso/"}
+            )
+        return result
+
+    run_batch("a", fetch, FakeEmbedder(), MemoryIngestStore())
+
+    assert asked == [start, "https://www.poliziadistato.it/it/permesso/rinnovo"]
