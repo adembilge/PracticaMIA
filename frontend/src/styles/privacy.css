@@ -118,7 +118,7 @@
   min-width: 0;
   padding: var(--s3) var(--s4);
   opacity: 0;
-  translate: 24px 0;
+  translate: 0 16px;
   transition: opacity var(--d-slip) var(--e-out), translate var(--d-turn) var(--e-out);
 }
 .route li.is-in .route-card {

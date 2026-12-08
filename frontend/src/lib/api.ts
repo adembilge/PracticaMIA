@@ -239,3 +239,6 @@ export async function streamMessage(
     }
   }
 }
+
+/** Fired on window when the chat list on the server may have changed. */
+export const CHATS_CHANGED = "practica:chats";

@@ -177,8 +177,8 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Cosa resta nel tuo browser",
   },
   artBrowserBody: {
-    en: "Your sign-in session and your language choice. PracticaMIA adds no advertising or analytics trackers.",
-    it: "La sessione di accesso e la lingua scelta. PracticaMIA non aggiunge tracciatori pubblicitari o statistici.",
+    en: "Your sign-in session, your language choice and the steps you tick in a checklist. PracticaMIA adds no advertising or analytics trackers.",
+    it: "La sessione di accesso, la lingua scelta e i passi che spunti in una lista. PracticaMIA non aggiunge tracciatori pubblicitari o statistici.",
   },
   artBotTitle: {
     en: "The bot check",
@@ -266,6 +266,7 @@ const copy: Record<string, { en: string; it: string }> = {
   },
   retry: { en: "Try again", it: "Riprova" },
   showAll: { en: "Show all", it: "Mostra tutto" },
+  checklist: { en: "Checklist", it: "Lista di controllo" },
   historyLabel: { en: "Your files", it: "Le tue pratiche" },
   historyEmpty: { en: "No chats yet.", it: "Nessuna chat." },
   renameChat: { en: "Rename", it: "Rinomina" },

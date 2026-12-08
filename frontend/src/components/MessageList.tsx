@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ChatMessage } from "../lib/api";
+import { useChecklist } from "../lib/checklist";
 import { formatDate } from "../lib/format";
 import { useI18n } from "../lib/i18n";
+import { parseBlocks } from "../lib/markdown";
 import { nudge, stampThud } from "../lib/motion";
 import { useTypewriter } from "../lib/typewriter";
 import { Alert } from "./Alert";
@@ -78,6 +80,9 @@ function Answer({
   const count = visibleCitations(message.citations).length;
   const { text, typing, skip } = useTypewriter(message.content, live);
   const writing = streaming || typing;
+  const list = useChecklist(message.content);
+  const hasList =
+    !writing && parseBlocks(message.content).some((b) => b.kind === "ul" || b.kind === "ol");
   const end = useRef<HTMLSpanElement>(null);
 
   // keep the line being typed in view, unless the reader has scrolled up
@@ -125,7 +130,7 @@ function Answer({
         {waiting ? (
           <QueueTicket number={number} />
         ) : (
-          <AnswerText content={text} streaming={writing} />
+          <AnswerText content={text} streaming={writing} checks={writing ? undefined : list.checks} />
         )}
         {count > 0 && !typing ? <AnswerStamp count={count} animate={live} /> : null}
       </div>
@@ -137,7 +142,11 @@ function Answer({
         <CitationList citations={message.citations} animateIn={live} />
       )}
       {!writing && message.content ? (
-        <AnswerActions content={message.content} citations={visibleCitations(message.citations)} />
+        <AnswerActions
+          content={message.content}
+          citations={visibleCitations(message.citations)}
+          checklist={hasList ? { on: list.on, onSwitch: list.switchList } : undefined}
+        />
       ) : null}
       <p className="print-only">{t("disclaimer")}</p>
       {live && !writing && message.content ? (

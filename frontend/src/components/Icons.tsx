@@ -10,6 +10,7 @@ const PATHS = {
   user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-6 8-6s8 2 8 6",
   shield: "M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z",
   door: "M13 4H5v16h8M10 12h11M17 8l4 4-4 4",
+  checklist: "M3 6l2 2 3-4M3 16l2 2 3-4M11 6h10M11 16h10",
   send: "M12 19V5M6 11l6-6 6 6",
   copy: "M9 9h11v11H9zM15 9V4H4v11h5",
   printer: "M7 9V3h10v6M7 18H3V9h18v9h-4M7 14h10v7H7z",

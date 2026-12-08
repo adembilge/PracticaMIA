@@ -573,3 +573,56 @@
     font-size: var(--fs-label);
   }
 }
+
+.text-btn[aria-pressed="true"] {
+  color: var(--sheet);
+  background: var(--ink);
+}
+
+/* steps that can be ticked off */
+.answer-text li.check {
+  list-style: none;
+  position: relative;
+}
+.answer-text li.check input {
+  position: absolute;
+  left: calc(-1 * var(--s5));
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--bollo);
+}
+.answer-text li.check.is-done > span {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+/* glossary words and their cards */
+.term {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline dotted var(--timbro);
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.term-card {
+  inset: auto 0 var(--s6) 0;
+  margin: 0 auto;
+  width: min(360px, calc(100vw - 32px));
+  padding: var(--s4);
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--sh-lift);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+}
+.term-card strong {
+  display: block;
+  margin-bottom: var(--s1);
+  color: var(--timbro);
+  font-family: var(--font-type);
+  text-transform: uppercase;
+}
