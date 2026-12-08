@@ -263,9 +263,15 @@ dialog.slip .alert {
   margin-top: var(--s5);
 }
 /* an alert above a button or a field keeps clear of it */
+form > .alert + .form-actions,
 form > .alert + button {
   margin-top: var(--s4);
 }
 .form-sheet > .alert {
   margin: 0 0 var(--s5);
+}
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
 }

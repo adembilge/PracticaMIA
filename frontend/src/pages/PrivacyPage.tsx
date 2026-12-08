@@ -25,15 +25,7 @@ export function PrivacyPage({ signedIn }: { signedIn: boolean }) {
   const { t } = useI18n();
   const ref = useReveal<HTMLElement>();
   useTitle(t("privacy"));
-  return (
-    <PlainFrame
-      action={
-        <TransitionLink to={signedIn ? "/app" : "/"} className="btn-ghost btn-small">
-          <Icon name="back" />
-          {t(signedIn ? "backToChat" : "signIn")}
-        </TransitionLink>
-      }
-    >
+  const notice = (
       <article className="privacy" ref={ref}>
         <header className="privacy-head sheet sheet--pile">
           <span className="label">{t("privacyLabel")}</span>
@@ -86,6 +78,18 @@ export function PrivacyPage({ signedIn }: { signedIn: boolean }) {
           ))}
         </div>
       </article>
+  );
+  if (signedIn) return notice;
+  return (
+    <PlainFrame
+      action={
+        <TransitionLink to="/" className="btn-ghost btn-small">
+          <Icon name="back" />
+          {t("signIn")}
+        </TransitionLink>
+      }
+    >
+      {notice}
     </PlainFrame>
   );
 }

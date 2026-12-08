@@ -15,6 +15,8 @@ export function AccountPage() {
   const [email, setEmail] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const [changing, setChanging] = useState(false);
+  const [changed, setChanged] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -76,7 +78,29 @@ export function AccountPage() {
         {t("signOut")}
       </button>
       <hr className="perf-rule" />
-      <NewPasswordForm />
+      {changing ? (
+        <NewPasswordForm
+          onSaved={() => {
+            setChanging(false);
+            setChanged(true);
+          }}
+          onCancel={() => setChanging(false)}
+        />
+      ) : (
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() => {
+            setChanging(true);
+            setChanged(false);
+          }}
+        >
+          {t("savePassword")}
+        </button>
+      )}
+      <p className="saved-note" role="status">
+        {changed ? t("passwordSaved") : ""}
+      </p>
       <hr className="perf-rule" />
       <p className="lead">{t("exportLead")}</p>
       {exportError ? <Alert>{exportError}</Alert> : null}

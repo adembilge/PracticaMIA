@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Alert } from "../components/Alert";
-import { Composer, type Prefill } from "../components/Composer";
+import { Composer } from "../components/Composer";
 import { Icon } from "../components/Icons";
 import { MessageList, type UiMessage } from "../components/MessageList";
 import { QuestionPicker } from "../components/QuestionPicker";
@@ -24,7 +24,6 @@ export function ChatPage() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { conversationId } = useParams();
-  const initialTopic = (useLocation().state as { topic?: string } | null)?.topic;
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -33,7 +32,6 @@ export function ChatPage() {
   const [sending, setSending] = useState(false);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [attachment, setAttachment] = useState<Attachment | null>(null);
-  const [prefill, setPrefill] = useState<Prefill | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sendingRef = useRef(false);
   const flight = useRef(0);
@@ -67,7 +65,6 @@ export function ChatPage() {
     sendingRef.current = false;
     setSending(false);
     setStreamingId(null);
-    setPrefill(null);
     abortRef.current = null;
     followRef.current = true;
     setAway(false);
@@ -257,7 +254,6 @@ export function ChatPage() {
   if (!conversationId) {
     return (
       <section className="counter">
-        <span className="label">{t("counterLabel")}</span>
         <h1>{t("emptyChat")}</h1>
         {createError ? <Alert>{createError}</Alert> : null}
         <Composer
@@ -267,8 +263,6 @@ export function ChatPage() {
           onAttach={attach}
         />
         <QuestionPicker
-          key={initialTopic ?? ""}
-          initialTopic={initialTopic}
           disabled={creating}
           ask={(question) => void openChat(question)}
         />
@@ -299,9 +293,7 @@ export function ChatPage() {
           messages={messages}
           streamingId={streamingId}
           onRetry={sending ? undefined : retry}
-          onEdit={
-            sending ? undefined : (text) => setPrefill((last) => ({ text, id: (last?.id ?? 0) + 1 }))
-          }
+          onEdit={sending ? undefined : (question) => void submit(question)}
           onAsk={sending ? undefined : (question) => void submit(question)}
         />
         {messages.length === 0 && loadError === null && !loading ? (
@@ -325,7 +317,6 @@ export function ChatPage() {
           disabled={composerBlocked || sending}
           onSubmit={(content) => void submit(content)}
           onStop={sending ? () => abortRef.current?.abort() : undefined}
-          prefill={prefill}
           attachment={attachment}
           onAttach={attach}
         />
