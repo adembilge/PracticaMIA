@@ -108,6 +108,18 @@ sources:
       - matrimonio
       - residenza
 
+  - id: polizia-passaporto
+    topic: anagrafe
+    name: Passaporto
+    batch: a
+    max_pages: 5
+    portal_url: https://www.poliziadistato.it/articolo/passaporto
+    urls:
+      - https://www.poliziadistato.it/articolo/passaporto
+      - https://www.poliziadistato.it/articolo/10301
+    keywords:
+      - articolo/passaporto
+
   - id: anpr-cittadino
     topic: anagrafe
     name: anpr cittadino
@@ -234,6 +246,39 @@ sources:
       - fascicolo
       - spese-sanitarie
       - esenzion
+
+  - id: lavoro-dimissioni
+    topic: lavoro_previdenza
+    name: Dimissioni online
+    batch: b
+    max_pages: 5
+    portal_url: https://www.lavoro.gov.it/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default
+    urls:
+      - https://www.lavoro.gov.it/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default
+    keywords:
+      - dimissioni-volontarie/pagine/default
+
+  - id: normattiva-orario-lavoro
+    topic: lavoro_previdenza
+    name: D.lgs. 66/2003 - Orario di lavoro e ferie
+    batch: b
+    max_pages: 5
+    portal_url: https://www.normattiva.it/
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2003-04-08;66
+    keywords:
+      - ferie
+
+  - id: inps-lavoro-domestico
+    topic: lavoro_previdenza
+    name: INPS Assunzione lavoratore domestico
+    batch: b
+    max_pages: 5
+    portal_url: https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.formalizzare-l-assunzione-di-un-lavoratore-domestico.html
+    urls:
+      - https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.formalizzare-l-assunzione-di-un-lavoratore-domestico.html
+    keywords:
+      - formalizzare-l-assunzione
 
   - id: lavoro
     topic: lavoro_previdenza
@@ -384,3 +429,36 @@ sources:
       - https://unica.istruzione.gov.it/it/orientamento/iscrizioni
     keywords:
       - guida-alle-iscrizioni
+
+  - id: agenzia-forfetario
+    topic: fisco
+    name: Regime forfetario
+    batch: b
+    max_pages: 5
+    portal_url: https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-
+    urls:
+      - https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-
+    keywords:
+      - infogen-regime-forfetario
+
+  - id: inps-isee
+    topic: famiglia
+    name: INPS ISEE
+    batch: c
+    max_pages: 5
+    portal_url: https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.Portale-unico-ISEE.html
+    urls:
+      - https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.Portale-unico-ISEE.html
+    keywords:
+      - portale-unico-isee
+
+  - id: giustizia-matrimonio-misto
+    topic: famiglia
+    name: Matrimonio tra cittadini di nazionalità diverse
+    batch: c
+    max_pages: 5
+    portal_url: https://www.giustizia.it/giustizia/page/it/coppie_di_nazionalita_diverse_matrimonio
+    urls:
+      - https://www.giustizia.it/giustizia/page/it/coppie_di_nazionalita_diverse_matrimonio
+    keywords:
+      - coppie_di_nazionalita_diverse_matrimonio
