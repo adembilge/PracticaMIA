@@ -181,6 +181,16 @@ the results, record them with `--save backend/evals/baseline.json`. `--answers` 
 and checks the citations; it spends the same Groq allowance as the app, so `--only` can narrow it to
 a few questions.
 
+## Response time and errors
+
+The server writes one JSON line per question: how it ended, how long it took, the model calls and
+tokens, and for a failure its type and place in the code. It holds no question, answer, document or
+user id. To get the p50 and p95 response time, save the server's log lines to a file and run:
+
+```bash
+cd backend && python -m evals.latency ../server.log
+```
+
 ## Project layout
 
 ```text
