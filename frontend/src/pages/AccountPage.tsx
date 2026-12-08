@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Alert } from "../components/Alert";
 import { Icon } from "../components/Icons";
 import { LangToggle } from "../components/LangToggle";
+import { NewPasswordForm } from "../components/NewPasswordForm";
 import { deleteAccount, exportAccount } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
@@ -74,6 +75,8 @@ export function AccountPage() {
         <Icon name="door" />
         {t("signOut")}
       </button>
+      <hr className="perf-rule" />
+      <NewPasswordForm />
       <hr className="perf-rule" />
       <p className="lead">{t("exportLead")}</p>
       {exportError ? <Alert>{exportError}</Alert> : null}

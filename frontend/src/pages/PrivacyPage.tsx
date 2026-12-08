@@ -5,6 +5,7 @@ import { RectStamp } from "../components/Stamp";
 import { TransitionLink } from "../components/TransitionLink";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/motion";
+import { useTitle } from "../lib/title";
 
 // Made-up values: they only show what gets blacked out.
 const REDACTED = [
@@ -23,6 +24,7 @@ function order(index: number): CSSProperties {
 export function PrivacyPage({ signedIn }: { signedIn: boolean }) {
   const { t } = useI18n();
   const ref = useReveal<HTMLElement>();
+  useTitle(t("privacy"));
   return (
     <PlainFrame
       action={

@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { TOPIC_EXAMPLES } from "../lib/examples";
 import { useI18n } from "../lib/i18n";
 import { pendingQuestion } from "../lib/pending";
+import { useTitle } from "../lib/title";
 import { TOPIC_ORDER, topicLabel } from "../lib/topics";
 import { LangToggle } from "./LangToggle";
 import { MarcaDaBollo } from "./MarcaDaBollo";
@@ -75,6 +76,7 @@ function TopicIndex() {
 /** Cover of the case file on the left, the form to fill in on the right. */
 export function PublicFrame({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useI18n();
+  useTitle(title);
   const wide = window.matchMedia("(min-width: 901px)").matches;
   return (
     <div className="public">

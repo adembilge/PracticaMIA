@@ -1,0 +1,80 @@
+/* the address of a source is only useful on paper, where a card cannot be clicked */
+.citation-url,
+.print-name {
+  display: none;
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .backdrop,
+  .skip-link,
+  .composer-dock,
+  .turn-edit,
+  .skip-btn,
+  .answer-actions,
+  .follow-ups,
+  .citation-peek,
+  .citation-foot .icon {
+    display: none !important;
+  }
+  .print-one .turn:not(.is-printed) {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+  }
+  .shell,
+  .main,
+  .page,
+  .chat {
+    display: block;
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+  .sheet,
+  .sheet--pile {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .chat-sheet {
+    padding: 0;
+  }
+  /* a slip caught mid-entrance would print faded */
+  .turn,
+  .turn * {
+    animation: none !important;
+  }
+
+  .print-name,
+  .citation-url {
+    display: block;
+  }
+  .term {
+    text-decoration: none;
+  }
+  .citations {
+    display: block;
+  }
+  .citations li {
+    margin-bottom: var(--s3);
+    break-inside: avoid;
+  }
+  .citation-wrap {
+    filter: none;
+  }
+  .citation {
+    border: 1px solid var(--rule-strong);
+    -webkit-mask: none;
+    mask: none;
+  }
+  .citation-heading {
+    display: block;
+  }
+  .citation-url {
+    font-size: var(--fs-label);
+  }
+}

@@ -243,3 +243,29 @@ dialog.slip .alert {
   gap: var(--s3);
   margin-top: var(--s5);
 }
+
+.saved-note {
+  margin-top: var(--s2);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--bollo);
+}
+.saved-note:empty {
+  margin: 0;
+}
+.reset-sheet {
+  margin: 0 auto;
+}
+.reset-sheet .lead {
+  margin-top: var(--s4);
+}
+.reset-sheet > .btn-small {
+  margin-top: var(--s5);
+}
+/* an alert above a button or a field keeps clear of it */
+form > .alert + button {
+  margin-top: var(--s4);
+}
+.form-sheet > .alert {
+  margin: 0 0 var(--s5);
+}

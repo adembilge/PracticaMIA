@@ -6,7 +6,7 @@ import { PublicFrame } from "../components/PublicFrame";
 import { TransitionLink } from "../components/TransitionLink";
 import { useI18n } from "../lib/i18n";
 import { shake } from "../lib/motion";
-import { supabase } from "../lib/supabase";
+import { openedFromDeadLink, supabase } from "../lib/supabase";
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -36,6 +36,7 @@ export function LoginPage() {
 
   return (
     <PublicFrame title={t("signIn")}>
+      {openedFromDeadLink ? <Alert>{t("linkExpired")}</Alert> : null}
       <form ref={formRef} onSubmit={onSubmit}>
         <EmailField number={1} value={email} onChange={setEmail} />
         <PasswordField

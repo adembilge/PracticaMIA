@@ -285,6 +285,7 @@ export function ChatPage() {
       <div className="chat-sheet sheet sheet--pile">
         <header className="chat-head">
           <span className="protocol">Prot. n. {protocolOf(conversationId)}</span>
+          <span className="print-name">{t("appName")}</span>
         </header>
         {loadError ? <Alert>{loadError}</Alert> : null}
         {loading ? (

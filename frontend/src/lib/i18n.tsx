@@ -362,6 +362,31 @@ const copy: Record<string, { en: string; it: string }> = {
     en: "A JSON file with your email, your chats and how many questions you asked each day.",
     it: "Un file JSON con la tua email, le tue chat e quante domande hai fatto ogni giorno.",
   },
+  newPassword: { en: "New password", it: "Nuova password" },
+  savePassword: { en: "Change password", it: "Cambia password" },
+  passwordSaved: { en: "Password changed.", it: "Password cambiata." },
+  passwordSame: {
+    en: "Choose a password different from the old one.",
+    it: "Scegli una password diversa dalla precedente.",
+  },
+  passwordWeak: {
+    en: "Choose a longer or less common password.",
+    it: "Scegli una password più lunga o meno comune.",
+  },
+  passwordFailed: {
+    en: "The password was not changed. Sign out, sign in again and retry.",
+    it: "La password non è stata cambiata. Esci, accedi di nuovo e riprova.",
+  },
+  resetLead: {
+    en: "You opened a reset link. Choose the password to use from now on.",
+    it: "Hai aperto un link di ripristino. Scegli la password da usare d'ora in poi.",
+  },
+  resetSkip: { en: "Keep the old password", it: "Mantieni la vecchia password" },
+  linkExpired: {
+    en: "That link has expired or was already used. Request a new one.",
+    it: "Quel link è scaduto o è già stato usato. Richiedine uno nuovo.",
+  },
+  print: { en: "Print or save PDF", it: "Stampa o salva in PDF" },
   deleteLead: {
     en: "Deleting the account also deletes every chat. This cannot be undone.",
     it: "Eliminando l'account si eliminano anche tutte le chat. L'azione è definitiva.",

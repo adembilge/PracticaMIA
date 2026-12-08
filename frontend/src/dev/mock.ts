@@ -201,6 +201,10 @@ export function installMock(): void {
     },
     signUp: async () => ({ error: null }),
     resetPasswordForEmail: async () => ({ error: null }),
+    updateUser: async ({ password }: { password: string }) => {
+      await wait(500);
+      return { error: password.length < 6 ? { code: "weak_password" } : null };
+    },
     signOut: async () => {
       set(null);
       return { error: null };
