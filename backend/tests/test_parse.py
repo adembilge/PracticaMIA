@@ -59,6 +59,11 @@ def test_validate_keeps_the_topic_of_a_chunk():
     assert cites[0]["topic"] == "fisco"
 
 
+def test_validate_keeps_the_text_of_a_chunk():
+    cites = validate_citations(["aaa"], [{**_chunk("aaa"), "content": "Testo."}])
+    assert cites[0]["passage"] == "Testo."
+
+
 def test_validate_accepts_a_unique_shortened_id():
     chunks = [
         _chunk("c29af472-5eb9-4971-83f8-0e2fa4c3a4fe"),

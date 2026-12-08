@@ -14,6 +14,8 @@ function line(block: Block): string {
       return block.items.map((item) => `- ${inline(item)}`).join("\n");
     case "ol":
       return block.items.map((item, i) => `${block.start + i}. ${inline(item)}`).join("\n");
+    case "quote":
+      return block.blocks.map(line).join("\n\n");
     case "table":
       return [block.head, ...block.rows].map((row) => row.map(inline).join(" | ")).join("\n");
     default:

@@ -65,5 +65,7 @@ def validate_citations(ids: list[str], chunks: list[dict]) -> list[Citation]:
         )
         if chunk.get("topic"):
             cite["topic"] = chunk["topic"]
+        if chunk.get("content"):
+            cite["passage"] = chunk["content"]
         cites.append(cite)
     return cites

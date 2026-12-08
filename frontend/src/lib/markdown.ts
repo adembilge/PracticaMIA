@@ -8,6 +8,7 @@ export type Block =
   | { kind: "ul"; items: string[] }
   | { kind: "ol"; start: number; items: string[] }
   | { kind: "table"; head: string[]; rows: string[][] }
+  | { kind: "quote"; blocks: Block[] }
   | { kind: "hr" };
 
 const HEADING = /^#{1,6}\s+(.*)$/;
@@ -15,6 +16,7 @@ const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBERED = /^\s*(\d+)[.)]\s+(.*)$/;
 const RULE = /^\s*(-{3,}|\*{3,})\s*$/;
 const TABLE_DIVIDER = /^\s*\|?\s*:?-{3,}/;
+const QUOTE = /^\s*>\s?/;
 
 function cells(line: string): string[] {
   return line
@@ -43,6 +45,17 @@ export function parseBlocks(source: string): Block[] {
     if (!line.trim()) {
       flush();
       // a blank line inside a list does not restart it
+      continue;
+    }
+    if (QUOTE.test(line)) {
+      flush();
+      const quoted: string[] = [];
+      while (i < lines.length && QUOTE.test(lines[i])) {
+        quoted.push(lines[i].replace(QUOTE, ""));
+        i += 1;
+      }
+      i -= 1;
+      blocks.push({ kind: "quote", blocks: parseBlocks(quoted.join("\n")) });
       continue;
     }
     if (RULE.test(line)) {

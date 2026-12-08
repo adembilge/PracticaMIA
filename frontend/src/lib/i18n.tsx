@@ -169,8 +169,8 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Cosa conserviamo",
   },
   artKeepBody: {
-    en: "Your email, your chats (questions, answers, source links and titles) and how many questions you asked each day. Sign-in is handled by Supabase Auth.",
-    it: "La tua email, le tue chat (domande, risposte, link alle fonti e titoli) e quante domande hai fatto ogni giorno. L'accesso è gestito da Supabase Auth.",
+    en: "Your email, your chats (questions, answers, source links, titles and the official passages cited) and how many questions you asked each day. Sign-in is handled by Supabase Auth.",
+    it: "La tua email, le tue chat (domande, risposte, link alle fonti, titoli e i brani ufficiali citati) e quante domande hai fatto ogni giorno. L'accesso è gestito da Supabase Auth.",
   },
   artFileTitle: {
     en: "Attached documents",
