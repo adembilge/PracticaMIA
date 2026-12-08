@@ -72,9 +72,9 @@ def test_http_portal_url_raises_value_error():
         )
 
 
-def test_load_sources_batch_a_official_catalog_returns_thirteen():
+def test_load_sources_batch_a_official_catalog_returns_fourteen():
     sources = load_sources("a")
-    assert len(sources) == 13
+    assert len(sources) == 14
     normattiva = [s for s in sources if s.id.startswith("normattiva-")]
     assert len(normattiva) == 4
     # The 1954 anagrafe law page holds under 200 words, so it never indexes.
@@ -82,7 +82,7 @@ def test_load_sources_batch_a_official_catalog_returns_thirteen():
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
 
 
-def test_load_sources_batch_b_official_catalog_returns_six():
+def test_load_sources_batch_b_official_catalog_returns_ten():
     expected_ids = {
         "agenzia-entrate",
         "inps",
@@ -90,14 +90,18 @@ def test_load_sources_batch_b_official_catalog_returns_six():
         "sistema-ts",
         "lavoro",
         "agenzia-codice-fiscale",
+        "lavoro-dimissioni",
+        "normattiva-orario-lavoro",
+        "inps-lavoro-domestico",
+        "agenzia-forfetario",
     }
     sources = load_sources("b")
-    assert len(sources) == 6
+    assert len(sources) == 10
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "b" for s in sources)
 
 
-def test_load_sources_batch_c_official_catalog_returns_ten():
+def test_load_sources_batch_c_official_catalog_returns_twelve():
     expected_ids = {
         "giustizia",
         "inps-assegno-unico",
@@ -109,9 +113,11 @@ def test_load_sources_batch_c_official_catalog_returns_ten():
         "mit-patente",
         "universitaly",
         "unica-iscrizioni",
+        "inps-isee",
+        "giustizia-matrimonio-misto",
     }
     sources = load_sources("c")
-    assert len(sources) == 10
+    assert len(sources) == 12
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "c" for s in sources)
 

@@ -35,7 +35,7 @@ An answer with its citation cards:
 - **Ask about a PDF.** Attach a letter or a form and ask what it means. The file is not stored, common
   identifiers are hidden before its text is sent on, and only official pages are cited.
 - **Two languages.** English and Italian, for both questions and the interface.
-- **13 topics, 29 official sources.** Each question is routed to a topic before searching.
+- **13 topics, 36 official sources.** Each question is routed to a topic before searching.
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
   reciprocal rank fusion.
 - **Streaming chat with history.** Tokens arrive over server-sent events; conversations can be
