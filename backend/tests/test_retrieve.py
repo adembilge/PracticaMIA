@@ -160,3 +160,11 @@ def test_repeated_text_does_not_take_two_places():
     ]
     result = retrieve_chunks("q", "fisco", FakeEmbedder(), lambda *_args: rows)
     assert [row["id"] for row in result] == ["0", "2", "3", "4"]
+
+
+def test_everyday_word_is_searched_by_the_official_term():
+    rpc = RecordingRpc([[]])
+    embedder = FakeEmbedder()
+    retrieve_chunks("Come assumo una Badante?", "genel", embedder, rpc)
+    assert embedder.queries == ["Come assumo una lavoratore domestico?"]
+    assert rpc.calls[0][1] == "Come assumo una lavoratore domestico?"

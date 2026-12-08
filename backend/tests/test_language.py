@@ -1,3 +1,5 @@
+import pytest
+
 from app.rag.language import detect_language
 
 
@@ -32,3 +34,34 @@ def test_word_count_when_top_lang_raises(monkeypatch):
 
     monkeypatch.setattr("app.rag.language._top_lang", _raise)
     assert detect_language("come il lo la") == ("it", False)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Come assumo una badante?",
+        "Chi paga la tassa?",
+        "Cambio residenza",
+        "Bonus bebè?",
+        "Quando scade la patente?",
+    ],
+)
+def test_short_italian_question(question):
+    assert detect_language(question) == ("it", False)
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["Do I need a codice fiscale?", "Lost my tessera sanitaria", "Where is the questura?"],
+)
+def test_english_question_with_italian_terms(question):
+    assert detect_language(question) == ("en", False)
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["¿Cómo renuevo mi permiso de residencia?", "Como faço a minha residência?",
+     "Où est-il possible de faire la demande ?", "Wie beantrage ich einen Reisepass?"],
+)
+def test_other_latin_languages_are_still_refused(question):
+    assert detect_language(question) == ("en", True)
