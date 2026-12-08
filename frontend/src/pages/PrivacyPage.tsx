@@ -83,7 +83,7 @@ export function PrivacyPage({ signedIn }: { signedIn: boolean }) {
   return (
     <PlainFrame
       action={
-        <TransitionLink to="/" className="btn-ghost btn-small">
+        <TransitionLink to="/login" className="btn-ghost btn-small">
           <Icon name="back" />
           {t("signIn")}
         </TransitionLink>
