@@ -12,6 +12,7 @@ from app.agent.history import trim_history
 from app.auth import current_user_id
 from app.documents import MAX_DOCUMENT_CHARS
 from app.store import Message, get_store
+from app.telemetry import QuestionLog
 
 _QUOTA_IT = "La capacità giornaliera di risposte è esaurita. Riprova domani."
 _QUOTA_EN = "The daily answer capacity is used. Try again tomorrow."
@@ -144,7 +145,20 @@ def _jsonable_citations(citations: list) -> list[dict]:
     return rendered
 
 
-def save_turn(
+def save_turn(*args, **kwargs):
+    """The events of one turn, followed by its log line."""
+    log = QuestionLog()
+    try:
+        yield from _turn(log, *args, **kwargs)
+    except Exception as exc:
+        log.failed(exc)
+        raise
+    finally:
+        log.write()
+
+
+def _turn(
+    log: QuestionLog,
     user_id: UUID,
     conversation_id: str,
     content: str,
@@ -159,6 +173,7 @@ def save_turn(
     )
     if not decision["allowed"]:
         code = _QUOTA_CODES.get(decision["reason"], "quota_global")
+        log.outcome = code
         yield sse(
             "error",
             {"code": code, "message": quota_denial_message(accept_language)},
@@ -196,7 +211,7 @@ def save_turn(
             content,
             history,
             context["embedder"],
-            context["complete"],
+            log.counted(context["complete"]),
             context["profiles"],
             context["rpc"],
             document,
@@ -206,7 +221,8 @@ def save_turn(
             elif kind == "result":
                 answer = payload["answer"]
                 citations = _jsonable_citations(payload["citations"])
-    except Exception:
+    except Exception as exc:
+        log.failed(exc)
         # A client that disconnects is still charged: the model call has already been spent.
         quota_mod.release_quota(
             user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
@@ -217,6 +233,7 @@ def save_turn(
     message = store.insert_message(conversation_id, "assistant", answer, citations)
     title = None if named else _title_from_question(content)
     store.touch(conversation_id, title)
+    log.outcome = "answered"
     yield sse("citations", {"citations": citations})
     yield sse("done", {"message_id": message["id"], "answer": answer})
 
