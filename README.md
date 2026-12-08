@@ -35,7 +35,7 @@ An answer with its citation cards:
 - **Ask about a PDF.** Attach a letter or a form and ask what it means. The file is not stored, common
   identifiers are hidden before its text is sent on, and only official pages are cited.
 - **Two languages.** English and Italian, for both questions and the interface.
-- **13 topics, 29 official sources.** Each question is routed to a topic before searching.
+- **13 topics, 36 official sources.** Each question is routed to a topic before searching.
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
   reciprocal rank fusion.
 - **Streaming chat with history.** Tokens arrive over server-sent events; conversations can be
@@ -194,14 +194,6 @@ registry, digital identity).
 
 - [ ] Merge the best unfiltered matches into topic-filtered results, so an answer filed under another
   topic is still found
-- [ ] Add [ISEE](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.Portale-unico-ISEE.html) (INPS)
-- [ ] Add [online resignation](https://www.lavoro.gov.it/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default)
-  and [D.lgs. 66/2003](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2003-04-08;66) on paid leave
-- [ ] Add [hiring a domestic worker](https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.formalizzare-l-assunzione-di-un-lavoratore-domestico.html) (INPS)
-- [ ] Add [marriage with a foreign citizen](https://www.giustizia.it/giustizia/page/it/coppie_di_nazionalita_diverse_matrimonio)
-  (last updated 2020, check it is still current)
-- [ ] Add the [flat-rate tax scheme](https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-) for a partita IVA
-- [ ] Add the [passport](https://www.poliziadistato.it/articolo/passaporto) page
 
 ### Agent tools
 
