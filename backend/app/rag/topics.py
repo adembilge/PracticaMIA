@@ -47,6 +47,7 @@ _PROFILE_DATA: dict[str, dict[str, str]] = {
         "description": (
             "Cambio di residenza, iscrizione anagrafica, stato di famiglia, certificati e autocertificazione. "
             "Address change, civil registry and self-certification. "
+            "Passaporto, rilascio e rinnovo. Passport. "
             "Documenti per la registrazione della residenza dei cittadini non UE. "
             "Residency registration documents for a non-EU citizen."
         ),
@@ -63,7 +64,9 @@ _PROFILE_DATA: dict[str, dict[str, str]] = {
     "lavoro_previdenza": {
         "description": (
             "NASpI, contributi, disoccupazione, pensione, INPS, INAIL e infortunio sul lavoro. "
-            "Unemployment benefit, contributions, pension and workplace injury."
+            "Unemployment benefit, contributions, pension and workplace injury. "
+            "Dimissioni online, ferie, orario di lavoro e assunzione di colf e badanti. "
+            "Resignation, paid leave, working hours and hiring a domestic worker."
         ),
         "portal_url": "https://www.inps.it/",
         "portal_name": "INPS",
@@ -71,7 +74,8 @@ _PROFILE_DATA: dict[str, dict[str, str]] = {
     "fisco": {
         "description": (
             "Codice fiscale, dichiarazione dei redditi, IMU e Agenzia delle Entrate. "
-            "Tax code, tax return and property tax."
+            "Tax code, tax return and property tax. "
+            "Regime forfetario per la partita IVA. Flat-rate tax scheme."
         ),
         "portal_url": "https://www.agenziaentrate.gov.it/",
         "portal_name": "Agenzia delle Entrate",
@@ -95,7 +99,8 @@ _PROFILE_DATA: dict[str, dict[str, str]] = {
     "famiglia": {
         "description": (
             "Matrimonio, unione civile, nascita, stato civile e separazione. "
-            "Marriage, civil union, birth and civil status. Assegno unico per i figli a carico. Child benefit."
+            "Marriage, civil union, birth and civil status. Assegno unico per i figli a carico. Child benefit. "
+            "ISEE e matrimonio con un cittadino straniero. Household means test and marrying a foreign citizen."
         ),
         "portal_url": "https://www.anagrafenazionale.interno.it/area-cittadino/",
         "portal_name": "ANPR",
