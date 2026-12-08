@@ -15,19 +15,24 @@ class GatewayError(RuntimeError):
 def _chunk(event: dict) -> AIMessageChunk | None:
     choices = event.get("choices") or [{}]
     text = (choices[0].get("delta") or {}).get("content") or ""
+    reason = choices[0].get("finish_reason")
+    metadata = {"finish_reason": reason} if reason else {}
     usage = event.get("usage")
     if usage:
         spent = usage.get("prompt_tokens", 0)
         written = usage.get("completion_tokens", 0)
         return AIMessageChunk(
             content=text,
+            response_metadata=metadata,
             usage_metadata={
                 "input_tokens": spent,
                 "output_tokens": written,
                 "total_tokens": spent + written,
             },
         )
-    return AIMessageChunk(content=text) if text else None
+    if text or reason:
+        return AIMessageChunk(content=text, response_metadata=metadata)
+    return None
 
 
 def gateway_stream(messages: list[dict], key: str, model: str):
@@ -50,7 +55,10 @@ def gateway_stream(messages: list[dict], key: str, model: str):
             data = line.removeprefix("data:").strip()
             if data == "[DONE]":
                 return
-            event = json.loads(data)
+            try:
+                event = json.loads(data)
+            except ValueError as error:
+                raise GatewayError("the gateway sent unreadable data") from error
             if "error" in event:
                 raise GatewayError("the gateway reported an error")
             piece = _chunk(event)

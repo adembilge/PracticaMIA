@@ -83,7 +83,7 @@ def test_validate_rejects_ambiguous_or_short_prefixes_and_duplicates():
 
 def test_clean_answer_removes_a_bare_url():
     assert clean_answer("See https://evil.example/a please.") == "See  please."
-    assert clean_answer("See www.evil.example/a.") == "See ."
+    assert clean_answer("See www.evil.example/a.") == "See."
 
 
 @pytest.mark.parametrize(

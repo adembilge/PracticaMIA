@@ -93,22 +93,17 @@ def test_retrieve_rpc_retry_short_query_on_exception():
     assert rpc.calls[2:] == [(long_query, "", 12)]
 
 
-def test_retrieve_rpc_second_exception_returns_empty():
-    rpc = RecordingRpc([], raises_on={("fail", "fisco"), ("fail", "")})
-    embedder = FakeEmbedder()
+def test_retrieve_raises_when_the_routed_search_keeps_failing():
+    calls = []
 
-    class AlwaysFailRpc:
-        def __init__(self) -> None:
-            self.calls = []
+    def rpc(_embedding, query_text, topic_filter, _count):
+        calls.append((query_text, topic_filter))
+        raise RuntimeError("rpc failed")
 
-        def __call__(self, embedding, query_text, topic_filter, match_count):
-            self.calls.append((query_text, topic_filter))
-            raise RuntimeError("rpc failed")
-
-    fail_rpc = AlwaysFailRpc()
-    assert retrieve_chunks("fail", "fisco", embedder, fail_rpc) == []
-    assert len(fail_rpc.calls) == 2
-    assert fail_rpc.calls[1][0] == "fail"
+    # an outage must not read as "the official pages do not state this"
+    with pytest.raises(RuntimeError, match="rpc failed"):
+        retrieve_chunks("fail", "fisco", FakeEmbedder(), rpc)
+    assert calls == [("fail", "fisco"), ("fail", "fisco")]
 
 
 def test_retrieve_keeps_low_similarity_rows():

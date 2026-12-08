@@ -1,6 +1,9 @@
 from copy import deepcopy
 
+import pytest
+
 from app.agent.history import resolve_reply, trim_history
+from app.agent.notes import SERVER_NOTES
 
 
 def _msg(i: int, content: str = "x") -> dict:
@@ -60,3 +63,20 @@ def test_a_new_question_stands_alone():
     assert resolve_reply("How do I get SPID?", asked) == ("How do I get SPID?", "")
     assert resolve_reply("work permit", answered) == ("work permit", "")
     assert resolve_reply("work permit", []) == ("work permit", "")
+
+
+@pytest.mark.parametrize("note", SERVER_NOTES)
+def test_a_server_note_does_not_hide_the_question_asked(note):
+    asked = _turn("Il mio permesso è scaduto, cosa faccio?", f"Sei cittadino UE?\n\n{note}")
+
+    assert resolve_reply("non UE", asked)[0] == "Il mio permesso è scaduto, cosa faccio?"
+    assert resolve_reply("non UE", trim_history(asked))[0] == asked[0]["content"]
+    assert trim_history(asked)[1]["content"] == "Sei cittadino UE?"
+
+
+def test_a_question_in_the_other_language_is_not_a_reply():
+    history = _turn("Come rinnovo il permesso di soggiorno?", "Che permesso hai?")
+
+    assert resolve_reply("how much is the car tax", history) == ("how much is the car tax", "")
+    assert resolve_reply("Please answer in English", history)[0] == history[0]["content"]
+    assert resolve_reply("my permit", history)[0] == history[0]["content"]

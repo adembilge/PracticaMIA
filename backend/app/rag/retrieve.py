@@ -18,9 +18,6 @@ _OFFICIAL_TERM = "lavoratore domestico"
 
 # Someone whose permit has expired asks what to do. The rule that matters most to them, expulsion
 # after sixty days without asking for renewal, is worded too differently to be found by that.
-_EXPIRED_PERMIT = re.compile(
-    r"(?=.*\b(?:permesso|permit)\b)(?=.*\b(?:scadut[oa]|expired)\b)", re.IGNORECASE | re.DOTALL
-)
 _EXPIRY_RULE = "espulsione permesso di soggiorno scaduto da più di sessanta giorni"
 _EXPIRY_WORDING = "scaduto da più di sessanta giorni"
 
@@ -64,6 +61,62 @@ def _distinct(rows: list[dict]) -> dict[str, dict]:
     return unique
 
 
+_EXPIRY_WORD = re.compile(r"scadut[oaie]|expired")
+_PERMIT_NOUN = re.compile(r"permess[oi]|permits?|soggiorno")
+_OTHER_NOUN = re.compile(
+    r"passaport[oi]|passports?|patente|licen[cs]e|carta|card|ricevuta|receipts?|visto|visa"
+    r"|documento|document"
+)
+# what may stand between a "not" and the expiry it denies
+_BETWEEN = frozenset(
+    "è e ancora yet been has is was mai sia stato stata già al momento actually quite even".split()
+)
+_ARTICLES = frozenset({"il", "la", "lo", "i", "gli", "le"})
+
+
+def _negated(words: list[str], at: int) -> bool:
+    for word in reversed(words[max(0, at - 3) : at]):
+        if word in ("non", "not") or word.endswith("n't"):
+            return True
+        if word not in _BETWEEN:
+            return False
+    return False
+
+
+def _what_expired(words: list[str], at: int) -> int | None:
+    """Where the noun that the expiry word at `at` speaks of stands."""
+
+    def is_noun(i: int) -> bool:
+        return 0 <= i < len(words) and bool(
+            _PERMIT_NOUN.fullmatch(words[i]) or _OTHER_NOUN.fullmatch(words[i])
+        )
+
+    # Italian often puts the subject after: "è scaduta la ricevuta"
+    if at + 1 < len(words) and words[at + 1] in _ARTICLES:
+        for i in (at + 2, at + 3):
+            if is_noun(i):
+                return i
+    near = [i for i in range(at - 8, at + 5) if is_noun(i)]
+    return min(near, key=lambda i: (abs(i - at), i), default=None)
+
+
+def mentions_expired_permit(text: str) -> bool:
+    """True when the text says that a residence permit has expired."""
+    words = re.findall(r"\w+(?:'t\b)?", text.lower().replace("’", "'"))
+    for at, word in enumerate(words):
+        if not _EXPIRY_WORD.fullmatch(word) or _negated(words, at):
+            continue
+        noun = _what_expired(words, at)
+        if noun is None or not _PERMIT_NOUN.fullmatch(words[noun]):
+            continue
+        if words[noun + 1 : noun + 3] in (["di", "costruire"], ["di", "guida"], ["di", "parcheggio"]):
+            continue
+        if noun and words[noun - 1] in ("parking", "building", "driving", "fishing"):
+            continue
+        return True
+    return False
+
+
 def _with_expiry_rule(chunks: list[dict], embedder, rpc) -> list[dict]:
     try:
         rows = rpc(embedder.embed_query(_EXPIRY_RULE), _EXPIRY_RULE, "immigrazione", 1)
@@ -77,36 +130,43 @@ def _with_expiry_rule(chunks: list[dict], embedder, rpc) -> list[dict]:
 
 def expiry_rule_passage(question: str, chunks: list[dict]) -> dict | None:
     """The passage stating the sixty-day rule, when the question is about an expired permit."""
-    if not _EXPIRED_PERMIT.match(question):
+    if not mentions_expired_permit(question):
         return None
     return next(
         (c for c in chunks if _EXPIRY_WORDING in " ".join(c.get("content", "").split())), None
     )
 
 
-def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") -> list[dict]:
-    """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity."""
+def retrieve_chunks(
+    query: str, topic: str, embedder, rpc, context: str = "", expired: bool | None = None
+) -> list[dict]:
+    """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity.
+
+    Raises what `rpc` raised when the search of the routed subject cannot be made.
+    """
+    if expired is None:
+        expired = mentions_expired_permit(query)
     query = _EVERYDAY_WORDS.sub(_OFFICIAL_TERM, query)
     # context steers the vector search only: the full-text search wants every word to match
     embedding = embedder.embed_query(f"{query}\n{context}" if context else query)
     topic_filter = "" if topic == "genel" else topic
 
-    def search(filt: str) -> list[dict] | None:
+    def search(filt: str, required: bool = False) -> list[dict] | None:
+        failure = None
         for text in (query, " ".join(query.split()[:12])):
             try:
                 return rpc(embedding, text, filt, _POOL)
-            except Exception:
-                continue
+            except Exception as exc:
+                failure = exc
+        if required:
+            raise failure
         return None
 
-    rows = search(topic_filter)
-    if rows is None:
-        return []
-    routed = _distinct(rows)
+    routed = _distinct(search(topic_filter, required=True))
     chosen = list(routed.values())[:PASSAGES]
     if topic_filter:
         chosen = _with_other_topics(chosen, routed, topic, search)
-    if _EXPIRED_PERMIT.match(query):
+    if expired:
         chosen = _with_expiry_rule(chosen, embedder, rpc)
     return chosen
 

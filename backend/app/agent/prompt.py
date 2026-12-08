@@ -60,8 +60,18 @@ def _format_chunk(chunk: dict) -> str:
     )
 
 
+_SECTIONS = ("HISTORY", "SOURCE CHUNKS", "DOCUMENT", "QUESTION")
+
+
+def _as_data(text: str) -> str:
+    """Brackets a line of user text that would pass for the start of a section."""
+    return "\n".join(
+        f"[{line}]" if line.strip().upper() in _SECTIONS else line for line in text.split("\n")
+    )
+
+
 def _format_history(history: list[dict]) -> str:
-    return "\n\n".join(f"{entry['role']}: {entry['content']}" for entry in history)
+    return "\n\n".join(f"{entry['role']}: {_as_data(entry['content'])}" for entry in history)
 
 
 def _build_user_content(state: AgentState) -> str:
@@ -72,8 +82,8 @@ def _build_user_content(state: AgentState) -> str:
     if state["chunks"]:
         parts.append("\n\n".join(_format_chunk(chunk) for chunk in state["chunks"]))
     if state.get("document"):
-        parts.append(f"DOCUMENT\n{state['document']}")
-    parts.append(f"QUESTION\n{state['question']}")
+        parts.append(f"DOCUMENT\n{_as_data(state['document'])}")
+    parts.append(f"QUESTION\n{_as_data(state['question'])}")
     return "\n\n".join(parts)
 
 

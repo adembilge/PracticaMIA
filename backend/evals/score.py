@@ -22,7 +22,8 @@ def from_host(url: str, host: str, topic: str) -> bool:
 # the ways an answer says that the sources do not hold it, as the prompt asks it to
 _DECLINED = re.compile(
     r"\b(?:pages?|sources?)\b[^.\n]{0,40}?\b(?:do(?:es)? not|do(?:es)?n[’\']t)\b"
-    r"|\b(?:pagine|pagina|fonti)\b[^.\n]{0,40}?\bnon\b",
+    r"|\b(?:pagine|pagina|fonti)\b[^.\n]{0,40}?\bnon\b"
+    r"|\b(?:not|non)\b[^.\n]{0,40}?\b(?:pages?|sources?|pagine|pagina|fonti)\b",
     re.IGNORECASE,
 )
 
