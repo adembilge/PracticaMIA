@@ -184,6 +184,21 @@ checks the citations and asks the questions in `unanswerable.jsonl`, which the s
 to see that the reply says so; it spends the same credit or allowance as the app, so `--only` can narrow it to
 a few questions.
 
+## Published answers
+
+The pre-printed questions can have an answer written once, kept in
+[`backend/app/answer_pages`](backend/app/answer_pages) with the passages it rests on:
+
+```bash
+cd backend && python -m ingest.answers draft
+```
+
+A draft does nothing until someone checks it against its passages and writes the date after
+`checked:` in its header. From the next deploy a checked answer is given in the chat without a
+model call or quota, and is published as a plain HTML page under `/answers`, listed in
+`sitemap.xml`. After each recrawl `python -m ingest.answers check` fails for every page whose
+passages changed: check it again, or delete it and make a new draft.
+
 ## Response time and errors
 
 The server writes one JSON line per question: how it ended, how long it took, the model calls and

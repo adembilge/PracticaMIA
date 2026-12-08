@@ -49,3 +49,18 @@ def test_unknown_api_path_is_a_404(monkeypatch, tmp_path: Path):
     response = client.get("/api/nope")
     assert response.status_code == 404
     assert response.json() == {"code": "not_found", "message": "Not found."}
+
+
+def test_a_published_page_is_served_at_its_folder(monkeypatch, tmp_path: Path):
+    page = tmp_path / "static" / "answers" / "x"
+    page.mkdir(parents=True)
+    (page / "index.html").write_text("answer page", encoding="utf-8")
+    (tmp_path / "static" / "index.html").write_text("shell", encoding="utf-8")
+    monkeypatch.setattr("app.main.STATIC_DIR", tmp_path / "static")
+    application = FastAPI()
+    register_spa(application)
+    client = TestClient(application)
+
+    assert client.get("/answers/x").text == "answer page"
+    assert client.get("/answers/x/").text == "answer page"
+    assert client.get("/answers/y").text == "shell"

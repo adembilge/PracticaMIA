@@ -29,6 +29,7 @@ COPY backend/app ./app
 COPY backend/ingest ./ingest
 RUN pip install --no-cache-dir --no-deps .
 COPY --from=web /web/dist ./app/static
+RUN python -m app.pages app/static
 USER app
 EXPOSE 8080
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

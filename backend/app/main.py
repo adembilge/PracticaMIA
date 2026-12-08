@@ -67,7 +67,8 @@ def register_spa(application: FastAPI) -> None:
     def spa_fallback(full_path: str):
         if full_path.startswith("api/"):
             return JSONResponse(status_code=404, content={"code": "not_found", "message": "Not found."})
-        return FileResponse(files.get(full_path, index))
+        folder_page = f"{full_path.rstrip('/')}/index.html"
+        return FileResponse(files.get(full_path) or files.get(folder_page, index))
 
 
 register_spa(app)

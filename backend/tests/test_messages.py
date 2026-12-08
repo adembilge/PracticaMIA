@@ -313,3 +313,24 @@ def test_document_too_long_returns_bad_request(monkeypatch):
     )
 
     assert response.status_code == 400
+
+
+def test_a_stored_answer_uses_neither_the_model_nor_the_quota(monkeypatch):
+    user_id = uuid4()
+    calls = _install_title_path(monkeypatch)
+
+    def reserve(*_args, **_kwargs):
+        raise AssertionError("a stored answer is free")
+
+    monkeypatch.setattr("app.quota.reserve_quota", reserve)
+    monkeypatch.setattr(
+        "app.api.messages.stored_answer", lambda _question: ("Risposta controllata.", [])
+    )
+    client, store = _client(monkeypatch, user_id)
+    conv_id = store.insert_conversation(str(user_id), "New chat")["id"]
+
+    posted = client.post(f"/api/conversations/{conv_id}/messages", json={"content": "Come?"})
+
+    assert "Risposta controllata." in posted.text
+    assert calls["complete"] == 0
+    assert [row["role"] for row in store.list_messages(conv_id)] == ["user", "assistant"]

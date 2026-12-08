@@ -9,6 +9,7 @@ from app import db as db_mod
 from app import quota as quota_mod
 from app.agent.graph import stream_grounded_answer
 from app.agent.history import trim_history
+from app.answers import stored_answer
 from app.auth import current_user_id
 from app.documents import MAX_DOCUMENT_CHARS
 from app.store import Message, get_store
@@ -167,35 +168,42 @@ def _turn(
     document: str = "",
     replaces: str | None = None,
 ):
-    day = quota_mod.rome_today()
-    decision = quota_mod.reserve_quota(
-        user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
-    )
-    if not decision["allowed"]:
-        code = _QUOTA_CODES.get(decision["reason"], "quota_global")
-        log.outcome = code
-        yield sse(
-            "error",
-            {"code": code, "message": quota_denial_message(accept_language)},
-        )
-        return
-
     store = get_store()
     prior = store.list_messages(conversation_id)
     named = conv["title"] != "New chat"
+    removed: list[str] = []
     if replaces is not None:
         start = next((i for i, row in enumerate(prior) if row["id"] == replaces), None)
         if start is not None:
             # a chat still named after its first question takes the new wording
             if start == 0 and conv["title"] == _title_from_question(prior[0]["content"]):
                 named = False
-            store.delete_messages(conversation_id, [row["id"] for row in prior[start:]])
+            removed = [row["id"] for row in prior[start:]]
             prior = prior[:start]
     # A retry asks the question that failed again: it is already stored.
     retry = bool(prior) and prior[-1]["role"] == "user" and prior[-1]["content"] == content
     if retry:
         stored = prior[-1]
         prior = prior[:-1]
+
+    # A checked answer costs no model call. A follow-up or a document changes what is asked.
+    ready = None if prior or document else stored_answer(content)
+    day = quota_mod.rome_today()
+    if ready is None:
+        decision = quota_mod.reserve_quota(
+            user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
+        )
+        if not decision["allowed"]:
+            code = _QUOTA_CODES.get(decision["reason"], "quota_global")
+            log.outcome = code
+            yield sse(
+                "error",
+                {"code": code, "message": quota_denial_message(accept_language)},
+            )
+            return
+
+    if removed:
+        store.delete_messages(conversation_id, removed)
     history = trim_history(
         [{"role": row["role"], "content": row["content"]} for row in prior]
     )
@@ -206,21 +214,25 @@ def _turn(
     answer = ""
     citations: list[dict] = []
     try:
-        context = build_turn_context()
-        for kind, payload in stream_grounded_answer(
-            content,
-            history,
-            context["embedder"],
-            log.counted(context["complete"]),
-            context["profiles"],
-            context["rpc"],
-            document,
-        ):
-            if kind == "token":
-                yield sse("token", {"text": payload})
-            elif kind == "result":
-                answer = payload["answer"]
-                citations = _jsonable_citations(payload["citations"])
+        if ready:
+            answer, citations = ready[0], _jsonable_citations(ready[1])
+            yield sse("token", {"text": answer})
+        else:
+            context = build_turn_context()
+            for kind, payload in stream_grounded_answer(
+                content,
+                history,
+                context["embedder"],
+                log.counted(context["complete"]),
+                context["profiles"],
+                context["rpc"],
+                document,
+            ):
+                if kind == "token":
+                    yield sse("token", {"text": payload})
+                elif kind == "result":
+                    answer = payload["answer"]
+                    citations = _jsonable_citations(payload["citations"])
     except Exception as exc:
         log.failed(exc)
         # A client that disconnects is still charged: the model call has already been spent.
@@ -233,7 +245,8 @@ def _turn(
     message = store.insert_message(conversation_id, "assistant", answer, citations)
     title = None if named else _title_from_question(content)
     store.touch(conversation_id, title)
-    log.outcome = "answered"
+    # kept apart, so stored answers do not flatter the response times
+    log.outcome = "stored" if ready else "answered"
     yield sse("citations", {"citations": citations})
     yield sse("done", {"message_id": message["id"], "answer": answer})
 
