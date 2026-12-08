@@ -6,7 +6,13 @@ from app.agent.state import Citation
 _MIN_PREFIX = 8
 _DECORATION = re.compile(r"^[\s>#*_`]+")
 _WRAPPING = " *_`[]"
-_URL = re.compile(r"(?:https?://|\bwww\.)\S+", re.IGNORECASE)
+_ADDRESS = r"(?:https?://|\bwww\.)"
+_LINK = re.compile(rf"\[([^\]\n]*)\]\(\s*{_ADDRESS}[^\s)]*\s*\)", re.IGNORECASE)
+_BRACKETED_URL = re.compile(rf"[ \t]*[(<]\s*{_ADDRESS}[^\s()<>]*\s*[)>]", re.IGNORECASE)
+# Punctuation that ends the sentence or closes a bracket stays in the text.
+_URL = re.compile(rf"""{_ADDRESS}\S*?(?=[.,;:!?)\]}}>"'”’]*(?:\s|$))""", re.IGNORECASE)
+# Some models mark a source inside the text, repeating its internal id.
+_SOURCE_MARK = re.compile(r"[ \t]*【[^】\n]*】")
 
 
 def unwrap(line: str) -> str:
@@ -14,7 +20,11 @@ def unwrap(line: str) -> str:
     return _DECORATION.sub("", line).replace("**:", ":", 1)
 
 
-def strip_urls(text: str) -> str:
+def clean_answer(text: str) -> str:
+    """Removes addresses, which the model must not write, and its inline source marks."""
+    text = _SOURCE_MARK.sub("", text)
+    text = _LINK.sub(r"\1", text)
+    text = _BRACKETED_URL.sub("", text)
     return _URL.sub("", text)
 
 
@@ -38,7 +48,7 @@ def parse_generation(raw: str) -> tuple[str, list[str], str | None]:
             value = line[len("REFINE:") :].strip(_WRAPPING)
             refine = value or None
 
-    answer = strip_urls("\n".join(lines[:answer_end]).strip())
+    answer = clean_answer("\n".join(lines[:answer_end]).strip())
     return answer, citation_ids, refine
 
 

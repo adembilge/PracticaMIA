@@ -1,3 +1,4 @@
+import re
 from typing import Literal
 
 from app.rag.topics import GENERAL_PORTAL, TOPICS
@@ -6,6 +7,10 @@ TOPIC_COSINE_THRESHOLD = 0.45
 PASSAGES = 4
 # The same text is often published at several addresses, so fetch spares to replace repeats.
 _POOL = 12
+
+# Official pages say "lavoratore domestico", so a search for the everyday word finds nothing.
+_EVERYDAY_WORDS = re.compile(r"\b(?:badant[ei]|colf|baby[ -]?sitter)\b", re.IGNORECASE)
+_OFFICIAL_TERM = "lavoratore domestico"
 
 _PORTAL_EN = (
     "The indexed official pages do not state this. Start from {portal_name}: {portal_url}"
@@ -40,6 +45,7 @@ def route_topic(query_embedding: list[float], profiles: list[dict]) -> str:
 
 def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") -> list[dict]:
     """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity."""
+    query = _EVERYDAY_WORDS.sub(_OFFICIAL_TERM, query)
     # context steers the vector search only: the full-text search wants every word to match
     embedding = embedder.embed_query(f"{query}\n{context}" if context else query)
     topic_filter = "" if topic == "genel" else topic
