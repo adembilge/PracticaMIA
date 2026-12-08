@@ -1,13 +1,12 @@
 import { FormEvent, useState } from "react";
-import { Alert } from "../components/Alert";
-import { useCaptcha } from "../components/Captcha";
-import { EmailField, PasswordField, SentReceipt } from "../components/Fields";
-import { PublicFrame } from "../components/PublicFrame";
-import { TransitionLink } from "../components/TransitionLink";
+import { Alert } from "./Alert";
+import { useCaptcha } from "./Captcha";
+import { EmailField, PasswordField, SentReceipt } from "./Fields";
+import { TransitionLink } from "./TransitionLink";
 import { useI18n } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
 
-export function RegisterPage() {
+export function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
   const { t } = useI18n();
   const captcha = useCaptcha();
   const [email, setEmail] = useState("");
@@ -36,7 +35,7 @@ export function RegisterPage() {
   }
 
   return (
-    <PublicFrame title={t("createAccount")}>
+    <>
       {showCheckEmail ? (
         <SentReceipt />
       ) : (
@@ -56,9 +55,11 @@ export function RegisterPage() {
         </form>
       )}
       <nav className="form-links">
-        <TransitionLink to="/login">{t("signIn")}</TransitionLink>
+        <button type="button" onClick={onSignIn}>
+          {t("signIn")}
+        </button>
         <TransitionLink to="/privacy">{t("privacy")}</TransitionLink>
       </nav>
-    </PublicFrame>
+    </>
   );
 }

@@ -7,7 +7,7 @@ import { useI18n } from "../lib/i18n";
 import { shake } from "../lib/motion";
 import { openedFromDeadLink, supabase } from "../lib/supabase";
 
-export function LoginForm() {
+export function LoginForm({ onSignUp }: { onSignUp: () => void }) {
   const { t } = useI18n();
   const captcha = useCaptcha();
   const formRef = useRef<HTMLFormElement>(null);
@@ -51,7 +51,9 @@ export function LoginForm() {
         {showBadCredentials ? <Alert>{t("badCredentials")}</Alert> : null}
       </form>
       <nav className="form-links">
-        <TransitionLink to="/register">{t("createAccount")}</TransitionLink>
+        <button type="button" onClick={onSignUp}>
+          {t("createAccount")}
+        </button>
         <TransitionLink to="/forgot">{t("forgot")}</TransitionLink>
         <TransitionLink to="/privacy">{t("privacy")}</TransitionLink>
       </nav>

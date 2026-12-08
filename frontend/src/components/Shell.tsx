@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
 import { Icon } from "./Icons";
@@ -24,7 +24,14 @@ function useMobileSidebar() {
   return { mobile, sidebarHidden, setSidebarHidden };
 }
 
-export function Shell() {
+type ShellProps = {
+  /** Takes the place of the signed-in sidebar. */
+  sidebar?: (props: { hidden: boolean; showClose: boolean; onClose: () => void }) => ReactNode;
+  /** Takes the place of the routed page. */
+  children?: ReactNode;
+};
+
+export function Shell({ sidebar, children }: ShellProps) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const { mobile, sidebarHidden, setSidebarHidden } = useMobileSidebar();
@@ -52,17 +59,22 @@ export function Shell() {
   }, [open, setSidebarHidden]);
 
   const wide = pathname === "/app/sources";
+  const sidebarProps = {
+    hidden: mobile && sidebarHidden,
+    showClose: open,
+    onClose: () => setSidebarHidden(true),
+  };
 
   return (
     <div className="shell">
       <a className="skip-link" href="#content">
         {t("skipToContent")}
       </a>
-      <Sidebar
-        hidden={mobile && sidebarHidden}
-        showClose={open}
-        onClose={() => setSidebarHidden(true)}
-      />
+      {sidebar ? (
+        sidebar(sidebarProps)
+      ) : (
+        <Sidebar {...sidebarProps} />
+      )}
       {mobile ? (
         <div
           className={open ? "backdrop is-open" : "backdrop"}
@@ -91,7 +103,7 @@ export function Shell() {
           </header>
         ) : null}
         <main id="content" tabIndex={-1} className={wide ? "page page--wide" : "page"}>
-          <Outlet />
+          {children ?? <Outlet />}
         </main>
       </div>
     </div>

@@ -10,7 +10,11 @@ const copy: Record<string, { en: string; it: string }> = {
     en: "Sign in to get an answer. Your question is kept.",
     it: "Entra per avere una risposta. La domanda resta salvata.",
   },
-  createAccount: { en: "Create account", it: "Crea un account" },
+  createAccount: { en: "Sign up", it: "Registrati" },
+  guestHistory: {
+    en: "Sign in to keep your questions here.",
+    it: "Entra per ritrovare qui le tue domande.",
+  },
   email: { en: "Email", it: "Email" },
   password: { en: "Password", it: "Password" },
   forgot: { en: "Forgot password", it: "Password dimenticata" },
