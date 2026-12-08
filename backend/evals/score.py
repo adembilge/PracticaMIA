@@ -51,8 +51,12 @@ def score_search(case: dict, embedder, profiles: list[dict], rpc) -> dict:
     language, uncertain = detect_language(question)
     topic = route_topic(embedder.embed_query(question), profiles)
     chunks = retrieve_chunks(question, topic, embedder, rpc)
+    pages = case.get("pages", [])
+    # an answer can be published on two sites, so an expected page counts on either
     rank = _first_place(
-        chunks, lambda chunk: from_host(chunk.get("url", ""), case["host"], case["topic"])
+        chunks,
+        lambda chunk: from_host(chunk.get("url", ""), case["host"], case["topic"])
+        or on_page(chunk, pages),
     )
     result = {
         "language": language == case["language"] and not uncertain,

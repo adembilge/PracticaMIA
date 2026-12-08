@@ -120,3 +120,18 @@ def test_an_invented_answer_to_an_unanswerable_question_fails():
 
     assert (result["declined"], passed(result)) == (False, False)
     assert ("Says it does not know", "0/1") in summary([result])
+
+
+def test_an_expected_page_on_another_site_is_the_expected_source():
+    case = {**CASE, "pages": ["normattiva.it/legge"]}
+    row = {
+        "id": "1",
+        "url": "https://www.normattiva.it/legge",
+        "content": "60 giorni",
+        "topic": "immigrazione",
+        "cosine_similarity": 0.8,
+    }
+
+    result = score_search(case, Embedder(), PROFILES, lambda *_args: [dict(row)])
+
+    assert (result["rank"], result["page"], passed(result)) == (1, 1, True)
