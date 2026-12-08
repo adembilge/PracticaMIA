@@ -3,6 +3,7 @@ from typing import Callable, Literal
 
 from langgraph.graph import END, StateGraph
 
+from app.agent.history import resolve_reply
 from app.agent.parse import clean_answer, parse_generation, unwrap, validate_citations
 from app.agent.prompt import build_prompt
 from app.agent.state import AgentState
@@ -202,25 +203,29 @@ def groq_stream(messages: list[dict]):
 
 
 def stream_grounded_answer(question, history, embedder, complete, profiles, rpc, document=""):
-    language, unsupported_language = detect_language(question)
+    asked, details = resolve_reply(question, history)
+    language, unsupported_language = detect_language(asked)
     if unsupported_language:
         yield ("token", _UNSUPPORTED_ANSWER)
         yield ("result", {"answer": _UNSUPPORTED_ANSWER, "citations": []})
         return
 
-    topic = route_topic(embedder.embed_query(question), profiles)
+    searched = f"{asked}\n{details}" if details else asked
+    topic = route_topic(embedder.embed_query(searched), profiles)
     context = document[:_SEARCH_CONTEXT_CHARS]
     if document:
-        document_topic = route_topic(embedder.embed_query(f"{question}\n{context}"), profiles)
+        document_topic = route_topic(embedder.embed_query(f"{searched}\n{context}"), profiles)
     refined_query = None
     retrieval_round = 0
 
     while retrieval_round < 2:
-        query = refined_query or question
-        chunks = retrieve_chunks(query, topic, embedder, rpc)
+        query = refined_query or asked
+        extra = "" if refined_query else details
+        chunks = retrieve_chunks(query, topic, embedder, rpc, extra)
         if document:
             # search the question alone too: it may be about something the document is not
-            related = retrieve_chunks(query, document_topic, embedder, rpc, context)
+            both = f"{extra}\n{context}" if extra else context
+            related = retrieve_chunks(query, document_topic, embedder, rpc, both)
             chunks = [
                 {**chunk, "content": chunk["content"][:_PASSAGE_CHARS_WITH_DOCUMENT]}
                 for chunk in _interleave(chunks, related, _PASSAGES_WITH_DOCUMENT)
