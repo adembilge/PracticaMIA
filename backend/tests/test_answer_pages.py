@@ -1,0 +1,74 @@
+from pathlib import Path
+
+from app import answers
+from app.pages import build, to_html
+from ingest.answers import page_name, preset_questions, stale_pages, write_draft
+from ingest.upsert import text_hash
+
+QUESTION = "Come rinnovo il permesso di soggiorno?"
+CITATION = {
+    "chunk_id": "1",
+    "title": "Permesso",
+    "url": "https://www.poliziadistato.it/x",
+    "heading": "",
+    "fetched_at": "2026-11-01",
+    "passage": "Entro 60 giorni.",
+}
+
+
+def _draft(directory: Path) -> Path:
+    write_draft(directory, "it", QUESTION, "Entro **60** giorni.", [CITATION])
+    return directory / f"{page_name('it', QUESTION)}.md"
+
+
+def _check(path: Path) -> None:
+    text = path.read_text(encoding="utf-8").replace("checked:\n", "checked: 2026-12-08\n")
+    path.write_text(text, encoding="utf-8")
+    answers._by_question.cache_clear()
+
+
+def test_an_unchecked_draft_is_neither_served_nor_published(monkeypatch, tmp_path: Path):
+    _draft(tmp_path / "pages")
+    monkeypatch.setattr(answers, "PAGES_DIR", tmp_path / "pages")
+    answers._by_question.cache_clear()
+
+    assert answers.stored_answer(QUESTION) is None
+    assert build(tmp_path / "static", tmp_path / "pages") == 0
+    assert not (tmp_path / "static" / "answers").exists()
+
+
+def test_a_checked_page_is_served_and_published(monkeypatch, tmp_path: Path):
+    path = _draft(tmp_path / "pages")
+    _check(path)
+    monkeypatch.setattr(answers, "PAGES_DIR", tmp_path / "pages")
+
+    answer, citations = answers.stored_answer("  come rinnovo il permesso di soggiorno ")
+    assert answer == "Entro **60** giorni."
+    assert citations == [CITATION]
+
+    assert build(tmp_path / "static", tmp_path / "pages") == 1
+    page = (tmp_path / "static" / "answers" / path.stem / "index.html").read_text(encoding="utf-8")
+    assert "<strong>60</strong>" in page
+    assert CITATION["url"] in page
+    assert f"/answers/{path.stem}</loc>" in (tmp_path / "static" / "sitemap.xml").read_text()
+
+
+def test_markup_from_the_model_is_escaped():
+    out = to_html("<script>x</script>\n\n- uno\n- due\n\n| a | b |\n|---|---|\n| 1 | 2 |")
+
+    assert "<script>" not in out
+    assert out.count("<li>") == 2
+    assert "<td>2</td>" in out
+
+
+def test_a_page_whose_passage_changed_is_flagged():
+    pages = [{"name": "p", "sources": [{"passage_hash": text_hash("Entro 60 giorni.")}]}]
+
+    assert stale_pages(pages, lambda _hashes: set()) == ["p"]
+    assert stale_pages(pages, lambda hashes: set(hashes)) == []
+
+
+def test_preset_questions_are_read_with_their_language():
+    source = 'a: { en: ["How?", "Why?"], it: ["Come?"] }, b: { en: ["How?"], it: [] }'
+
+    assert preset_questions(source) == [("en", "How?"), ("en", "Why?"), ("it", "Come?")]
