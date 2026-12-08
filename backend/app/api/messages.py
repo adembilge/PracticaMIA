@@ -260,7 +260,12 @@ def _turn(
                     answer = payload["answer"]
                     citations = _jsonable_citations(payload["citations"])
         message = store.insert_message(conversation_id, "assistant", answer, citations)
-    # A client that disconnects raises GeneratorExit, which passes: the model call is spent.
+    # The reader stopped or left: the model call is spent, and an edit they sent stands,
+    # so the messages it replaces must not come back.
+    except GeneratorExit:
+        if removed:
+            _quietly("delete", lambda: store.delete_messages(conversation_id, removed))
+        raise
     except Exception as exc:
         log.failed(exc)
         if reserved:

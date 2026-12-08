@@ -33,6 +33,8 @@ function clean(source: string): string {
   return source.replace(/【[^】]*】/g, "").replace(/\[([^\]]+)\]\(\s*\)/g, "$1");
 }
 
+const LEAD_IN = /:\s*(\*\*)?\s*$|^\*\*[^*]+\*\*\s*$/;
+
 export function parseBlocks(source: string): Block[] {
   const lines = clean(source).split("\n");
   const blocks: Block[] = [];
@@ -50,7 +52,11 @@ export function parseBlocks(source: string): Block[] {
   function resumed(number: number): number {
     for (let i = blocks.length - 1; i >= 0; i -= 1) {
       const block = blocks[i];
-      if (block.kind === "p") continue;
+      if (block.kind === "p") {
+        // introduced anew, a "1." starts a list of its own
+        if (number === 1 && LEAD_IN.test(block.text.split("\n").pop() ?? "")) break;
+        continue;
+      }
       if (block.kind !== "ol") break;
       return number <= block.start + block.items.length - 1
         ? block.start + block.items.length

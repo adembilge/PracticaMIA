@@ -73,7 +73,7 @@ def test_other_latin_languages_are_still_refused(question):
 @pytest.mark.parametrize(
     "question",
     ["Spid", "SPID", "ISEE", "Naspi domanda", "Tessera sanitaria", "Bonus asilo nido",
-     "ISEE scadenza", "730 precompilato", "carta d'identità", "unemployment benefit"],
+     "ISEE scadenza", "730 precompilato", "carta d'identità"],
 )
 def test_a_few_words_are_never_refused_and_follow_the_interface(question):
     assert detect_language(question)[1] is False
@@ -132,3 +132,29 @@ def test_golden_questions_keep_their_language():
 )
 def test_requested_language(text, language):
     assert requested_language(text) == language
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "How do I write my name in Italian on the form?",
+        "Do I need to write the application in Italian?",
+        "How should I reply in Italian to a letter from the Questura?",
+    ],
+)
+def test_a_question_about_a_language_does_not_ask_for_it(text):
+    assert requested_language(text) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Residence permit renewal",
+        "Work permit",
+        "Citizenship by marriage",
+        "Family reunification",
+        "Unemployment benefit",
+    ],
+)
+def test_a_short_english_question_stays_english_in_the_italian_interface(text):
+    assert detect_language(text, "it") == ("en", False)

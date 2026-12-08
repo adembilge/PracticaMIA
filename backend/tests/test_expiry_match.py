@@ -15,6 +15,8 @@ from app.rag.retrieve import mentions_expired_permit
         "Come rinnovo il permesso di soggiorno?\nsì, scaduto da 3 mesi",
         "I haven't renewed my expired permit",
         "Il passaporto è valido ma è scaduto il permesso",
+        "Il permesso di soggiorno di mio marito, che lavora a Milano da tre anni come cuoco, è scaduto",
+        "My residence permit, which I got in 2022 for work as a nurse in Rome, has expired",
     ],
 )
 def test_an_expired_permit_is_recognised(text):
@@ -36,6 +38,7 @@ def test_an_expired_permit_is_recognised(text):
         "il permesso di soggiorno e' scaduta la ricevuta",
         "My permesso di soggiorno is expiring",
         "When does my permit expire?",
+        "Ho chiesto il rinnovo ma la ricevuta è scaduta, il permesso?",
     ],
 )
 def test_other_expiries_are_not(text):

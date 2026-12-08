@@ -7,6 +7,7 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
+from app.api.messages import save_turn
 from app.main import http_exception_handler
 from app.security import SecurityMiddleware
 from memory_store import MemoryChatStore
@@ -267,3 +268,38 @@ def test_slow_database_calls_do_not_queue_behind_each_other(monkeypatch):
 
     assert [r.status_code for r in responses] == [200] * 5
     assert time.monotonic() - started < 1.5
+
+
+def test_stopping_an_edit_does_not_bring_the_old_messages_back(monkeypatch):
+    user = uuid4()
+    _client_, store = _client(monkeypatch, user)
+    conv = store.insert_conversation(str(user), "Kept")
+    old = store.insert_message(conv["id"], "user", "old question?", [])
+    store.insert_message(conv["id"], "assistant", "old answer", [])
+    _patch_quota(monkeypatch, {"allowed": True, "reason": None}, [])
+    _install_context(monkeypatch, complete=lambda _m: "Answer", rpc=ChunkRpc())
+
+    turn = save_turn(user, conv["id"], "edited question?", "en", conv, "", old["id"])
+    next(turn)
+    turn.close()
+
+    assert [row["content"] for row in store.list_messages(conv["id"])] == ["edited question?"]
+
+
+def test_a_search_outage_is_an_upstream_error_and_costs_nothing(monkeypatch):
+    user = uuid4()
+    client, store = _client(monkeypatch, user)
+    conv = store.insert_conversation(str(user), "New chat")
+    charged: list = []
+    _patch_quota(monkeypatch, {"allowed": True, "reason": None}, charged)
+
+    def down(*_args):
+        raise RuntimeError("search is down")
+
+    _install_context(monkeypatch, complete=lambda _m: "x", rpc=down)
+
+    events = parse_sse(_post(client, conv["id"], "How do I renew my permit if I work here?").text)
+
+    assert events[-1][0] == "error" and events[-1][1]["code"] == "upstream"
+    assert not any(name == "token" for name, _ in events)
+    assert charged == []

@@ -83,7 +83,7 @@ def _negated(words: list[str], at: int) -> bool:
     return False
 
 
-def _what_expired(words: list[str], at: int) -> int | None:
+def _what_expired(words: list[str], clauses: list[int], sentences: list[int], at: int) -> int | None:
     """Where the noun that the expiry word at `at` speaks of stands."""
 
     def is_noun(i: int) -> bool:
@@ -92,21 +92,36 @@ def _what_expired(words: list[str], at: int) -> int | None:
         )
 
     # Italian often puts the subject after: "è scaduta la ricevuta"
-    if at + 1 < len(words) and words[at + 1] in _ARTICLES:
+    if at + 1 < len(words) and words[at + 1] in _ARTICLES and clauses[at + 1] == clauses[at]:
         for i in (at + 2, at + 3):
             if is_noun(i):
                 return i
     near = [i for i in range(at - 8, at + 5) if is_noun(i)]
-    return min(near, key=lambda i: (abs(i - at), i), default=None)
+    if near:
+        return min(near, key=lambda i: (abs(i - at), i))
+    # a long description may part the subject from its verb
+    earlier = [i for i in range(at) if sentences[i] == sentences[at] and is_noun(i)]
+    return max(earlier, default=None)
 
 
 def mentions_expired_permit(text: str) -> bool:
     """True when the text says that a residence permit has expired."""
-    words = re.findall(r"\w+(?:'t\b)?", text.lower().replace("’", "'"))
+    words: list[str] = []
+    clauses: list[int] = []
+    sentences: list[int] = []
+    clause = sentence = 0
+    for token in re.findall(r"\w+(?:'t\b)?|[,;:.?!\n]", text.lower().replace("’", "'")):
+        if token in ",;:.?!\n":
+            clause += 1
+            sentence += token in ".?!\n"
+            continue
+        words.append(token)
+        clauses.append(clause)
+        sentences.append(sentence)
     for at, word in enumerate(words):
         if not _EXPIRY_WORD.fullmatch(word) or _negated(words, at):
             continue
-        noun = _what_expired(words, at)
+        noun = _what_expired(words, clauses, sentences, at)
         if noun is None or not _PERMIT_NOUN.fullmatch(words[noun]):
             continue
         if words[noun + 1 : noun + 3] in (["di", "costruire"], ["di", "guida"], ["di", "parcheggio"]):

@@ -110,3 +110,11 @@ def test_no_published_answer_has_a_space_before_punctuation():
     narrow = re.compile("[  ]+(?=[.,;:!?](?:\s|$))", re.MULTILINE)
 
     assert [page["name"] for page in answers.load_pages() if narrow.search(page["answer"])] == []
+
+
+def test_a_list_introduced_anew_starts_at_one():
+    from app.pages import to_html
+
+    html = to_html("**Documenti:**\n\n1. Passaporto\n2. Foto\n\n**Passaggi:**\n\n1. Compila")
+
+    assert html.count('<ol start="1">') == 2

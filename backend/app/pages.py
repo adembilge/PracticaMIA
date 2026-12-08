@@ -60,6 +60,9 @@ def _cells(line: str, tag: str) -> str:
     return "<tr>" + "".join(f"<{tag}>{_inline(c.strip())}</{tag}>" for c in cells) + "</tr>"
 
 
+_LEAD_IN = re.compile(r":\s*(\*\*)?\s*$|^\*\*[^*]+\*\*\s*$")
+
+
 def to_html(markdown: str) -> str:
     """Everything is escaped first: the text comes from a model."""
     out: list[str] = []
@@ -82,6 +85,8 @@ def to_html(markdown: str) -> str:
     number = 0
     # the number the next item of an interrupted list would carry
     following_item = 0
+    # a line that introduces something, so a "1." after it starts a list of its own
+    led_in = False
     while number < len(lines):
         line = lines[number]
         following = lines[number + 1] if number + 1 < len(lines) else ""
@@ -116,11 +121,14 @@ def to_html(markdown: str) -> str:
         elif numbered := _NUMBERED.match(line):
             if open_tag != "ol":
                 first = int(numbered[1])
+                if first == 1 and led_in:
+                    following_item = 0
                 if first < following_item:
                     first = following_item
                 following_item = first
                 start("ol", f' start="{first}"')
             following_item += 1
+            led_in = False
             out.append(f"<li>{_inline(numbered[2])}</li>")
         elif open_tag in ("ul", "ol") and line[0].isspace() and lines[number - 1].strip():
             out[-1] = f"{out[-1].removesuffix('</li>')} {_inline(line.strip())}</li>"
@@ -130,6 +138,7 @@ def to_html(markdown: str) -> str:
             if open_tag == "p":
                 out.append("<br>")
             start("p")
+            led_in = bool(_LEAD_IN.search(text))
             out.append(_inline(text))
         number += 1
     close()

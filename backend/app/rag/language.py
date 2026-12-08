@@ -33,6 +33,14 @@ _ITALIAN_TERMS = frozenset(
 )
 
 
+# Words of a short English question that no other language here shares.
+_ENGLISH_TERMS = frozenset(
+    {"permit", "renewal", "residence", "citizenship", "marriage", "family", "reunification",
+     "unemployment", "benefit", "benefits", "work", "health", "tax", "student", "appointment",
+     "driving", "licence", "license"}
+)
+
+
 def _words(text: str) -> set[str]:
     return set(re.findall(r"\b\w+\b", text.lower()))
 
@@ -47,6 +55,8 @@ def _clue_language(text: str) -> Literal["en", "it"] | None:
         return "it"
     if not english and words & _ITALIAN_TERMS:
         return "it"
+    if not italian and words & _ENGLISH_TERMS:
+        return "en"
     return None
 
 
@@ -75,11 +85,14 @@ def _is_a_few_latin_words(text: str) -> bool:
     return len(re.findall(r"\w+", text)) <= 3 and all(char < "\u0250" for char in letters)
 
 
+# only where it is said to us: "how should I reply in Italian?" asks about a letter
+_TO_US = r"(?:^|[.?!,;:\n])\W*(?:(?:please|can you|could you|per favore|puoi|potresti)\W+)*"
+
 _ASKED_FOR = (
     re.compile(
-        r"\b(?:answer|reply|respond|write|explain)(?:\s+\w+){0,2}\s+in\s+(english|italian)\b"
-        r"|\b(?:rispondi|rispondimi|scrivi|scrivimi|spiega|spiegami|spiegalo|parla|parlami)"
-        r"(?:\s+\w+){0,2}\s+in\s+(inglese|italiano)\b",
+        _TO_US + r"(?:(?:answer|reply|respond|write|explain)(?:\s+\w+){0,2}\s+in\s+(english|italian)\b"
+        r"|(?:rispondi|rispondimi|rispondere|scrivi|scrivimi|scrivere|spiega|spiegami|spiegalo"
+        r"|spiegare|parla|parlami)(?:\s+\w+){0,2}\s+in\s+(inglese|italiano)\b)",
         re.IGNORECASE,
     ),
     # the whole message, as in "in English please"
