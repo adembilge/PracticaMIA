@@ -47,6 +47,28 @@ export type ChatMessage = {
   citations: Citation[];
 };
 
+/** A PDF attached to the questions of one chat. Held in memory only, never stored. */
+export type Attachment = { name: string; text: string; truncated: boolean };
+
+/** Matches MAX_PDF_BYTES in backend/app/documents.py. */
+const MAX_PDF_BYTES = 4 * 1024 * 1024;
+
+/** Throws an Error whose message is a code: too_large, not_pdf, unreadable, no_text or failed. */
+export async function readDocument(file: File): Promise<Attachment> {
+  if (file.size > MAX_PDF_BYTES) throw new Error("too_large");
+  const response = await fetch("/api/documents", {
+    method: "POST",
+    headers: { ...(await authHeader()), "Content-Type": "application/pdf" },
+    body: file,
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const known = ["too_large", "not_pdf", "unreadable", "no_text"];
+    throw new Error(known.includes(body.code) ? body.code : "failed");
+  }
+  return { name: file.name, text: body.text, truncated: body.truncated };
+}
+
 export async function deleteAccount(): Promise<void> {
   const response = await fetch("/api/account", { method: "DELETE", headers: await authHeader() });
   if (response.status === 204) return;
@@ -112,6 +134,7 @@ export async function streamMessage(
     onError: (code: string, message: string) => void;
   },
   lang: "en" | "it",
+  document?: string,
 ): Promise<void> {
   const { onToken, onCitations, onDone, onError } = handlers;
   const headers = await authHeader();
@@ -124,7 +147,7 @@ export async function streamMessage(
         "Content-Type": "application/json",
         "Accept-Language": lang,
       },
-      body: JSON.stringify({ content }),
+      body: JSON.stringify({ content, document }),
     });
   } catch {
     onError("upstream", "API unreachable");

@@ -1,8 +1,10 @@
 """Response headers and a request size limit, as plain ASGI so streaming is untouched."""
 
 from app.config import get_settings
+from app.documents import MAX_PDF_BYTES
 
-# The largest question is 8,000 characters, which stays well below this even when escaped.
+# The largest question is 8,000 characters and an attached document's text 6,000, which stay
+# below this together.
 MAX_BODY_BYTES = 64 * 1024
 
 
@@ -43,6 +45,8 @@ class SecurityMiddleware:
                 message = {**message, "headers": [*message.get("headers", []), *_headers()]}
             await send(message)
 
+        limit = MAX_PDF_BYTES if scope["path"] == "/api/documents" else MAX_BODY_BYTES
+
         # Read the body here, so an oversized one is refused even without a Content-Length.
         buffered: list[dict] = []
         size = 0
@@ -50,7 +54,7 @@ class SecurityMiddleware:
             message = await receive()
             buffered.append(message)
             size += len(message.get("body", b""))
-            if size > MAX_BODY_BYTES:
+            if size > limit:
                 await _too_large(send_with_headers)
                 return
             if message["type"] != "http.request" or not message.get("more_body"):

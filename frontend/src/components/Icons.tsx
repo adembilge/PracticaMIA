@@ -12,6 +12,7 @@ const PATHS = {
   door: "M13 4H5v16h8M10 12h11M17 8l4 4-4 4",
   checklist: "M3 6l2 2 3-4M3 16l2 2 3-4M11 6h10M11 16h10",
   send: "M12 19V5M6 11l6-6 6 6",
+  clip: "M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L14 7",
   copy: "M9 9h11v11H9zM15 9V4H4v11h5",
   printer: "M7 9V3h10v6M7 18H3V9h18v9h-4M7 14h10v7H7z",
   search: "M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5",

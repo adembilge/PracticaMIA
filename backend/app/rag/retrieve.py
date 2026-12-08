@@ -38,9 +38,10 @@ def route_topic(query_embedding: list[float], profiles: list[dict]) -> str:
     return best_topic
 
 
-def retrieve_chunks(query: str, topic: str, embedder, rpc) -> list[dict]:
+def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") -> list[dict]:
     """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity."""
-    embedding = embedder.embed_query(query)
+    # context steers the vector search only: the full-text search wants every word to match
+    embedding = embedder.embed_query(f"{query}\n{context}" if context else query)
     topic_filter = "" if topic == "genel" else topic
 
     def call(text: str, filt: str) -> list[dict]:

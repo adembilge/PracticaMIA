@@ -137,24 +137,24 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Il nostro server, su Render",
   },
   routeServerText: {
-    en: "Checks your sign-in and your daily limit.",
-    it: "Controlla l'accesso e il limite giornaliero.",
+    en: "Checks your sign-in and your daily limit, and reads the text of a PDF you attach.",
+    it: "Controlla l'accesso e il limite giornaliero, e legge il testo di un PDF allegato.",
   },
   routeSearch: {
     en: "Cloudflare Workers AI",
     it: "Cloudflare Workers AI",
   },
   routeSearchText: {
-    en: "Receives the question text to search the official pages.",
-    it: "Riceve il testo della domanda per cercare nelle pagine ufficiali.",
+    en: "Receives the question, and the start of an attached PDF, to search the official pages.",
+    it: "Riceve la domanda, e l'inizio di un PDF allegato, per cercare nelle pagine ufficiali.",
   },
   routeModel: {
     en: "Groq",
     it: "Groq",
   },
   routeModelText: {
-    en: "Receives the question, recent messages of that chat and official passages, and writes the answer.",
-    it: "Riceve la domanda, i messaggi recenti di quella chat e i brani ufficiali, e scrive la risposta.",
+    en: "Receives the question, recent messages of that chat, official passages and the text of an attached PDF, and writes the answer.",
+    it: "Riceve la domanda, i messaggi recenti di quella chat, i brani ufficiali e il testo di un PDF allegato, e scrive la risposta.",
   },
   routeStore: {
     en: "Supabase, in the EU",
@@ -171,6 +171,14 @@ const copy: Record<string, { en: string; it: string }> = {
   artKeepBody: {
     en: "Your email, your chats (questions, answers, source links and titles) and how many questions you asked each day. Sign-in is handled by Supabase Auth.",
     it: "La tua email, le tue chat (domande, risposte, link alle fonti e titoli) e quante domande hai fatto ogni giorno. L'accesso è gestito da Supabase Auth.",
+  },
+  artFileTitle: {
+    en: "Attached documents",
+    it: "Documenti allegati",
+  },
+  artFileBody: {
+    en: "A PDF and its text are not stored. Codice fiscale, passport and permit numbers, IBAN and email addresses are hidden by an automatic check that can miss some; names, addresses and the rest are sent as written. The answer is saved with the chat and can repeat what the document says.",
+    it: "Il PDF e il suo testo non vengono conservati. Codice fiscale, numeri di passaporto e di permesso, IBAN ed email sono oscurati da un controllo automatico che può non riconoscerli tutti; nomi, indirizzi e il resto vengono inviati così come sono. La risposta resta nella chat e può ripetere quello che dice il documento.",
   },
   artBrowserTitle: {
     en: "What stays in your browser",
@@ -265,6 +273,34 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Invia comunque",
   },
   retry: { en: "Try again", it: "Riprova" },
+  docAttach: { en: "Attach a PDF", it: "Allega un PDF" },
+  docRemove: { en: "Remove the document", it: "Rimuovi il documento" },
+  docReading: { en: "Reading the document", it: "Leggo il documento" },
+  docTruncated: {
+    en: "Only the beginning of this document is read.",
+    it: "Di questo documento viene letto solo l'inizio.",
+  },
+  docNote: {
+    en: "Its text is sent with your questions in this chat and the file is not saved. Names and addresses are not hidden.",
+    it: "Il testo accompagna le domande di questa chat e il file non viene salvato. Nomi e indirizzi non vengono oscurati.",
+  },
+  "docError.too_large": { en: "The PDF is larger than 4 MB.", it: "Il PDF supera i 4 MB." },
+  "docError.not_pdf": {
+    en: "Only PDF files can be attached.",
+    it: "Si possono allegare solo file PDF.",
+  },
+  "docError.unreadable": {
+    en: "The PDF could not be read. It may be damaged or protected by a password.",
+    it: "Non è stato possibile leggere il PDF. Può essere danneggiato o protetto da password.",
+  },
+  "docError.no_text": {
+    en: "No text found in this PDF. Scanned pages and photos are not supported yet.",
+    it: "Nessun testo in questo PDF. Scansioni e foto non sono ancora supportate.",
+  },
+  "docError.failed": {
+    en: "The document was not read. Try again.",
+    it: "Il documento non è stato letto. Riprova.",
+  },
   showAll: { en: "Show all", it: "Mostra tutto" },
   checklist: { en: "Checklist", it: "Lista di controllo" },
   historyLabel: { en: "Your files", it: "Le tue pratiche" },

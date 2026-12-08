@@ -32,6 +32,8 @@ An answer with its citation cards:
   URLs written by the model are stripped.
 - **Honest fallback.** When retrieval finds nothing, the app says so and points to the responsible
   official portal.
+- **Ask about a PDF.** Attach a letter or a form and ask what it means. The file is not stored, common
+  identifiers are hidden before its text is sent on, and only official pages are cited.
 - **Two languages.** English and Italian, for both questions and the interface.
 - **13 topics, 29 official sources.** Each question is routed to a topic before searching.
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
@@ -178,7 +180,7 @@ registry, digital identity).
 
 ## TODO
 
-- [ ] Let users add documents
+- [ ] Read scanned PDFs and photos of documents
 - [ ] Point `practicamia.eu.org` at the app once the domain is approved
 
 ### Search and sources
@@ -194,6 +196,20 @@ registry, digital identity).
 - [ ] Add the [flat-rate tax scheme](https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-) for a partita IVA
 - [ ] Add the [passport](https://www.poliziadistato.it/articolo/passaporto) page
 
+### Agent tools
+
+Let the model call these itself, with at most three tool rounds per question to stay within the
+daily and per-minute limits.
+
+- [ ] `search_sources`: search the indexed official sources again, with its own query and topic,
+  for questions that span several topics
+- [ ] `ask_user`: ask for a missing detail before answering, such as EU or non-EU citizen, comune or
+  permit type
+- [ ] `calculate_deadline`: work out a due date, counting weekends and public holidays, from a period
+  stated in a source or in the user's letter
+- [ ] `create_checklist`: return structured steps with documents, office, fee and source
+- [ ] `find_office`: find the questura, ASL, CAF or patronato for a comune (needs a reliable dataset)
+
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to propose a change and [SECURITY.md](SECURITY.md) to report a
@@ -207,4 +223,4 @@ vulnerability.
 
 Practica MIA is not a government service and does not give legal advice. Check the cited official
 page before acting on an answer, and do not paste permit numbers or other personal identifiers into
-the chat.
+the chat. An attached PDF is sent to the model provider, so attach only what you are willing to share.
