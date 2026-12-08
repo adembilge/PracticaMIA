@@ -109,6 +109,20 @@ export async function listConversations(): Promise<Conversation[]> {
   return response.json();
 }
 
+/** Where a searched word stands in a chat. */
+export type ChatHit = { conversation_id: string; before: string; match: string; after: string };
+
+export async function searchChats(query: string, signal?: AbortSignal): Promise<ChatHit[]> {
+  const response = await fetch("/api/conversations/search", {
+    method: "POST",
+    headers: { ...(await authHeader()), "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+    signal,
+  });
+  if (!response.ok) await readError(response);
+  return response.json();
+}
+
 export async function createConversation(title: string): Promise<Conversation> {
   const response = await fetch("/api/conversations", {
     method: "POST",

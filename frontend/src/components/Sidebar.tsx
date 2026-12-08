@@ -6,6 +6,8 @@ import {
   listConversations,
   pinConversation,
   renameConversation,
+  searchChats,
+  type ChatHit,
   type Conversation,
 } from "../lib/api";
 import { ageOf, fold, formatDate, protocolOf } from "../lib/format";
@@ -74,8 +76,18 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const [searching, setSearching] = useState(false);
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const needle = fold(search.trim());
+  // titles are matched here at once; the words inside the chats are looked up on the server
+  const query = search.trim().length > 1 ? search.trim() : "";
+  const [found, setFound] = useState<{ query: string; hits: ChatHit[]; failed?: boolean }>({
+    query: "",
+    hits: [],
+  });
+  const looking = query !== "" && found.query !== query;
+  const hits = new Map(
+    (query && !looking ? found.hits : []).map((hit) => [hit.conversation_id, hit]),
+  );
   const matching = needle
-    ? conversations.filter((row) => fold(row.title).includes(needle))
+    ? conversations.filter((row) => fold(row.title).includes(needle) || hits.has(row.id))
     : conversations;
   // pinned chats come first; the sort keeps the order inside both parts
   const shown = [...matching].sort((a, b) => Number(b.pinned ?? false) - Number(a.pinned ?? false));
@@ -145,7 +157,24 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [editingId]);
 
+  useEffect(() => {
+    if (!query) return;
+    const abort = new AbortController();
+    // wait for a pause in the typing
+    const timer = window.setTimeout(() => {
+      searchChats(query, abort.signal).then(
+        (hits) => !abort.signal.aborted && setFound({ query, hits }),
+        () => !abort.signal.aborted && setFound({ query, hits: [], failed: true }),
+      );
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      abort.abort();
+    };
+  }, [query]);
+
   function closeSearch() {
+    setFound({ query: "", hits: [] });
     setSearch("");
     setSearching(false);
   }
@@ -279,9 +308,10 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
             />
           </label>
         ) : null}
-        {needle && shown.length === 0 ? (
-          <p className="history-empty" role="status">
-            {t("searchNone")}
+        {query && !looking && found.failed ? <Alert>{t("searchFailed")}</Alert> : null}
+        {needle && shown.length === 0 && !(query && found.failed) ? (
+          <p className={looking ? "history-empty dots" : "history-empty"} role="status">
+            {t(looking ? "searching" : "searchNone")}
           </p>
         ) : null}
         <ul ref={listRef}>
@@ -290,6 +320,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
             const active = location.pathname === path;
             const group = groupOf(row);
             const starts = index === 0 || groupOf(shown[index - 1]) !== group;
+            const hit = hits.get(row.id);
             return (
               <Fragment key={row.id}>
               {starts ? (
@@ -356,6 +387,13 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
                         aria-current={active ? "page" : undefined}
                       >
                         <span className="file-title">{row.title}</span>
+                        {hit ? (
+                          <span className="file-hit">
+                            {hit.before}
+                            <mark>{hit.match}</mark>
+                            {hit.after}
+                          </span>
+                        ) : null}
                         <span className="file-meta">
                           {protocolOf(row.id)} · {formatDate(row.updated_at, lang)}
                         </span>

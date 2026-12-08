@@ -1,9 +1,10 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.auth import current_user_id
+from app.search import excerpt, search_pattern
 from app.store import Conversation, get_store
 
 router = APIRouter()
@@ -18,6 +19,10 @@ class ChangeBody(BaseModel):
     title: str | None = None
     pinned: bool | None = None
     model_config = ConfigDict(extra="ignore")
+
+
+class SearchBody(BaseModel):
+    query: str = Field(min_length=2, max_length=100)
 
 
 def clean_title(title: str) -> str:
@@ -58,6 +63,25 @@ async def list_conversations(
 ) -> list[Conversation]:
     store = get_store()
     return store.list_conversations(str(user_id))
+
+
+# a POST, so that what is searched for stays out of access logs
+@router.post("/api/conversations/search")
+async def search_conversations(
+    body: SearchBody,
+    user_id: UUID = Depends(current_user_id),
+) -> list[dict[str, str]]:
+    """One excerpt for each chat with a matching message, from the newest match."""
+    pattern = search_pattern(body.query)
+    if not pattern:
+        return []
+    hits: dict[str, dict[str, str]] = {}
+    for row in get_store().search_messages(str(user_id), pattern):
+        chat = row["conversation_id"]
+        found = None if chat in hits else excerpt(row["content"], pattern)
+        if found:
+            hits[chat] = {"conversation_id": chat, **found}
+    return list(hits.values())
 
 
 @router.patch("/api/conversations/{conversation_id}")

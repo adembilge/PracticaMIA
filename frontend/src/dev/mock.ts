@@ -151,6 +151,26 @@ async function api(path: string, init?: RequestInit): Promise<Response> {
     if (name.includes("scan")) return json({ code: "no_text", message: "No text." }, 400);
     return json({ text: "Sample text.", pages: 1, truncated: name.includes("long") });
   }
+  if (path === "/api/conversations/search") {
+    await wait(400);
+    const needle = String(body.query).toLowerCase();
+    return json(
+      conversations.flatMap((chat) => {
+        for (const row of messages.get(chat.id) ?? []) {
+          const at = row.content.toLowerCase().indexOf(needle);
+          if (at < 0) continue;
+          const end = at + needle.length;
+          return {
+            conversation_id: chat.id,
+            before: `…${row.content.slice(Math.max(0, at - 40), at)}`,
+            match: row.content.slice(at, end),
+            after: `${row.content.slice(end, end + 40)}…`,
+          };
+        }
+        return [];
+      }),
+    );
+  }
   const [, , , id, child] = path.split("/");
   if (!id) {
     if (method === "GET") return json(conversations);

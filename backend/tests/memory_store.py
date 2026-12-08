@@ -1,6 +1,8 @@
+import re
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from app.search import MAX_MATCHES
 from app.store import Conversation, Message
 
 
@@ -66,6 +68,15 @@ class MemoryChatStore:
 
     def list_messages(self, conversation_id: str) -> list[Message]:
         return list(self._messages.get(conversation_id, []))
+
+    def search_messages(self, user_id: str, pattern: str) -> list[Message]:
+        rows = [
+            msg
+            for conv in self.list_conversations(user_id)
+            for msg in self._messages.get(conv["id"], [])
+            if re.search(pattern, msg["content"], re.IGNORECASE)
+        ]
+        return sorted(reversed(rows), key=lambda m: m["created_at"], reverse=True)[:MAX_MATCHES]
 
     def insert_message(
         self, conversation_id: str, role: str, content: str, citations: list

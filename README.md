@@ -41,7 +41,7 @@ An answer with its citation cards:
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
   reciprocal rank fusion.
 - **Streaming chat with history.** Tokens arrive over server-sent events; conversations can be
-  renamed and deleted.
+  searched, renamed and deleted.
 - **Accounts and privacy.** Supabase Auth, row level security, and account deletion from the app.
 - **Free-tier friendly.** Embeddings on the Workers AI free allocation, at most two model calls per question, daily quotas per
   user and overall.
