@@ -62,6 +62,7 @@ export function CitationList({ citations, animateIn = false }: CitationListProps
                 </span>
                 <Icon name="external" />
               </span>
+              <span className="citation-url">{citation.url}</span>
               <span className="visually-hidden">{t("opensNewTab")}</span>
             </a>
             {citation.chunk_id ? (

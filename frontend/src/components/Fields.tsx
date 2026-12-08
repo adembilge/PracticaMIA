@@ -36,14 +36,21 @@ export function PasswordField({
   value,
   onChange,
   number,
+  label,
   autoComplete,
-}: FieldProps & { autoComplete: "current-password" | "new-password" }) {
+}: Omit<FieldProps, "number"> & {
+  /** Left out where the field stands alone, not on a numbered form. */
+  number?: number;
+  label?: string;
+  autoComplete: "current-password" | "new-password";
+}) {
   const { t } = useI18n();
   const [shown, setShown] = useState(false);
   return (
     <div className="field">
       <label className="label" htmlFor="password">
-        {number} · {t("password")}
+        {number ? `${number} · ` : ""}
+        {label ?? t("password")}
       </label>
       <div className="field-line">
         <input

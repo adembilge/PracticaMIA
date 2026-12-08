@@ -11,6 +11,7 @@ import { ageOf, fold, formatDate, protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { slideIn, stampThud, tearAway } from "../lib/motion";
 import { supabase } from "../lib/supabase";
+import { useTitle } from "../lib/title";
 import { Alert } from "./Alert";
 import { Icon } from "./Icons";
 import { LangToggle } from "./LangToggle";
@@ -73,6 +74,15 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const shown = needle
     ? conversations.filter((row) => fold(row.title).includes(needle))
     : conversations;
+
+  const page = location.pathname.split("/")[2];
+  useTitle(
+    page === "c"
+      ? conversations.find((row) => location.pathname === `/app/c/${row.id}`)?.title
+      : page
+        ? t(page)
+        : t("newChat"),
+  );
 
   async function refresh() {
     try {

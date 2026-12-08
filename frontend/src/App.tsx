@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { I18nProvider } from "./lib/i18n";
-import { supabase } from "./lib/supabase";
+import { openedFromRecovery, supabase } from "./lib/supabase";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ForgotPage } from "./pages/ForgotPage";
@@ -14,6 +14,7 @@ import { ChatPage } from "./pages/ChatPage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { GlossaryPage } from "./pages/GlossaryPage";
 import { AccountPage } from "./pages/AccountPage";
+import { ResetPage } from "./pages/ResetPage";
 
 /** A new page starts at its top. A layout effect, so a chat can still scroll to its end after. */
 function ScrollToTop() {
@@ -27,9 +28,15 @@ function ScrollToTop() {
 export function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
+  const [recovering, setRecovering] = useState(openedFromRecovery);
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      if (event === "SIGNED_OUT") setRecovering(false);
+      setSession(next);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -39,6 +46,17 @@ export function App() {
         <MarcaDaBollo size={72} />
         <span className="visually-hidden">Loading</span>
       </div>
+    );
+  }
+
+  if (recovering && session) {
+    return (
+      <I18nProvider>
+        <StampFilters />
+        <BrowserRouter>
+          <ResetPage onDone={() => setRecovering(false)} />
+        </BrowserRouter>
+      </I18nProvider>
     );
   }
 
