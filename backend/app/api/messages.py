@@ -114,7 +114,7 @@ def _match_rpc(client):
 
 
 def build_turn_context() -> dict:
-    from app.agent.graph import groq_stream
+    from app.agent.graph import answer_stream
     from app.rag.embed import shared_embedder
 
     client = db_mod.get_supabase()
@@ -122,7 +122,7 @@ def build_turn_context() -> dict:
         "embedder": shared_embedder(),
         "profiles": _load_profiles(client),
         "rpc": _match_rpc(client),
-        "complete": groq_stream,
+        "complete": answer_stream,
     }
 
 

@@ -158,12 +158,12 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Riceve la domanda, e l'inizio di un PDF allegato, per cercare nelle pagine ufficiali.",
   },
   routeModel: {
-    en: "Groq",
-    it: "Groq",
+    en: "Vercel AI Gateway and Groq",
+    it: "Vercel AI Gateway e Groq",
   },
   routeModelText: {
-    en: "Receives the question, recent messages of that chat, official passages and the text of an attached PDF, and writes the answer.",
-    it: "Riceve la domanda, i messaggi recenti di quella chat, i brani ufficiali e il testo di un PDF allegato, e scrive la risposta.",
+    en: "Receives the question, recent messages of that chat, official passages and the text of an attached PDF. Vercel passes them to Groq, which writes the answer.",
+    it: "Riceve la domanda, i messaggi recenti di quella chat, i brani ufficiali e il testo di un PDF allegato. Vercel li passa a Groq, che scrive la risposta.",
   },
   routeStore: {
     en: "Supabase, in the EU",

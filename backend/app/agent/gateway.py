@@ -1,0 +1,60 @@
+"""The app's model through Vercel AI Gateway, which speaks the OpenAI streaming format."""
+
+import json
+
+import httpx
+from langchain_core.messages import AIMessageChunk
+
+_URL = "https://ai-gateway.vercel.sh/v1/chat/completions"
+
+
+class GatewayError(RuntimeError):
+    pass
+
+
+def _chunk(event: dict) -> AIMessageChunk | None:
+    choices = event.get("choices") or [{}]
+    text = (choices[0].get("delta") or {}).get("content") or ""
+    usage = event.get("usage")
+    if usage:
+        spent = usage.get("prompt_tokens", 0)
+        written = usage.get("completion_tokens", 0)
+        return AIMessageChunk(
+            content=text,
+            usage_metadata={
+                "input_tokens": spent,
+                "output_tokens": written,
+                "total_tokens": spent + written,
+            },
+        )
+    return AIMessageChunk(content=text) if text else None
+
+
+def gateway_stream(messages: list[dict], key: str, model: str):
+    body = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0.1,
+        "max_tokens": 1600,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+        # the same provider as without the gateway
+        "providerOptions": {"gateway": {"only": ["groq"]}},
+    }
+    headers = {"Authorization": f"Bearer {key}"}
+    with httpx.stream("POST", _URL, headers=headers, json=body, timeout=60.0) as response:
+        response.raise_for_status()
+        for line in response.iter_lines():
+            if not line.startswith("data:"):
+                continue
+            data = line.removeprefix("data:").strip()
+            if data == "[DONE]":
+                return
+            event = json.loads(data)
+            if "error" in event:
+                raise GatewayError("the gateway reported an error")
+            piece = _chunk(event)
+            if piece is not None:
+                yield piece
+    # a stream that just stops would be saved as a whole answer
+    raise GatewayError("the gateway stream ended early")

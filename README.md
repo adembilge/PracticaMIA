@@ -44,7 +44,8 @@ An answer with its citation cards:
   searched, renamed and deleted.
 - **Accounts and privacy.** Supabase Auth, row level security, and account deletion from the app.
 - **Free-tier friendly.** Embeddings on the Workers AI free allocation, at most two model calls per question, daily quotas per
-  user and overall. A second Groq model answers when the first reaches its rate limit.
+  user and overall. With an
+  AI Gateway key, answers come through Vercel; Groq is asked directly if that fails.
 
 ## How it works
 
@@ -77,7 +78,7 @@ flowchart LR
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, React Router |
 | API | Python 3.12, FastAPI, server-sent events |
-| Agent | LangGraph, Groq (`openai/gpt-oss-120b`, `gpt-oss-20b` as fallback) |
+| Agent | LangGraph, `openai/gpt-oss-120b` on Groq, through Vercel AI Gateway or directly (`gpt-oss-20b` as fallback) |
 | Embeddings | `bge-m3` on Cloudflare Workers AI, 1024 dimensions |
 | Data and auth | Supabase (Postgres, pgvector, Auth, RLS) |
 | Ingest | httpx, trafilatura, pypdf |
@@ -86,7 +87,8 @@ flowchart LR
 ## Getting started
 
 You need Python 3.12, Node.js 22, a Supabase project, a Groq API key and a
-Cloudflare Workers AI API token with its account ID.
+Cloudflare Workers AI API token with its account ID. A Vercel AI Gateway key
+(`AI_GATEWAY_API_KEY`) is optional.
 
 **1. Configure**
 
@@ -179,7 +181,7 @@ python -m evals --baseline backend/evals/baseline.json
 It fails when a question that passed in the baseline no longer does. After a change that improves
 the results, record them with `--save backend/evals/baseline.json`. `--answers` also asks the model,
 checks the citations and asks the questions in `unanswerable.jsonl`, which the sources cannot answer,
-to see that the reply says so; it spends the same Groq allowance as the app, so `--only` can narrow it to
+to see that the reply says so; it spends the same credit or allowance as the app, so `--only` can narrow it to
 a few questions.
 
 ## Published answers

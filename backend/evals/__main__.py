@@ -52,7 +52,7 @@ def _line(case: dict, result: dict) -> str:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals")
     parser.add_argument(
-        "--answers", action="store_true", help="also ask the model; uses the Groq allowance"
+        "--answers", action="store_true", help="also ask the model; uses what the app uses"
     )
     parser.add_argument("--pause", type=float, default=30.0, help="seconds between model calls")
     parser.add_argument("--only", help="only the questions containing this text")

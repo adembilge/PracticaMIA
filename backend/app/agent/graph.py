@@ -1,8 +1,11 @@
+import logging
 from itertools import zip_longest
 from typing import Callable, Literal
 
+import httpx
 from langgraph.graph import END, StateGraph
 
+from app.agent.gateway import GatewayError, gateway_stream
 from app.agent.history import resolve_reply
 from app.agent.parse import (
     clean_answer,
@@ -18,6 +21,8 @@ from app.config import get_settings
 from app.documents import CUT_MARK
 from app.rag.language import detect_language
 from app.rag.retrieve import expiry_rule_passage, portal_reply, retrieve_chunks, route_topic
+
+logger = logging.getLogger(__name__)
 
 _UNSUPPORTED_ANSWER = (
     "PracticaMIA answers in English and Italian. "
@@ -252,6 +257,27 @@ def _visible_tail(held: str) -> str:
 
 def groq_stream(messages: list[dict]):
     return _groq_model().stream(messages)
+
+
+def answer_stream(messages: list[dict]):
+    """Vercel AI Gateway when it has a key; Groq itself without one, or when the gateway fails."""
+    settings = get_settings()
+    if not settings.ai_gateway_api_key:
+        yield from groq_stream(messages)
+        return
+    started = False
+    try:
+        for piece in gateway_stream(messages, settings.ai_gateway_api_key, settings.llm_model):
+            started = True
+            yield piece
+    except (httpx.HTTPError, GatewayError) as error:
+        # part of an answer cannot be taken back and written again
+        if started or not settings.groq_api_key:
+            raise
+        # the message is left out: a provider error can quote the question
+        status = getattr(getattr(error, "response", None), "status_code", None)
+        logger.warning("gateway failed (%s %s), asking Groq", type(error).__name__, status)
+        yield from groq_stream(messages)
 
 
 def stream_grounded_answer(question, history, embedder, complete, profiles, rpc, document=""):

@@ -22,7 +22,7 @@ Of particular interest:
 
 - reading or changing another user's conversations,
 - bypassing sign-in or the daily quotas,
-- exposing server secrets such as the Supabase service role key, the Groq key or the
+- exposing server secrets such as the Supabase service role key, the Groq or AI Gateway key or the
   Cloudflare token,
 - making the crawler fetch hosts outside its allowlist.
 
