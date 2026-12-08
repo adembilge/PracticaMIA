@@ -58,7 +58,7 @@ def test_retrieve_genel_uses_empty_topic_filter_and_match_count_with_spares():
     assert embedder.queries == ["Come cambio residenza?"]
 
 
-def test_retrieve_specific_topic_then_broadens_when_empty():
+def test_retrieve_specific_topic_also_searches_all_topics():
     rpc = RecordingRpc([[], [{"id": "1", "cosine_similarity": "0.5"}]])
     embedder = FakeEmbedder()
     result = retrieve_chunks("tax question", "fisco", embedder, rpc)
@@ -87,10 +87,8 @@ def test_retrieve_rpc_retry_short_query_on_exception():
     embedder = FakeEmbedder()
     result = retrieve_chunks(long_query, "anagrafe", embedder, rpc)
     assert len(result) == 1
-    assert len(rpc.calls) == 2
-    assert rpc.calls[0][0] == long_query
-    assert rpc.calls[1][0] == short_query
-    assert rpc.calls[1][2] == 12
+    assert rpc.calls[:2] == [(long_query, "anagrafe", 12), (short_query, "anagrafe", 12)]
+    assert rpc.calls[2:] == [(long_query, "", 12)]
 
 
 def test_retrieve_rpc_second_exception_returns_empty():
@@ -168,3 +166,38 @@ def test_everyday_word_is_searched_by_the_official_term():
     retrieve_chunks("Come assumo una Badante?", "genel", embedder, rpc)
     assert embedder.queries == ["Come assumo una lavoratore domestico?"]
     assert rpc.calls[0][1] == "Come assumo una lavoratore domestico?"
+
+
+def _rows(topic: str, similarity: float, *ids: str) -> list[dict]:
+    return [{"id": i, "content": i, "topic": topic, "cosine_similarity": similarity} for i in ids]
+
+
+def _search(routed: list[dict], others: list[dict]) -> list[str]:
+    rpc = RecordingRpc([routed, others])
+    return [row["id"] for row in retrieve_chunks("q", "fisco", FakeEmbedder(), rpc)]
+
+
+def test_closer_passages_from_another_topic_take_the_last_two_places():
+    routed = _rows("fisco", 0.55, "a", "b", "c", "d")
+    others = _rows("casa", 0.65, "x", "y", "z")
+    assert _search(routed, others) == ["a", "b", "x", "y"]
+
+
+def test_passage_barely_closer_from_another_topic_is_left_out():
+    routed = _rows("fisco", 0.60, "a", "b", "c", "d")
+    assert _search(routed, _rows("casa", 0.605, "x")) == ["a", "b", "c", "d"]
+
+
+def test_routed_passage_found_again_is_not_counted_as_another_topic():
+    routed = _rows("fisco", 0.60, "a", "b", "c", "d")
+    assert _search(routed, _rows("fisco", 0.90, "e")) == ["a", "b", "c", "d"]
+
+
+def test_routed_topic_results_survive_a_failed_search_of_all_topics():
+    def rpc(_embedding, _text, topic_filter, _count):
+        if not topic_filter:
+            raise RuntimeError("rpc failed")
+        return _rows("fisco", 0.6, "a", "b")
+
+    result = retrieve_chunks("q", "fisco", FakeEmbedder(), rpc)
+    assert [row["id"] for row in result] == ["a", "b"]

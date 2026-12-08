@@ -7,6 +7,10 @@ TOPIC_COSINE_THRESHOLD = 0.45
 PASSAGES = 4
 # The same text is often published at several addresses, so fetch spares to replace repeats.
 _POOL = 12
+# An answer may be filed under another subject than the routed one. A passage from elsewhere
+# gets a place when it is closer to the question than anything the routed subject has.
+_OTHER_TOPIC_PASSAGES = 2
+_OTHER_TOPIC_MARGIN = 0.01
 
 # Official pages say "lavoratore domestico", so a search for the everyday word finds nothing.
 _EVERYDAY_WORDS = re.compile(r"\b(?:badant[ei]|colf|baby[ -]?sitter)\b", re.IGNORECASE)
@@ -43,6 +47,15 @@ def route_topic(query_embedding: list[float], profiles: list[dict]) -> str:
     return best_topic
 
 
+def _distinct(rows: list[dict]) -> dict[str, dict]:
+    """The rows keyed by their text, the first of each text kept."""
+    unique: dict[str, dict] = {}
+    for row in rows:
+        row["cosine_similarity"] = float(row["cosine_similarity"])
+        unique.setdefault(" ".join(row.get("content", row.get("id", "")).split()), row)
+    return unique
+
+
 def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") -> list[dict]:
     """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity."""
     query = _EVERYDAY_WORDS.sub(_OFFICIAL_TERM, query)
@@ -50,33 +63,32 @@ def retrieve_chunks(query: str, topic: str, embedder, rpc, context: str = "") ->
     embedding = embedder.embed_query(f"{query}\n{context}" if context else query)
     topic_filter = "" if topic == "genel" else topic
 
-    def call(text: str, filt: str) -> list[dict]:
-        return rpc(embedding, text, filt, _POOL)
-
-    try:
-        rows = call(query, topic_filter)
-    except Exception:
-        short = " ".join(query.split()[:12])
-        try:
-            rows = call(short, topic_filter)
-        except Exception:
-            return []
-
-    if not rows and topic != "genel":
-        try:
-            rows = call(query, "")
-        except Exception:
-            short = " ".join(query.split()[:12])
+    def search(filt: str) -> list[dict] | None:
+        for text in (query, " ".join(query.split()[:12])):
             try:
-                rows = call(short, "")
+                return rpc(embedding, text, filt, _POOL)
             except Exception:
-                return []
+                continue
+        return None
 
-    unique: dict[str, dict] = {}
-    for row in rows:
-        row["cosine_similarity"] = float(row["cosine_similarity"])
-        unique.setdefault(" ".join(row.get("content", row.get("id", "")).split()), row)
-    return list(unique.values())[:PASSAGES]
+    rows = search(topic_filter)
+    if rows is None:
+        return []
+    routed = _distinct(rows)
+    chosen = list(routed.values())[:PASSAGES]
+    if not topic_filter:
+        return chosen
+
+    best = max((row["cosine_similarity"] for row in chosen), default=0.0)
+    others = [
+        row
+        for text, row in _distinct(search("") or []).items()
+        if text not in routed
+        and row.get("topic") != topic
+        and row["cosine_similarity"] >= best + _OTHER_TOPIC_MARGIN
+    ]
+    others = others[: max(_OTHER_TOPIC_PASSAGES, PASSAGES - len(chosen))]
+    return chosen[: PASSAGES - len(others)] + others
 
 
 def portal_reply(topic: str, language: Literal["en", "it"]) -> tuple[str, list[dict]]:
