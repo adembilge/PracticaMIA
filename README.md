@@ -183,6 +183,13 @@ registry, digital identity).
 - [ ] Read scanned PDFs and photos of documents
 - [ ] Point `practicamia.eu.org` at the app once the domain is approved
 
+### Interface
+
+- [ ] Rate an answer up or down, to find the weak ones
+- [ ] Preview the source passage behind an answer from its citation card
+- [ ] Make an edited question replace the old one instead of being added below it
+- [ ] Pin chats
+
 ### Search and sources
 
 - [ ] Merge the best unfiltered matches into topic-filtered results, so an answer filed under another

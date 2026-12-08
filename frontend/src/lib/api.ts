@@ -29,6 +29,8 @@ export type Citation = {
   url: string;
   heading: string;
   fetched_at: string;
+  /** Subject of the cited page. Missing on answers saved before it was recorded. */
+  topic?: string;
 };
 export type Source = {
   id: string;
@@ -73,6 +75,13 @@ export async function deleteAccount(): Promise<void> {
   const response = await fetch("/api/account", { method: "DELETE", headers: await authHeader() });
   if (response.status === 204) return;
   await readError(response);
+}
+
+/** Everything the server keeps about the reader, apart from the sign-in record. */
+export async function exportAccount(): Promise<object> {
+  const response = await fetch("/api/account/export", { headers: await authHeader() });
+  if (!response.ok) await readError(response);
+  return response.json();
 }
 
 export async function listSources(): Promise<Source[]> {

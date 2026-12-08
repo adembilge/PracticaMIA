@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Alert } from "../components/Alert";
 import { Icon } from "../components/Icons";
 import { LangToggle } from "../components/LangToggle";
-import { deleteAccount } from "../lib/api";
+import { deleteAccount, exportAccount } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
 
@@ -14,9 +14,32 @@ export function AccountPage() {
   const [email, setEmail] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? ""));
   }, []);
+
+  async function handleExport() {
+    setExporting(true);
+    setExportError(null);
+    try {
+      const data = { email, ...(await exportAccount()) };
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "practicamia-data.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "Request failed");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function handleDelete() {
     setDeleteError(null);
@@ -50,6 +73,13 @@ export function AccountPage() {
       <button type="button" className="btn-ink" onClick={() => supabase.auth.signOut()}>
         <Icon name="door" />
         {t("signOut")}
+      </button>
+      <hr className="perf-rule" />
+      <p className="lead">{t("exportLead")}</p>
+      {exportError ? <Alert>{exportError}</Alert> : null}
+      <button type="button" className="btn-ghost" disabled={exporting} onClick={() => void handleExport()}>
+        <Icon name="download" />
+        {t("exportData")}
       </button>
       <hr className="perf-rule" />
       <p className="lead">{t("deleteLead")}</p>

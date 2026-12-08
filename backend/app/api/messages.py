@@ -128,15 +128,16 @@ def _jsonable_citations(citations: list) -> list[dict]:
         fetched = item.get("fetched_at", "")
         if fetched is not None and not isinstance(fetched, str):
             fetched = fetched.isoformat()
-        rendered.append(
-            {
-                "chunk_id": item.get("chunk_id", ""),
-                "title": item.get("title", ""),
-                "url": item.get("url", ""),
-                "heading": item.get("heading", ""),
-                "fetched_at": "" if fetched is None else fetched,
-            }
-        )
+        row = {
+            "chunk_id": item.get("chunk_id", ""),
+            "title": item.get("title", ""),
+            "url": item.get("url", ""),
+            "heading": item.get("heading", ""),
+            "fetched_at": "" if fetched is None else fetched,
+        }
+        if item.get("topic"):
+            row["topic"] = item["topic"]
+        rendered.append(row)
     return rendered
 
 

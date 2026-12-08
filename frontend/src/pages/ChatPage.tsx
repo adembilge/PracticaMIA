@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Alert } from "../components/Alert";
 import { Composer, type Prefill } from "../components/Composer";
+import { Icon } from "../components/Icons";
 import { MessageList, type UiMessage } from "../components/MessageList";
 import { QuestionPicker } from "../components/QuestionPicker";
 import {
@@ -39,12 +40,15 @@ export function ChatPage() {
   const conversationRef = useRef(conversationId);
   conversationRef.current = conversationId;
   const followRef = useRef(true);
+  const [away, setAway] = useState(false);
 
   // keep the newest text in view unless the reader has scrolled away from it
   useEffect(() => {
     function onScroll() {
       const root = document.documentElement;
-      followRef.current = root.scrollHeight - root.scrollTop - root.clientHeight < 120;
+      const below = root.scrollHeight - root.scrollTop - root.clientHeight;
+      followRef.current = below < 120;
+      setAway(below > 400);
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -66,6 +70,7 @@ export function ChatPage() {
     setPrefill(null);
     abortRef.current = null;
     followRef.current = true;
+    setAway(false);
     // a document belongs to the chat it was attached in
     setAttachment(opening?.conversationId === conversationId ? (opening?.attachment ?? null) : null);
     if (!conversationId) {
@@ -235,6 +240,15 @@ export function ChatPage() {
     void submit(question);
   }
 
+  function jumpToLatest() {
+    followRef.current = true;
+    setAway(false);
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
+  }
+
   // a file can finish reading after the reader has moved to another chat
   function attach(next: Attachment | null) {
     if (conversationRef.current === conversationId) setAttachment(next);
@@ -287,6 +301,7 @@ export function ChatPage() {
           onEdit={
             sending ? undefined : (text) => setPrefill((last) => ({ text, id: (last?.id ?? 0) + 1 }))
           }
+          onAsk={sending ? undefined : (question) => void submit(question)}
         />
         {messages.length === 0 && loadError === null && !loading ? (
           <QuestionPicker disabled={sending} ask={(question) => void submit(question)} />
@@ -294,6 +309,17 @@ export function ChatPage() {
       </div>
       <p className="disclaimer">{t("disclaimer")}</p>
       <div className="composer-dock">
+        {away ? (
+          <button
+            type="button"
+            className="jump-btn"
+            aria-label={t("jumpLatest")}
+            title={t("jumpLatest")}
+            onClick={jumpToLatest}
+          >
+            <Icon name="down" />
+          </button>
+        ) : null}
         <Composer
           disabled={composerBlocked || sending}
           onSubmit={(content) => void submit(content)}

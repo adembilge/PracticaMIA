@@ -409,7 +409,7 @@
     scrollbar-width: thin;
     padding-bottom: var(--s1);
   }
-  .chip {
+  .chips .chip {
     flex: none;
   }
 }
@@ -430,6 +430,36 @@
   padding: var(--s3) 0 var(--s4);
   background: var(--desk);
   border-top: 1px solid var(--rule);
+}
+/* floats just above the dock */
+.jump-btn {
+  position: absolute;
+  bottom: calc(100% + var(--s3));
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--sheet);
+  box-shadow: var(--sh-lift);
+}
+.jump-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+.follow-ups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+.follow-ups .chip {
+  padding-block: var(--s1);
+  text-align: left;
 }
 .chat .disclaimer {
   margin-bottom: var(--s3);

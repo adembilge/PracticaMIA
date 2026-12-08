@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { I18nProvider } from "./lib/i18n";
 import { supabase } from "./lib/supabase";
@@ -12,7 +12,17 @@ import { MarcaDaBollo } from "./components/MarcaDaBollo";
 import { StampFilters } from "./components/StampFilters";
 import { ChatPage } from "./pages/ChatPage";
 import { SourcesPage } from "./pages/SourcesPage";
+import { GlossaryPage } from "./pages/GlossaryPage";
 import { AccountPage } from "./pages/AccountPage";
+
+/** A new page starts at its top. A layout effect, so a chat can still scroll to its end after. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 
 export function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -36,6 +46,7 @@ export function App() {
     <I18nProvider>
       <StampFilters />
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -45,6 +56,7 @@ export function App() {
             <Route index element={<ChatPage />} />
             <Route path="c/:conversationId" element={<ChatPage />} />
             <Route path="sources" element={<SourcesPage />} />
+            <Route path="glossary" element={<GlossaryPage />} />
             <Route path="account" element={<AccountPage />} />
           </Route>
         </Routes>
