@@ -20,6 +20,8 @@ type ComposerProps = {
   onAttach: (attachment: Attachment | null) => void;
   /** Present while an answer is on its way: the send button becomes a stop button. */
   onStop?: () => void;
+  /** Present for a visitor: files need an account, and the draft is kept for after signing in. */
+  onNeedSignIn?: () => void;
 };
 
 export function Composer({
@@ -28,6 +30,7 @@ export function Composer({
   attachment,
   onAttach,
   onStop,
+  onNeedSignIn,
 }: ComposerProps) {
   const { t } = useI18n();
   const [draft, setDraft] = useState(() => pendingQuestion.read());
@@ -39,7 +42,9 @@ export function Composer({
 
   const [dragging, setDragging] = useState(false);
 
-  useEffect(() => pendingQuestion.clear(), []);
+  useEffect(() => {
+    if (!onNeedSignIn) pendingQuestion.clear();
+  }, []);
 
   // a file can be dropped anywhere on the page; without this the browser would open it
   const drop = useRef<(file: File | undefined) => void>(() => {});
@@ -86,6 +91,7 @@ export function Composer({
 
   async function pick(file: File | undefined) {
     if (!file) return;
+    if (onNeedSignIn) return onNeedSignIn();
     setReading(true);
     setFileError(null);
     try {
@@ -162,7 +168,8 @@ export function Composer({
               className="menu-item"
               onClick={() => {
                 close();
-                picker.current?.click();
+                if (onNeedSignIn) onNeedSignIn();
+                else picker.current?.click();
               }}
             >
               <Icon name="clip" />
@@ -180,6 +187,7 @@ export function Composer({
           disabled={disabled}
           onChange={(event) => {
             setDraft(event.target.value);
+            if (onNeedSignIn) pendingQuestion.keep(event.target.value);
             setFound([]);
           }}
           onKeyDown={(event) => {

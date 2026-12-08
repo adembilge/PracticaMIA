@@ -56,7 +56,7 @@ export function RegisterPage() {
         </form>
       )}
       <nav className="form-links">
-        <TransitionLink to="/">{t("signIn")}</TransitionLink>
+        <TransitionLink to="/login">{t("signIn")}</TransitionLink>
         <TransitionLink to="/privacy">{t("privacy")}</TransitionLink>
       </nav>
     </PublicFrame>

@@ -236,6 +236,12 @@ dialog.slip::backdrop {
 dialog.slip .alert {
   margin-top: var(--s4);
 }
+.slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--s5);
+}
 .dialog-actions {
   display: flex;
   flex-wrap: wrap;

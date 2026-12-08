@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { I18nProvider } from "./lib/i18n";
-import { openedFromRecovery, supabase } from "./lib/supabase";
+import { openedFromDeadLink, openedFromRecovery, supabase } from "./lib/supabase";
+import { GuestPage } from "./pages/GuestPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ForgotPage } from "./pages/ForgotPage";
@@ -65,7 +66,19 @@ export function App() {
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
-          <Route path="/" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />
+          <Route
+            path="/"
+            element={
+              session ? (
+                <Navigate to="/app" replace />
+              ) : openedFromDeadLink ? (
+                <Navigate to="/login" replace />
+              ) : (
+                <GuestPage />
+              )
+            }
+          />
+          <Route path="/login" element={session ? <Navigate to="/app" replace /> : <LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot" element={<ForgotPage />} />
           {session ? (

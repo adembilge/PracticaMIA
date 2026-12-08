@@ -6,6 +6,10 @@ const KEY = "practica.lang";
 const copy: Record<string, { en: string; it: string }> = {
   appName: { en: "PracticaMIA", it: "PracticaMIA" },
   signIn: { en: "Sign in", it: "Entra" },
+  guestHint: {
+    en: "Sign in to get an answer. Your question is kept.",
+    it: "Entra per avere una risposta. La domanda resta salvata.",
+  },
   createAccount: { en: "Create account", it: "Crea un account" },
   email: { en: "Email", it: "Email" },
   password: { en: "Password", it: "Password" },
