@@ -7,7 +7,7 @@ import {
   renameConversation,
   type Conversation,
 } from "../lib/api";
-import { formatDate, protocolOf } from "../lib/format";
+import { fold, formatDate, protocolOf } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { slideIn, stampThud, tearAway } from "../lib/motion";
 import { supabase } from "../lib/supabase";
@@ -17,11 +17,6 @@ import { LangToggle } from "./LangToggle";
 import { MarcaDaBollo } from "./MarcaDaBollo";
 import { RectStamp } from "./Stamp";
 import { TransitionLink } from "./TransitionLink";
-
-/** Case and accent insensitive, so "identita" finds "identità". */
-function fold(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-}
 
 type SidebarProps = {
   hidden: boolean;

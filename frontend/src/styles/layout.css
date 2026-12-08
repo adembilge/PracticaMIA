@@ -145,10 +145,26 @@
   max-width: 720px;
   margin: var(--s7) auto 0;
 }
-.back-link {
-  display: inline-block;
-  margin-top: var(--s5);
-  padding: var(--s2) 0;
+.public-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.public-bar--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: calc(-1 * var(--s3)) calc(-1 * var(--s3)) 0;
+  padding: var(--s3);
+  background-color: var(--desk);
+  background-image: var(--grain);
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 500px) {
+  /* the stamp alone names the app, to make room for the back button */
+  .public-bar--sticky .brand {
+    font-size: 0;
+  }
 }
 
 @media (max-width: 900px) {
@@ -372,8 +388,9 @@
   align-items: center;
   gap: var(--s3);
   min-height: 44px;
-  padding: 0 var(--s2);
+  padding: 0 var(--s3);
   border: 0;
+  border-radius: var(--r-btn);
   background: transparent;
   text-align: left;
   text-decoration: none;
@@ -525,7 +542,7 @@
   gap: var(--s2);
   padding: 0 var(--s2);
   border: 1px solid var(--rule-strong);
-  border-radius: var(--r1);
+  border-radius: var(--r-btn);
   background: var(--sheet);
 }
 .history-search:focus-within {
