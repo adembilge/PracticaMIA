@@ -2,8 +2,16 @@ name: weekly-ingest
 
 on:
   schedule:
+    # Mondays: batch A. The 1st of each month: every source.
     - cron: "0 6 * * 1"
+    - cron: "0 2 1 * *"
   workflow_dispatch:
+    inputs:
+      batch:
+        description: Which sources to recrawl
+        type: choice
+        options: [a, b, c, all]
+        default: a
 
 permissions:
   contents: read
@@ -14,9 +22,9 @@ concurrency:
 
 jobs:
   ingest:
-    name: Recrawl batch A and check the service
+    name: Recrawl sources and check the service
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,10 +42,11 @@ jobs:
           python -m pip install --no-deps ./backend
 
       # Run from backend/ so the catalog next to the code is the one read.
-      - name: Recrawl batch A
+      - name: Recrawl sources
         working-directory: backend
-        run: python -m ingest run --batch a
+        run: python -m ingest run --batch "$BATCH"
         env:
+          BATCH: ${{ github.event.schedule == '0 2 1 * *' && 'all' || inputs.batch || 'a' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
