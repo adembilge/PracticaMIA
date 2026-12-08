@@ -1,6 +1,6 @@
 import pytest
 
-from app.agent.parse import parse_generation, strip_urls, validate_citations
+from app.agent.parse import clean_answer, parse_generation, validate_citations
 
 
 def test_parse_citations_and_refine():
@@ -76,9 +76,27 @@ def test_validate_rejects_ambiguous_or_short_prefixes_and_duplicates():
     assert len(validate_citations(["abcdef12", "abcdef12-0000"], single)) == 1
 
 
-def test_strip_urls():
-    assert "evil.example" not in strip_urls("See https://evil.example/a please.")
-    assert strip_urls("See https://evil.example/a please.") == "See  please."
+def test_clean_answer_removes_a_bare_url():
+    assert clean_answer("See https://evil.example/a please.") == "See  please."
+    assert clean_answer("See www.evil.example/a.") == "See ."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Use the portal (https://a.example/x) with SPID.",
+        "Use the portal ( www.a.example ) with SPID.",
+        "Use the portal <https://a.example/x> with SPID.",
+        "Use the [portal](https://a.example/x) with SPID.",
+        "Use the portal【e61bc659-2e5d】 with SPID.",
+    ],
+)
+def test_clean_answer_leaves_no_broken_brackets(text):
+    assert clean_answer(text) == "Use the portal with SPID."
+
+
+def test_clean_answer_keeps_the_bracket_around_other_words():
+    assert clean_answer("The portal (see https://a.example/x) is free.") == "The portal (see ) is free."
 
 
 def test_parse_generation_strips_model_url_and_keeps_citation_id():

@@ -3,7 +3,7 @@ from typing import Callable, Literal
 
 from langgraph.graph import END, StateGraph
 
-from app.agent.parse import parse_generation, strip_urls, unwrap, validate_citations
+from app.agent.parse import clean_answer, parse_generation, unwrap, validate_citations
 from app.agent.prompt import build_prompt
 from app.agent.state import AgentState
 from app.agent.stream import split_stream_chunk
@@ -265,7 +265,7 @@ def stream_grounded_answer(question, history, embedder, complete, profiles, rpc,
             retrieval_round = 1
             continue
         for chunk_text in visible_chunks:
-            yield ("token", strip_urls(chunk_text))
+            yield ("token", clean_answer(chunk_text))
         if document.endswith(CUT_MARK):
             note = f"\n\n{_PARTLY_READ[language]}"
             yield ("token", note)
