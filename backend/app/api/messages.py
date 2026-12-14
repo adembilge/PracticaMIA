@@ -192,6 +192,8 @@ def _turn(
     reserved = False
     removed: list[str] = []
     new_question: str | None = None
+    # the new wording is on the server: only then may what it replaces go
+    asked = False
     try:
         store = get_store()
         prior = store.list_messages(conversation_id)
@@ -231,6 +233,7 @@ def _turn(
         if not retry:
             stored = store.insert_message(conversation_id, "user", content, [])
             new_question = stored["id"]
+        asked = True
         # the page needs this id to replace the question later
         yield sse("question", {"id": stored["id"]})
 
@@ -263,7 +266,7 @@ def _turn(
     # The reader stopped or left: the model call is spent, and an edit they sent stands,
     # so the messages it replaces must not come back.
     except GeneratorExit:
-        if removed:
+        if removed and asked:
             _quietly("delete", lambda: store.delete_messages(conversation_id, removed))
         raise
     except Exception as exc:
