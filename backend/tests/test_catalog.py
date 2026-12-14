@@ -82,12 +82,15 @@ def test_load_sources_batch_a_official_catalog_returns_fourteen():
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
 
 
-def test_load_sources_batch_b_official_catalog_returns_nine():
+def test_load_sources_batch_b_official_catalog_returns_twelve():
     expected_ids = {
         "agenzia-entrate",
         "inps",
         "inail",
         "sistema-ts",
+        "lombardia-sanita-stranieri",
+        "lombardia-ticket-esenzioni",
+        "lombardia-ricette-prenotazioni",
         "agenzia-codice-fiscale",
         "lavoro-dimissioni",
         "normattiva-orario-lavoro",
@@ -95,7 +98,7 @@ def test_load_sources_batch_b_official_catalog_returns_nine():
         "agenzia-forfetario",
     }
     sources = load_sources("b")
-    assert len(sources) == 9
+    assert len(sources) == 12
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "b" for s in sources)
 
