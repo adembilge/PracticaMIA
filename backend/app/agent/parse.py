@@ -4,7 +4,7 @@ from app.agent.state import Citation
 
 
 _MIN_PREFIX = 8
-_DECORATION = re.compile(r"^[\s>#*_`•-]+")
+_DECORATION = re.compile(r"^[\s>#*_`•\[-]+")
 _WRAPPING = " *_`[]"
 # an address without a scheme counts only with a path, which a sentence never has
 _ADDRESS = (
@@ -31,7 +31,7 @@ _BARE_ID = re.compile(rf"{_SPACE}*{_ID}", re.IGNORECASE)
 _UUID = re.compile(rf"[0-9a-f]{{8}}(?:{_HYPHEN}[0-9a-f]{{4}}){{3}}{_HYPHEN}[0-9a-f]{{12}}", re.IGNORECASE)
 _BEFORE_PUNCTUATION = re.compile(rf"(?<=\S){_SPACE}+(?=[.,;:!?](?:\s|$))")
 # "CITATIONS:" after the last sentence instead of on its own line
-_SAME_LINE = re.compile(r"^(.*?\S)[ \t]+([*_`]*(?:CITATIONS|CITAZIONI)[*_`]*:.*)$")
+_SAME_LINE = re.compile(r"^(.*?\S)[ \t\u00a0\u202f]+([*_`\[]*(?:CITATIONS|CITAZIONI)[*_`]*:.*)$")
 _ID_LINE = re.compile(
     r"^[ \t]*(?:(?:[-*•]|\d+[.)])[ \t]+)?[*_`\[]*([0-9a-f]{8}[0-9a-f-]*)[*_`\]]*[,;.]?[ \t]*$"
 )
