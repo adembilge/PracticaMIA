@@ -1,3 +1,5 @@
+import re
+
 from app.agent.notes import SERVER_NOTES
 from app.rag.language import _clue_language, detect_language, requested_language
 
@@ -6,6 +8,24 @@ MAX_CONTENT_CHARS = 500
 _QUESTION_CHARS = 200
 # A longer message, or one that asks something, is taken as a new question.
 _REPLY_WORDS = 10
+# A message this short that names no subject of its own may be a follow-up: "and for my wife?"
+_FOLLOW_UP_WORDS = 8
+_FOLLOW_UP_CHARS = 300
+_FOLLOW_UP = re.compile(
+    r"\s*(?:"
+    # a connector: "and for my wife?", "e per mia moglie?"
+    r"(?:and|also|what about|how about|what if|same for|e(?!['’])|ed|anche|invece|e se|e per)\b"
+    # a question about the answer just given: "how long does it take?", "quanto tempo ci vuole?"
+    r"|(?:how long|how much|how many days|when|where|quanto tempo|quanto costa|quanto|quando|dove)\b"
+    r"(?=[^?]{0,30}\b(?:it|that|this|takes?|ci vuole)\b)"
+    r")",
+    re.IGNORECASE,
+)
+# "quanto costa?" and "how much?" name nothing either
+_BARE_QUESTION = re.compile(
+    r"\s*(?:how long|how much|how many days|when|where|quanto tempo|quanto costa|quanto|quando|dove)\s*\??\s*$",
+    re.IGNORECASE,
+)
 
 
 def _without_notes(content: str) -> str:
@@ -57,6 +77,22 @@ def resolve_reply(question: str, history: list[dict]) -> tuple[str, str]:
         question = asked["content"]
         earlier = earlier[:-2]
     return question, "\n".join(replies)
+
+
+def follow_up_context(question: str, history: list[dict]) -> str:
+    """The user's earlier question, when this short message leans on it.
+
+    "and for my wife?" or "how long does it take?" say nothing to search for, so the question
+    they belong to steers the search. The match is on how the message opens, because the topic
+    of a short message cannot tell a follow-up from a new question: "Come si fa l'ISEE?" scores
+    like "e per mia moglie?".
+    """
+    if len(question.split()) > _FOLLOW_UP_WORDS or not (
+        _FOLLOW_UP.match(question) or _BARE_QUESTION.match(question)
+    ):
+        return ""
+    earlier = next((m["content"] for m in reversed(history) if m["role"] == "user"), "")
+    return _without_notes(earlier)[:_FOLLOW_UP_CHARS]
 
 
 def trim_history(messages: list[dict]) -> list[dict]:
