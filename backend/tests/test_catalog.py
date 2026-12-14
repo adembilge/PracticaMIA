@@ -103,7 +103,7 @@ def test_load_sources_batch_b_official_catalog_returns_twelve():
     assert all(s.batch == "b" for s in sources)
 
 
-def test_load_sources_batch_c_official_catalog_returns_twelve():
+def test_load_sources_batch_c_official_catalog():
     expected_ids = {
         "giustizia",
         "inps-assegno-unico",
@@ -116,10 +116,13 @@ def test_load_sources_batch_c_official_catalog_returns_twelve():
         "universitaly",
         "unica-iscrizioni",
         "inps-isee",
+        "normattiva-locazioni-abitative",
+        "normattiva-locazioni-urbane",
+        "normattiva-codice-strada",
         "giustizia-matrimonio-misto",
     }
     sources = load_sources("c")
-    assert len(sources) == 12
+    assert len(sources) == 15
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "c" for s in sources)
 

@@ -50,10 +50,13 @@ change that makes things worse is caught before it ships. Measured on 14 Decembe
 | The expected page (or article of a law) is found | 91 / 93 |
 | The passages hold the answer the sources give | 61 / 64 |
 | Questions the sources cannot answer, declined | 8 / 8 |
+| The answer cites the expected page | 85 / 93 |
+| Every claim in the answer is supported by the cited passages | 75 / 93 (651 of 696 claims) |
+| The answer states the expected fact | 61 / 64 |
 
-What is not measured yet: whether the model's answers are correct and supported by the passages it
-cites (a second model can check them, see [`docs/evaluation.md`](docs/evaluation.md), but a full run has
-not been made), and how real people use it. The 93 questions were written by the author, so these
+What is not measured yet: how real people use it. A second model checked each answer once
+(see [`docs/evaluation.md`](docs/evaluation.md)); it is stricter than a reader would be, so the unsupported
+claims are leads to read, not proof of errors. The 93 questions were written by the author, so these
 numbers say the search works on questions like them, not that it works on yours.
 
 ## Four decisions

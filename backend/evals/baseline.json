@@ -19,7 +19,7 @@
   "Come cambio residenza in un altro comune?": {
     "language": true,
     "topic": true,
-    "routed": "anagrafe",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
     "page": 1
@@ -29,7 +29,7 @@
     "topic": true,
     "routed": "anagrafe",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1
   },
   "How do I apply for Italian citizenship by residence?": {
@@ -37,7 +37,7 @@
     "topic": true,
     "routed": "cittadinanza",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1
   },
   "Qual è il contributo per la domanda di cittadinanza?": {
@@ -45,7 +45,7 @@
     "topic": true,
     "routed": "cittadinanza",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 1,
     "page": 1,
     "fact": true
   },
@@ -88,7 +88,7 @@
     "topic": true,
     "routed": "sanita",
     "rank": 1,
-    "other_topics": 2,
+    "other_topics": 1,
     "page": 2,
     "fact": true
   },
@@ -104,9 +104,9 @@
     "language": true,
     "topic": true,
     "routed": "mobilita",
-    "rank": 1,
+    "rank": 2,
     "other_topics": 0,
-    "page": 1,
+    "page": 2,
     "fact": true
   },
   "Come apro una partita IVA?": {
@@ -122,7 +122,7 @@
     "topic": true,
     "routed": "istruzione",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 1,
     "page": 1
   },
   "Quali sono i requisiti per l'assegno unico per i figli?": {
@@ -163,7 +163,7 @@
     "topic": true,
     "routed": "cittadinanza",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1,
     "fact": true
   },
@@ -190,8 +190,8 @@
     "topic": true,
     "routed": "immigrazione",
     "rank": 1,
-    "other_topics": 0,
-    "page": 2,
+    "other_topics": 1,
+    "page": 3,
     "fact": true
   },
   "Mi è scaduto il permesso di soggiorno da un mese, cosa faccio?": {
@@ -208,22 +208,22 @@
     "topic": true,
     "routed": "immigrazione",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1,
     "fact": true
   },
   "My wife lives outside the EU. How can I bring her to Italy to live with me?": {
     "language": true,
-    "topic": false,
-    "routed": "anagrafe",
-    "rank": 1,
+    "topic": true,
+    "routed": "genel",
+    "rank": null,
     "other_topics": 4,
     "page": null
   },
   "Che reddito serve per fare il ricongiungimento familiare?": {
     "language": true,
     "topic": true,
-    "routed": "immigrazione",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
     "page": 1,
@@ -232,7 +232,7 @@
   "How long do I need to have lived in Italy to get the long-term EU residence permit?": {
     "language": true,
     "topic": true,
-    "routed": "immigrazione",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
     "page": 1,
@@ -241,7 +241,7 @@
   "Per la carta di soggiorno bisogna fare un esame di italiano?": {
     "language": true,
     "topic": true,
-    "routed": "immigrazione",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
     "page": 1,
@@ -250,16 +250,16 @@
   "What is the integration agreement I have to sign when I ask for my first permit?": {
     "language": true,
     "topic": true,
-    "routed": "immigrazione",
+    "routed": "genel",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 1,
     "page": 1,
     "fact": true
   },
   "Ho un permesso per studio: posso trasformarlo in un permesso per lavoro?": {
     "language": true,
     "topic": true,
-    "routed": "immigrazione",
+    "routed": "genel",
     "rank": 2,
     "other_topics": 0,
     "page": 2
@@ -275,16 +275,16 @@
   },
   "Come fa un datore di lavoro ad assumere una persona che vive ancora fuori dall'Europa?": {
     "language": true,
-    "topic": false,
-    "routed": "anagrafe",
+    "topic": true,
+    "routed": "genel",
     "rank": 1,
-    "other_topics": 2,
-    "page": 3,
+    "other_topics": 0,
+    "page": 2,
     "fact": true
   },
   "Quanto può durare un lavoro stagionale per un cittadino extracomunitario?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 0,
@@ -293,7 +293,7 @@
   },
   "Can a pregnant woman without papers be deported from Italy?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 3,
     "other_topics": 2,
@@ -305,16 +305,16 @@
     "topic": true,
     "routed": "immigrazione",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 1,
     "page": 1
   },
   "Sono irregolare e sto male: posso andare in ospedale senza essere denunciato?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
-    "rank": 1,
-    "other_topics": 0,
-    "page": 1,
+    "rank": 2,
+    "other_topics": 2,
+    "page": 2,
     "fact": false
   },
   "I married an Italian. When can I ask for citizenship?": {
@@ -322,7 +322,7 @@
     "topic": true,
     "routed": "cittadinanza",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1,
     "fact": true
   },
@@ -336,19 +336,19 @@
   },
   "My son was born in Italy to foreign parents. When can he become Italian?": {
     "language": true,
-    "topic": false,
-    "routed": "istruzione",
-    "rank": 2,
-    "other_topics": 2,
-    "page": 2,
+    "topic": true,
+    "routed": "genel",
+    "rank": 1,
+    "other_topics": 0,
+    "page": 1,
     "fact": true
   },
   "Che livello di italiano serve per diventare cittadino?": {
     "language": true,
     "topic": true,
-    "routed": "cittadinanza",
+    "routed": "genel",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1,
     "fact": true
   },
@@ -357,7 +357,7 @@
     "topic": true,
     "routed": "cittadinanza",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1,
     "fact": true
   },
@@ -365,18 +365,18 @@
     "language": true,
     "topic": false,
     "routed": "anagrafe",
-    "rank": 4,
-    "other_topics": 4,
-    "page": null,
-    "fact": false
+    "rank": 1,
+    "other_topics": 2,
+    "page": 2,
+    "fact": true
   },
   "Mi sono trasferito: entro quanto devo comunicarlo al comune?": {
     "language": true,
     "topic": true,
-    "routed": "anagrafe",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
-    "page": 2,
+    "page": 1,
     "fact": true
   },
   "I want to leave Italy for good. How do I get removed from the registry of residents?": {
@@ -384,7 +384,7 @@
     "topic": true,
     "routed": "anagrafe",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1
   },
   "Per quanto tempo è valido un certificato anagrafico?": {
@@ -398,7 +398,7 @@
   },
   "What happens if I lie in a self-certification?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 1,
@@ -406,20 +406,20 @@
   },
   "Quanto dura il passaporto di un adulto?": {
     "language": true,
-    "topic": false,
-    "routed": "immigrazione",
+    "topic": true,
+    "routed": "genel",
     "rank": 1,
-    "other_topics": 2,
-    "page": 2,
+    "other_topics": 1,
+    "page": 1,
     "fact": true
   },
   "What do I need to bring to get an Italian passport for my child?": {
     "language": true,
-    "topic": false,
-    "routed": "immigrazione",
-    "rank": 2,
-    "other_topics": 2,
-    "page": 2,
+    "topic": true,
+    "routed": "genel",
+    "rank": 1,
+    "other_topics": 1,
+    "page": 1,
     "fact": true
   },
   "I lost the PIN of my electronic ID card. What now?": {
@@ -443,7 +443,7 @@
   "Is SPID free or do I have to pay for it?": {
     "language": true,
     "topic": true,
-    "routed": "identita_digitale",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
     "page": 1
@@ -453,8 +453,8 @@
     "topic": true,
     "routed": "identita_digitale",
     "rank": 1,
-    "other_topics": 0,
-    "page": 2,
+    "other_topics": 1,
+    "page": 3,
     "fact": true
   },
   "I was fired last week. How do I apply for unemployment money?": {
@@ -462,8 +462,8 @@
     "topic": true,
     "routed": "lavoro_previdenza",
     "rank": 1,
-    "other_topics": 0,
-    "page": 1,
+    "other_topics": 2,
+    "page": 4,
     "fact": true
   },
   "Quante settimane di contributi servono per la disoccupazione?": {
@@ -477,12 +477,12 @@
   },
   "Posso avere la NASpI tutta insieme per aprire un'attività?": {
     "language": true,
-    "topic": false,
-    "routed": "impresa",
-    "rank": 2,
-    "other_topics": 2,
-    "page": null,
-    "fact": false
+    "topic": true,
+    "routed": "genel",
+    "rank": 1,
+    "other_topics": 0,
+    "page": 1,
+    "fact": true
   },
   "Come do le dimissioni dal lavoro?": {
     "language": true,
@@ -504,7 +504,7 @@
   },
   "Quante ore alla settimana si può lavorare al massimo, straordinari compresi?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 0,
@@ -513,7 +513,7 @@
   },
   "Does my employer have to give me a break during an eight-hour shift?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 0,
@@ -522,7 +522,7 @@
   },
   "Devo mettere in regola la badante di mia madre: cosa devo fare?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 2,
@@ -535,12 +535,12 @@
     "routed": "lavoro_previdenza",
     "rank": 1,
     "other_topics": 0,
-    "page": 2,
+    "page": 4,
     "fact": true
   },
   "Quanto posso guadagnare al massimo per stare nel regime forfettario?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 1,
@@ -549,11 +549,11 @@
   },
   "My father died and left me a flat in Italy. By when do I have to file the inheritance return?": {
     "language": true,
-    "topic": false,
-    "routed": "immigrazione",
-    "rank": 2,
-    "other_topics": 2,
-    "page": 2,
+    "topic": true,
+    "routed": "genel",
+    "rank": 1,
+    "other_topics": 1,
+    "page": 1,
     "fact": true
   },
   "Where do foreigners get an Italian tax code?": {
@@ -595,9 +595,9 @@
     "language": true,
     "topic": true,
     "routed": "sanita",
-    "rank": 1,
+    "rank": 4,
     "other_topics": 0,
-    "page": 1
+    "page": 4
   },
   "Che cos'è il fascicolo sanitario elettronico?": {
     "language": true,
@@ -611,14 +611,14 @@
     "language": true,
     "topic": true,
     "routed": "sanita",
-    "rank": 2,
-    "other_topics": 2,
+    "rank": 1,
+    "other_topics": 3,
     "page": 2,
     "fact": true
   },
   "I can't afford a lawyer. Can the state pay for one?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 0,
@@ -644,23 +644,23 @@
   "I am abroad. How can I request my Italian criminal record certificate?": {
     "language": true,
     "topic": true,
-    "routed": "giustizia",
+    "routed": "genel",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1
   },
   "What documents does a foreigner need to get married in Italy?": {
     "language": true,
-    "topic": false,
-    "routed": "anagrafe",
-    "rank": 2,
-    "other_topics": 2,
-    "page": 2,
+    "topic": true,
+    "routed": "genel",
+    "rank": 1,
+    "other_topics": 1,
+    "page": 1,
     "fact": true
   },
   "Quanto tempo devono restare affisse le pubblicazioni di matrimonio?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 2,
@@ -669,7 +669,7 @@
   },
   "Come si fa l'ISEE?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 1,
@@ -687,24 +687,24 @@
   },
   "Come chiudo la mia ditta?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
-    "rank": null,
-    "other_topics": 2,
-    "page": null,
-    "fact": false
+    "rank": 1,
+    "other_topics": 0,
+    "page": 2,
+    "fact": true
   },
   "I need an official company registration document in English. Where do I get it?": {
     "language": true,
     "topic": true,
     "routed": "impresa",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 1,
     "page": 1
   },
   "Cos'è la Comunicazione Unica d'Impresa?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
     "rank": 1,
     "other_topics": 1,
@@ -714,16 +714,16 @@
   "Can my child go to school if we don't have a residence permit yet?": {
     "language": true,
     "topic": true,
-    "routed": "istruzione",
-    "rank": 2,
-    "other_topics": 2,
-    "page": null,
-    "fact": false
+    "routed": "genel",
+    "rank": 1,
+    "other_topics": 4,
+    "page": 4,
+    "fact": true
   },
   "I'm a refugee and I can't get my diploma from my country. Can my degree still be recognised?": {
     "language": true,
     "topic": true,
-    "routed": "istruzione",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
     "page": 1
@@ -733,17 +733,17 @@
     "topic": true,
     "routed": "istruzione",
     "rank": 1,
-    "other_topics": 0,
+    "other_topics": 2,
     "page": 1,
     "fact": true
   },
   "How long can I drive in Italy with my non-EU licence?": {
     "language": true,
-    "topic": false,
+    "topic": true,
     "routed": "genel",
-    "rank": 2,
-    "other_topics": 3,
-    "page": 2,
+    "rank": 4,
+    "other_topics": 1,
+    "page": 4,
     "fact": true
   },
   "Quanti punti ha la patente all'inizio?": {
@@ -758,7 +758,7 @@
   "How can I check how many points are left on my licence?": {
     "language": true,
     "topic": true,
-    "routed": "mobilita",
+    "routed": "genel",
     "rank": 1,
     "other_topics": 0,
     "page": 1,
@@ -787,6 +787,68 @@
     "routed": "casa",
     "rank": 1,
     "other_topics": 0,
+    "page": 1
+  },
+  "I am a Turkish citizen studying in Milano in Politecnico di Milano. I broke my jaw falling from the scooter. We make student health insurance from Turkey I got treated in the emergency room back in and sent to face a maxillofacial surgeon (4 days later) but the broken jaw has already been known, the doctor told me that I needed to get surgery but it would cost around 8 to 10k euros. I talked about my transfer from emergency room and it should be free or either school's insurance or my insurance should cover it. Naturally the doctor said that she didn't know and advised me to go talk with the foreigners office of the hospital. Of course since we are in Italy even the people in the office didn't know english. But I called one of my Italian friend and she told them the story and asked a few questions but all the answer we got was \"your insurance doesn't mean anything, you need to sign up for the italian healthcare system which is around 700 euros per year\" what is the truth to that and what happens if I apply for that and how long does it take to arrive so I can proceed?": {
+    "language": true,
+    "topic": true,
+    "routed": "sanita",
+    "rank": 1,
+    "other_topics": 3,
+    "page": 1,
+    "fact": true
+  },
+  "Se uno straniero non è iscritto al Servizio sanitario nazionale, quanto paga per una visita o un ricovero?": {
+    "language": true,
+    "topic": true,
+    "routed": "sanita",
+    "rank": 1,
+    "other_topics": 3,
+    "page": null,
+    "fact": true
+  },
+  "Is there a special rental contract for university students in Italy?": {
+    "language": true,
+    "topic": true,
+    "routed": "casa",
+    "rank": 1,
+    "other_topics": 2,
+    "page": 1,
+    "fact": true
+  },
+  "Quanto può essere alto il deposito cauzionale di un affitto?": {
+    "language": true,
+    "topic": true,
+    "routed": "casa",
+    "rank": 1,
+    "other_topics": 0,
+    "page": 1,
+    "fact": true
+  },
+  "Chi paga le spese di pulizia e di portierato in un appartamento in affitto?": {
+    "language": true,
+    "topic": true,
+    "routed": "casa",
+    "rank": 1,
+    "other_topics": 0,
+    "page": 1,
+    "fact": true
+  },
+  "Entro quanti giorni devo pagare una multa stradale per pagarla in misura ridotta?": {
+    "language": true,
+    "topic": true,
+    "routed": "genel",
+    "rank": 1,
+    "other_topics": 0,
+    "page": 1,
+    "fact": true
+  },
+  "Can I transfer university credits from a foreign university to an Italian university?": {
+    "language": true,
+    "topic": true,
+    "routed": "istruzione",
+    "rank": 1,
+    "other_topics": 2,
     "page": 1
   }
 }

@@ -189,6 +189,10 @@ def test_everyday_word_is_searched_by_the_official_term():
             "Devo rinunciare al mio passaporto di origine?",
             "Devo rinunciare o conservare la cittadinanza di origine (doppia cittadinanza)?",
         ),
+        (
+            "Mi sono trasferito: entro quanto devo comunicarlo?",
+            "Mi sono trasferito (cambio di residenza, dichiarazione anagrafica): entro quanto devo comunicarlo?",
+        ),
     ],
 )
 def test_everyday_phrases_are_searched_as_the_pages_word_them(asked, searched):

@@ -1,3 +1,4 @@
+from app.agent.numbers import with_digits
 from app.agent.state import AgentState
 
 _LANGUAGE_NAMES = {"en": "English", "it": "Italian"}
@@ -63,7 +64,7 @@ def _format_chunk(chunk: dict) -> str:
         f"title: {chunk['title']}\n"
         f"fetched_at: {chunk['fetched_at']}\n"
         f"heading: {chunk['heading']}\n"
-        f"content: {chunk['content']}"
+        f"content: {with_digits(chunk['content'])}"
     )
 
 

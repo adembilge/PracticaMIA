@@ -471,3 +471,43 @@ sources:
       - https://www.giustizia.it/giustizia/page/it/coppie_di_nazionalita_diverse_matrimonio
     keywords:
       - coppie_di_nazionalita_diverse_matrimonio
+
+  # What a tenant can ask of a landlord: deposit, notice, eviction, the contract types for students.
+  - id: normattiva-locazioni-abitative
+    topic: casa
+    name: Legge 431/1998 - Locazioni ad uso abitativo
+    batch: c
+    max_pages: 30
+    portal_url: https://www.normattiva.it/
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1998-12-09;431
+    keywords:
+      - locazione
+      - canone
+      - studenti
+
+  - id: normattiva-locazioni-urbane
+    topic: casa
+    name: Legge 392/1978 - Locazione di immobili urbani
+    batch: c
+    max_pages: 30
+    portal_url: https://www.normattiva.it/
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1978-07-27;392
+    keywords:
+      - deposito cauzionale
+      - sfratto
+      - riparazioni
+
+  - id: normattiva-codice-strada
+    topic: mobilita
+    name: D.lgs. 285/1992 - Codice della strada
+    batch: c
+    max_pages: 30
+    portal_url: https://www.normattiva.it/
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285
+    keywords:
+      - sanzione
+      - patente
+      - ZTL
