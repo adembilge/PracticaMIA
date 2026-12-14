@@ -282,7 +282,14 @@ def run_batch(
                         decoded_html = result.body.decode("utf-8", errors="replace")
                         if is_act_url(url):
                             title = source.name
-                            text = read_act(url, decoded_html, source.name, fetch)
+                            text = read_act(
+                                url,
+                                decoded_html,
+                                source.name,
+                                fetch,
+                                only=source.only_articles,
+                                skip=source.skip_articles,
+                            )
                         else:
                             title, text = extract_html(result.body, url)
                             for link in discover(decoded_html, result.final_url or url, source, seen):
