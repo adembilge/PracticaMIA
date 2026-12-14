@@ -239,7 +239,8 @@ def stream_grounded_answer(
     if unsupported_language and not requested:
         reply = _UNSUPPORTED_ANSWER["it" if ui_language == "it" else "en"]
         yield ("token", reply)
-        yield ("result", {"answer": reply, "citations": []})
+        # nothing was asked of any service, so the question is not counted
+        yield ("result", {"answer": reply, "citations": [], "free": True})
         return
 
     searched = f"{asked}\n{details}" if details else asked

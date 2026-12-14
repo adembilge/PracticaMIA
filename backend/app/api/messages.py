@@ -239,6 +239,7 @@ def _turn(
 
         answer = ""
         citations: list[dict] = []
+        free = False
         if ready:
             answer, citations = ready[0], _jsonable_citations(ready[1])
             yield sse("token", {"text": answer})
@@ -262,6 +263,7 @@ def _turn(
                 elif kind == "result":
                     answer = payload["answer"]
                     citations = _jsonable_citations(payload["citations"])
+                    free = payload.get("free", False)
         message = store.insert_message(conversation_id, "assistant", answer, citations)
     # The reader stopped or left: the model call is spent, and an edit they sent stands,
     # so the messages it replaces must not come back.
@@ -284,6 +286,13 @@ def _turn(
         yield sse("error", {"code": "upstream", "message": _UPSTREAM})
         return
 
+    if reserved and free:
+        _quietly(
+            "quota release",
+            lambda: quota_mod.release_quota(
+                user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
+            ),
+        )
     # only now that the new answer is saved do the replaced messages go
     if removed:
         _quietly("delete", lambda: store.delete_messages(conversation_id, removed))
