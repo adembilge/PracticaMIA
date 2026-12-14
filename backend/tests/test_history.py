@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from app.agent.history import resolve_reply, trim_history
+from app.agent.history import follow_up_context, resolve_reply, trim_history
 from app.agent.notes import SERVER_NOTES
 
 
@@ -80,3 +80,45 @@ def test_a_question_in_the_other_language_is_not_a_reply():
     assert resolve_reply("how much is the car tax", history) == ("how much is the car tax", "")
     assert resolve_reply("Please answer in English", history)[0] == history[0]["content"]
     assert resolve_reply("my permit", history)[0] == history[0]["content"]
+
+
+_EARLIER = [
+    {"role": "user", "content": "How do I renew my residence permit?"},
+    {"role": "assistant", "content": "Go to the post office."},
+]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "and for my wife?",
+        "What about my husband?",
+        "e per mia moglie?",
+        "Anche mia moglie?",
+        "how long does it take?",
+        "Quanto tempo ci vuole?",
+        "quanto costa?",
+    ],
+)
+def test_a_short_follow_up_is_searched_with_the_question_it_belongs_to(message):
+    assert follow_up_context(message, _EARLIER) == "How do I renew my residence permit?"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "How do I get SPID?",
+        "Come si fa l'ISEE?",
+        "quanto costa il passaporto?",
+        "Per quanto tempo vale il permesso?",
+        "When is the deadline for the 730?",
+        "and for my wife and the three children who live with us in a flat in Milan?",
+    ],
+)
+def test_a_new_question_borrows_nothing(message):
+    assert follow_up_context(message, _EARLIER) == ""
+
+
+def test_a_follow_up_with_nothing_before_it_borrows_nothing():
+    assert follow_up_context("and for my wife?", []) == ""
+    assert follow_up_context("and for my wife?", [{"role": "assistant", "content": "Hello"}]) == ""

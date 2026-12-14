@@ -5,7 +5,7 @@ from typing import Callable
 import httpx
 
 from app.agent.gateway import GatewayError, gateway_stream
-from app.agent.history import resolve_reply
+from app.agent.history import follow_up_context, resolve_reply
 from app.agent.notes import CUT_SHORT, EXPIRED_TOO_LONG, PARTLY_READ
 from app.agent.parse import parse_generation, validate_citations
 from app.agent.prompt import build_prompt
@@ -224,6 +224,8 @@ def stream_grounded_answer(
     question, history, embedder, complete, profiles, rpc, document="", ui_language=None
 ):
     asked, details = resolve_reply(question, history)
+    if not details:
+        details = follow_up_context(question, history)
     detected, unsupported_language = detect_language(asked, ui_language)
     requested = requested_language(question)
     language = requested or detected
