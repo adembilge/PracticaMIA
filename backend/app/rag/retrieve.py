@@ -13,6 +13,10 @@ _POOL = 12
 # on one point (the same enrolment, worded for different people) would otherwise fill every place
 # with near-copies. A wider margin let in passages that had nothing to do with the question.
 _OTHER_TOPIC_PASSAGES = 2
+# Health care for foreigners is split over three articles of the immigration act (enrolment, the
+# regional tariff of those not enrolled, care for those without a permit), so it needs one more place.
+# A third place for every subject pushed a page of the routed subject out of an answer.
+_OTHER_TOPIC_PASSAGES_HEALTH = 3
 _OTHER_TOPIC_MARGIN = -0.08
 
 # Official pages use other words than people do, so a search for the everyday ones misses them.
@@ -219,7 +223,8 @@ def _with_other_topics(chosen: list[dict], routed: dict, topic: str, search) -> 
         and row.get("topic") != topic
         and row["cosine_similarity"] >= best + _OTHER_TOPIC_MARGIN
     ]
-    others = others[: max(_OTHER_TOPIC_PASSAGES, PASSAGES - len(chosen))]
+    room = _OTHER_TOPIC_PASSAGES_HEALTH if topic == "sanita" else _OTHER_TOPIC_PASSAGES
+    others = others[: max(room, PASSAGES - len(chosen))]
     # second in line, so that they are not the first cut when a document leaves less room
     return (chosen[:1] + others + chosen[1 : PASSAGES - len(others)])[:PASSAGES]
 
