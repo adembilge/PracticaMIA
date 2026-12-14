@@ -245,6 +245,9 @@ def test_news_and_ministry_menus_are_not_indexed():
     assert excluded("https://www.integrazionemigranti.gov.it/it-it/Ricerca-news/Dettaglio-news/id/1")
     assert excluded("https://www.mur.gov.it/it/news/venerdi-27112026/universita")
     assert excluded("https://www.interno.gov.it/it/notizie/viterbo-protocollo")
+    # a list of the month's articles, stored as one passage of menus
+    assert excluded("https://www.poliziadistato.it/archivio/keyword/213")
+    assert not excluded("https://www.poliziadistato.it/articolo/225")
     assert excluded(f"{work}/temi-e-priorita/previdenza/Pagine/default")
     assert excluded(f"{work}/documenti-e-norme/interpelli/Pagine/default")
     assert not excluded(f"{work}/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default")
