@@ -57,7 +57,7 @@ def test_the_word_inside_a_sentence_stays():
     assert answer == "CITATIONS are listed below."
 
 
-@pytest.mark.parametrize("tail", ["\u202fCITATIONS:,", "\u202f[CITATIONS:,]", " [CITATIONS:]", "\u00a0CITATIONS: a1"])
+@pytest.mark.parametrize("tail", ["\u202fCITATIONS:,", "\u202f[CITATIONS:,]", " [CITATIONS:]", "\u00a0CITATIONS: a1", "\u202f(CITATIONS:,)"])
 def test_a_marker_after_a_narrow_space_or_in_brackets_is_not_shown(tail):
     answer, _ids, _refine = parse_generation("Risposta." + tail)
 
