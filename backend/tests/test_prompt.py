@@ -14,3 +14,9 @@ def test_prompt_locks_language_and_chunk_id():
     assert "Do not write a URL." in messages[0]["content"]
     assert "id: chunk-1" in messages[1]["content"]
     assert "earlier" in messages[1]["content"]
+
+def test_prompt_does_not_let_the_model_invent_a_wait_or_name_the_pages_as_the_users():
+    state = {"question": "How long does it take?", "language": "en", "history": [], "chunks": []}
+    system = build_prompt(state)[0]["content"]
+    assert "Do not say that it varies by office, region or ASL" in system
+    assert "never write \"the pages you\nprovided\"" in system
