@@ -28,9 +28,6 @@ class SourceSpec(BaseModel):
     urls: list[str]
     keywords: list[str]
     max_pages: int = 30
-    # a law may be split between sources by article: these are the only ones kept, or the ones left out
-    only_articles: list[str] = []
-    skip_articles: list[str] = []
 
     @field_validator("topic")
     @classmethod
