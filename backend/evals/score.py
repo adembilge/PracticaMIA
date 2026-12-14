@@ -62,7 +62,8 @@ def score_search(case: dict, embedder, profiles: list[dict], rpc) -> dict:
     )
     result = {
         "language": language == case["language"] and not uncertain,
-        "topic": topic == case["topic"],
+        # "genel" searches every subject: it is a decision not to guess, not a wrong guess
+        "topic": topic in (case["topic"], "genel"),
         "routed": topic,
         "rank": rank,
         "other_topics": sum(chunk.get("topic") != case["topic"] for chunk in chunks),
@@ -144,7 +145,7 @@ def summary(results: list[dict]) -> list[tuple[str, str]]:
 
     rows = [("Passed", f"{sum(passed(result) for result in results)}/{len(results)}")]
     checks = [
-        ("Right subject", "topic", bool),
+        ("Not sent to a wrong subject", "topic", bool),
         ("Expected source found", "rank", bool),
         ("Expected source first", "rank", lambda rank: rank == 1),
         ("Expected page found", "page", bool),

@@ -16,6 +16,16 @@ def test_route_general_below_threshold():
     assert route_topic([0.0, 1.0], profiles) == "genel"
 
 
+def test_route_general_when_two_topics_are_nearly_as_close():
+    profiles = [
+        {"topic": "anagrafe", "embedding": [1.0, 0.0]},
+        {"topic": "immigrazione", "embedding": [0.9, 0.436]},
+    ]
+    # the question is almost as close to the second subject as to the first
+    assert route_topic([1.0, 0.25], profiles) == "genel"
+    assert route_topic([1.0, 0.0], profiles) == "anagrafe"
+
+
 def test_route_general_empty_profiles():
     assert route_topic([1.0, 0.0], []) == "genel"
 
