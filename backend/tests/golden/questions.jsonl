@@ -72,7 +72,7 @@
 {"question":"I can't afford a lawyer. Can the state pay for one?","language":"en","topic":"giustizia","host":"giustizia.it","pages":["patrocinio_a_spese_dello_stato","decreto.legislativo:1998-07-25;286|Art. 17"]}
 {"question":"Il mio datore di lavoro può chiedermi il certificato penale?","language":"it","topic":"giustizia","host":"giustizia.it","pages":["certificati_casellario_datore_lavoro","casellario_giudiziale"]}
 {"question":"Posso controllare cosa risulta a mio nome nel casellario senza chiedere un certificato?","language":"it","topic":"giustizia","host":"giustizia.it","expect":["visura"],"pages":["visura_iscrizioni_nel_casellario"]}
-{"question":"I am abroad. How can I request my Italian criminal record certificate?","language":"en","topic":"giustizia","host":"giustizia.it","pages":["casellario_giudiziale_da_estero"]}
+{"question":"I am abroad. How can I request my Italian criminal record certificate?","language":"en","topic":"giustizia","host":"giustizia.it","expect":["€ 16,00"],"pages":["casellario_giudiziale_da_estero"]}
 {"question":"What documents does a foreigner need to get married in Italy?","language":"en","topic":"famiglia","host":"giustizia.it","expect":["nulla osta","no impediment","declaration"],"pages":["coppie_di_nazionalita_diverse_matrimonio"]}
 {"question":"Quanto tempo devono restare affisse le pubblicazioni di matrimonio?","language":"it","topic":"famiglia","host":"giustizia.it","expect":["otto giorni"],"pages":["coppie_di_nazionalita_diverse_matrimonio"]}
 {"question":"Come si fa l'ISEE?","language":"it","topic":"famiglia","host":"inps.it","expect":["Dichiarazione Sostitutiva Unica"],"pages":["Portale-unico-ISEE"]}
