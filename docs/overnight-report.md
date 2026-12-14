@@ -53,10 +53,14 @@ search check. I ran no ingest and did not use the judge.
     `http://` address (`registroimprese.it/ricerca-libera-e-acquisto` and a copy of the immigration
     act). The citation filter accepted only `https://`, so those cards were hidden. Other schemes are
     still never links.
+11. **Retrying a stopped edit works the first time** (`ChatPage.tsx`).
+    - Before: after a stop, the server had already removed the old question, but the retry still
+      named it. The reader got "not found" once, and the next retry worked.
+    - Now: once the new question is stored, a stop clears that reference.
 
 **Golden questions and docs**
 
-11. **Five new golden questions** taken from the search, each with `expect` copied from the
+12. **Five new golden questions** taken from the search, each with `expect` copied from the
     passage:
     - a criminal conviction and citizenship (L. 91/1992 Art. 6)
     - the citizenship oath (Art. 10)
@@ -65,7 +69,7 @@ search check. I ran no ingest and did not use the judge.
     - choosing a family doctor (salute.gov.it)
 
     They are **not in `baseline.json`**. Save the baseline when you agree with them.
-12. **Docs:**
+13. **Docs:**
     - README counts: 103 + 13 questions, 40 sources, about 1,500 passages.
     - README: up to seven passages and three model calls for a long message.
     - `docs/operations.md`: `ingest.answers draft` must run from the root, where `.env` is read.
@@ -208,10 +212,10 @@ Then add the matching questions to the golden set. I did not change retrieval fo
 
 - CI runs the backend unit tests, the type check and the frontend build, then builds and runs the
   container. It does not run the search check; the weekly ingest job does.
-- The frontend has no tests, so items 6 to 10 were checked only by the type check and by reading the
+- The frontend has no tests, so items 6 to 11 were checked only by the type check and by reading the
   code.
 - `docs/setup.md` matches the real commands. In `docs/operations.md`, the `cd backend` line was
-  wrong (item 12).
+  wrong (item 13).
 
 ## Found, not fixed (most important first)
 
@@ -225,28 +229,25 @@ Then add the matching questions to the golden set. I did not change retrieval fo
    chunks and updates the document hash before it inserts the new chunks. Approach: do all three in
    one SQL function, in one transaction.
 4. **Medium (sources): the missing pages listed in section 3.**
-5. **Medium (frontend): retrying a stopped edit fails once** with "It was not found. Reload the
-   page.", and the next retry works. Fix: in the abort branch of `ChatPage.tsx` `submit`, clear
-   `replaces` once `onQuestion` has arrived.
-6. **Medium (accessibility): keyboard focus is lost after sending.** The textarea is disabled while
+5. **Medium (accessibility): keyboard focus is lost after sending.** The textarea is disabled while
    the answer is written. Moving the focus back would open the phone keyboard after every answer, so
    this needs a decision. `readOnly` instead of `disabled` is one option.
-7. **Low (ingest).**
+6. **Low (ingest).**
    - Robots rules and the one-second pause cover only the first host, not the host a redirect lands
      on.
    - Redirects may go to http.
    - A whole page fetch has no time limit.
    - A page shared by two sources changes owner on every crawl.
-8. **Low (database).**
+7. **Low (database).**
    - `match_chunks` has no fixed `search_path`.
    - New functions get Supabase's default execute grant.
-9. **Low (frontend).**
+8. **Low (frontend).**
    - "Loading" is not translated.
    - `portal_url` is used as a link without a scheme check.
    - Ids are put into URLs without encoding.
    - The sidebar can show an older list after a newer one.
    - A load error stays in the old language.
-10. **Low (reliability).**
+9. **Low (reliability).**
     - The rate limit is counted per process.
     - The gateway call has no total time limit.
 
