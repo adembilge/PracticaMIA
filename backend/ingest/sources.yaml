@@ -494,6 +494,10 @@ sources:
     portal_url: https://www.normattiva.it/
     urls:
       - https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1978-07-27;392
+    # Only what still applies to a home. The equo canone (Art. 12-26), the first term of four years and the
+    # rules on shops and hotels were replaced by law 431/1998 or do not concern a tenant, and the
+    # text of the act does not say so.
+    articles: [Art. 2, Art. 5, Art. 6, Art. 7, Art. 8, Art. 9, Art. 10, Art. 11, Art. 55, Art. 56, Art. 80]
     keywords:
       - deposito cauzionale
       - sfratto

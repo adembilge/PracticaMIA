@@ -28,6 +28,8 @@ class SourceSpec(BaseModel):
     urls: list[str]
     keywords: list[str]
     max_pages: int = 30
+    # an act read in part: the headings of the articles to keep, such as "Art. 11"
+    articles: list[str] = []
 
     @field_validator("topic")
     @classmethod

@@ -70,3 +70,22 @@ def test_read_act_gives_each_article_a_heading():
 def test_read_act_refuses_a_partial_act(page, fetch):
     with pytest.raises(ActError):
         read_act(ACT_URL, page, "Legge 91/1992", fetch)
+
+
+def test_read_act_keeps_only_the_wanted_articles():
+    def fetch(url: str) -> FetchResult:
+        number = "9" if "idArticolo=9" in url else "10"
+        body = _article("x").replace("Art. 9-bis", f"Art. {number}").encode()
+        return FetchResult(
+            url=url, status=200, content_type="text/html", body=body, skipped_reason=None, final_url=url
+        )
+
+    text = read_act(ACT_URL, ACT_PAGE, "Legge 91/1992", fetch, ["Art. 10"])
+
+    assert "# Art. 10" in text
+    assert "# Art. 9" not in text
+
+
+def test_read_act_refuses_when_no_wanted_article_is_there():
+    with pytest.raises(ActError):
+        read_act(ACT_URL, ACT_PAGE, "Legge 91/1992", _fetch(_article("x").encode()), ["Art. 99"])
