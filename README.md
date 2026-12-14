@@ -40,9 +40,9 @@ Practica MIA is built so that it cannot do that quietly.
 
 ## How well it works
 
-98 golden questions (plus 13 the sources cannot answer) are scored against the live search, so a
+103 golden questions (plus 13 the sources cannot answer) are scored against the live search, so a
 change that makes things worse is caught before it ships. Measured on 14 December 2026, on the first
-93 (and 8); on all 98 the search finds the expected source for 97 and puts it first for 88:
+93 (and 8); on all 103 the search finds the expected source for 102 and puts it first for 93:
 
 | Check | Result |
 | --- | --- |

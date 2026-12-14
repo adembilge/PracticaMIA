@@ -5,10 +5,11 @@ What runs after the app is deployed.
 ## Published answers
 
 The pre-printed questions can have an answer written once, kept in
-[`backend/app/answer_pages`](../backend/app/answer_pages) with the passages it rests on:
+[`backend/app/answer_pages`](../backend/app/answer_pages) with the passages it rests on. Run it from
+the repository root, where `.env` is read:
 
 ```bash
-cd backend && python -m ingest.answers draft
+python -m ingest.answers draft
 ```
 
 A draft does nothing until someone checks it against its passages and writes the date after
