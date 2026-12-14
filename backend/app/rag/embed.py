@@ -1,5 +1,7 @@
 import functools
 import math
+import threading
+from collections import OrderedDict
 
 import httpx
 
@@ -12,6 +14,9 @@ _BATCH = 50
 # Workers AI pads a batch to its longest text and rejects more than 60,000 tokens in total.
 # A token is at least one character, so this bound on characters is safe.
 _PADDED_CHARS = 60_000
+# A question is embedded twice (to pick its subject and to search) and the same rule text for every
+# question about an expired permit: the recent texts are kept so that the second request is not made.
+_QUERY_CACHE_SIZE = 128
 _URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/" + MODEL
 
 
@@ -48,6 +53,9 @@ class Embedder:
         self._client = client or httpx.Client(
             timeout=30.0, transport=httpx.HTTPTransport(retries=2)
         )
+        # kept in memory only, and gone when the process stops
+        self._recent: OrderedDict[str, list[float]] = OrderedDict()
+        self._lock = threading.Lock()
 
     def _run(self, texts: list[str]) -> list[list[float]]:
         response = self._client.post(self._url, headers=self._headers, json={"text": texts})
@@ -67,10 +75,19 @@ class Embedder:
         return vectors
 
     def embed_query(self, text: str) -> list[float]:
+        with self._lock:
+            cached = self._recent.get(text)
+            if cached is not None:
+                self._recent.move_to_end(text)
+                return list(cached)
         normalized = l2_normalize(self._run([text])[0])
         if normalized is None:
             raise ValueError("zero-norm embedding")
-        return normalized
+        with self._lock:
+            self._recent[text] = normalized
+            while len(self._recent) > _QUERY_CACHE_SIZE:
+                self._recent.popitem(last=False)
+        return list(normalized)
 
 
 @functools.cache

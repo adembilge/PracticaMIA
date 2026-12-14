@@ -96,3 +96,42 @@ class FakeEmbedder:
     @staticmethod
     def _unit_vector() -> list[float]:
         return [1 / math.sqrt(DIM)] * DIM
+
+
+def test_the_same_query_is_sent_once(monkeypatch):
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return _reply(request)
+
+    embedder = _embedder(monkeypatch, handler)
+    first = embedder.embed_query("ciao")
+    second = embedder.embed_query("ciao")
+    assert len(seen) == 1
+    assert first == second
+    embedder.embed_query("addio")
+    assert len(seen) == 2
+
+
+def test_a_cached_vector_cannot_be_changed_by_the_caller(monkeypatch):
+    embedder = _embedder(monkeypatch, _reply)
+    embedder.embed_query("ciao")[0] = 99.0
+    assert embedder.embed_query("ciao")[0] == 1.0
+
+
+def test_only_the_recent_queries_are_kept(monkeypatch):
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return _reply(request)
+
+    embedder = _embedder(monkeypatch, handler)
+    for number in range(130):
+        embedder.embed_query(f"query {number}")
+    assert len(seen) == 130
+    embedder.embed_query("query 129")
+    assert len(seen) == 130
+    embedder.embed_query("query 0")
+    assert len(seen) == 131
