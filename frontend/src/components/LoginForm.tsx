@@ -7,18 +7,25 @@ import { useI18n } from "../lib/i18n";
 import { shake } from "../lib/motion";
 import { openedFromDeadLink, supabase } from "../lib/supabase";
 
+// the other failures are not about what was typed
+const ERRORS: Record<string, string> = {
+  email_not_confirmed: "checkEmailHint",
+  over_request_rate_limit: "tooManyTries",
+  captcha_failed: "captchaFailed",
+};
+
 export function LoginForm({ onSignUp }: { onSignUp: () => void }) {
   const { t } = useI18n();
   const captcha = useCaptcha();
   const formRef = useRef<HTMLFormElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showBadCredentials, setShowBadCredentials] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setShowBadCredentials(false);
+    setFailure(null);
     setSubmitting(true);
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -28,7 +35,7 @@ export function LoginForm({ onSignUp }: { onSignUp: () => void }) {
     setSubmitting(false);
     captcha.reset();
     if (error) {
-      setShowBadCredentials(true);
+      setFailure(ERRORS[error.code ?? ""] ?? "badCredentials");
       if (formRef.current) void shake(formRef.current);
     }
   }
@@ -48,7 +55,7 @@ export function LoginForm({ onSignUp }: { onSignUp: () => void }) {
         <button type="submit" className="seal block" disabled={submitting || captcha.blocked}>
           {submitting ? <span className="dots">{t("signingIn")}</span> : t("signIn")}
         </button>
-        {showBadCredentials ? <Alert>{t("badCredentials")}</Alert> : null}
+        {failure ? <Alert>{t(failure)}</Alert> : null}
       </form>
       <nav className="form-links">
         <button type="button" onClick={onSignUp}>
