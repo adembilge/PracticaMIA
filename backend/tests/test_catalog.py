@@ -72,9 +72,9 @@ def test_http_portal_url_raises_value_error():
         )
 
 
-def test_load_sources_batch_a_official_catalog_returns_fourteen():
+def test_load_sources_batch_a_official_catalog_returns_thirteen():
     sources = load_sources("a")
-    assert len(sources) == 14
+    assert len(sources) == 13
     normattiva = [s for s in sources if s.id.startswith("normattiva-")]
     assert len(normattiva) == 5
     # The 1954 anagrafe law page holds under 200 words, so it never indexes.

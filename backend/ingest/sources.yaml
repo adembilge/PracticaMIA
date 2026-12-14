@@ -82,19 +82,6 @@ sources:
       - contributo
       - B1
 
-  - id: portale-cittadinanza
-    topic: cittadinanza
-    name: Portale Servizi Cittadinanza
-    batch: a
-    max_pages: 30
-    portal_url: https://portaleservizi.dlci.interno.it/AliCittadinanza/ali/home.htm
-    urls:
-      - https://portaleservizi.dlci.interno.it/AliCittadinanza/ali/home.htm
-    keywords:
-      - cittadinanza
-      - SPID
-      - CIE
-
   - id: normattiva-cittadinanza
     topic: cittadinanza
     name: Legge 91/1992 - Cittadinanza italiana
