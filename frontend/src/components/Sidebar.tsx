@@ -96,7 +96,9 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const shown = [...matching].sort((a, b) => Number(b.pinned ?? false) - Number(a.pinned ?? false));
   const groupOf = (row: Conversation) => (row.pinned ? "pinned" : ageOf(row.updated_at));
 
-  const page = location.pathname === "/privacy" ? "privacy" : location.pathname.split("/")[2];
+  const page = ["/privacy", "/terms"].includes(location.pathname)
+    ? location.pathname.slice(1)
+    : location.pathname.split("/")[2];
   const open = conversations.find((row) => location.pathname === `/app/c/${row.id}`);
   useTitle(
     page === "c"
@@ -435,6 +437,10 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
         <TransitionLink to="/privacy" aria-current={location.pathname === "/privacy" ? "page" : undefined}>
           <Icon name="shield" />
           {t("privacy")}
+        </TransitionLink>
+        <TransitionLink to="/terms" aria-current={location.pathname === "/terms" ? "page" : undefined}>
+          <Icon name="shield" />
+          {t("terms")}
         </TransitionLink>
         <button type="button" onClick={() => supabase.auth.signOut()}>
           <Icon name="door" />

@@ -7,6 +7,7 @@ import { GuestPage } from "./pages/GuestPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ForgotPage } from "./pages/ForgotPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
+import { TermsPage } from "./pages/TermsPage";
 import { Shell } from "./components/Shell";
 import { MarcaDaBollo } from "./components/MarcaDaBollo";
 import { StampFilters } from "./components/StampFilters";
@@ -77,7 +78,7 @@ export function App() {
           <Route path="/register" element={<Navigate to="/" replace />} />
           <Route path="/forgot" element={<ForgotPage />} />
           {session ? (
-            // signed in, the privacy page keeps the sidebar beside it
+            // signed in, the privacy and terms pages keep the sidebar beside it
             <Route element={<Shell />}>
               <Route path="/app">
                 <Route index element={<ChatPage />} />
@@ -86,10 +87,12 @@ export function App() {
                 <Route path="account" element={<AccountPage />} />
               </Route>
               <Route path="/privacy" element={<PrivacyPage signedIn />} />
+              <Route path="/terms" element={<TermsPage signedIn />} />
             </Route>
           ) : (
             <>
               <Route path="/privacy" element={<PrivacyPage signedIn={false} />} />
+              <Route path="/terms" element={<TermsPage signedIn={false} />} />
               <Route path="/app/*" element={<Navigate to="/" replace />} />
             </>
           )}

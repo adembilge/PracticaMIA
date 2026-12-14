@@ -56,6 +56,7 @@ export function LoginForm({ onSignUp }: { onSignUp: () => void }) {
         </button>
         <TransitionLink to="/forgot">{t("forgot")}</TransitionLink>
         <TransitionLink to="/privacy">{t("privacy")}</TransitionLink>
+        <TransitionLink to="/terms">{t("terms")}</TransitionLink>
       </nav>
     </>
   );

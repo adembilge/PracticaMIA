@@ -48,6 +48,7 @@ export function ForgotPage() {
       <nav className="form-links">
         <TransitionLink to="/login">{t("signIn")}</TransitionLink>
         <TransitionLink to="/privacy">{t("privacy")}</TransitionLink>
+        <TransitionLink to="/terms">{t("terms")}</TransitionLink>
       </nav>
     </PublicFrame>
   );

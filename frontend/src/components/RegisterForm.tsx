@@ -66,6 +66,7 @@ export function RegisterForm({ onSignIn }: { onSignIn: () => void }) {
           {t("signIn")}
         </button>
         <TransitionLink to="/privacy">{t("privacy")}</TransitionLink>
+        <TransitionLink to="/terms">{t("terms")}</TransitionLink>
       </nav>
     </>
   );
