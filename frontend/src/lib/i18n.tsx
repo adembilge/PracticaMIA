@@ -118,6 +118,70 @@ const copy: Record<string, { en: string; it: string }> = {
     en: "Enter your email to receive a reset link.",
     it: "Inserisci la tua email per ricevere il link di ripristino.",
   },
+  terms: {
+    en: "Terms of use",
+    it: "Condizioni d'uso",
+  },
+  termsLabel: {
+    en: "Terms of use",
+    it: "Condizioni d'uso",
+  },
+  termsLead: {
+    en: "The rules for using PracticaMIA, in plain words.",
+    it: "Le regole per usare PracticaMIA, in parole semplici.",
+  },
+  termsWhatTitle: {
+    en: "What PracticaMIA is",
+    it: "Che cos'è PracticaMIA",
+  },
+  termsWhatBody: {
+    en: "A free guide to Italian official procedures. A model writes each answer from official pages, and the answer links to the pages it used. PracticaMIA is not a public office, a lawyer or an adviser, and it is not connected to the offices whose pages it reads.",
+    it: "Una guida gratuita alle procedure ufficiali italiane. Un modello scrive ogni risposta a partire da pagine ufficiali e la risposta rimanda alle pagine usate. PracticaMIA non è un ufficio pubblico, un avvocato o un consulente, e non è collegata agli uffici di cui legge le pagine.",
+  },
+  termsCheckTitle: {
+    en: "Check before you act",
+    it: "Verifica prima di agire",
+  },
+  termsCheckBody: {
+    en: "An answer can be wrong, out of date or incomplete, and rules and amounts change. It is information, not legal advice. Open the page it links to and confirm with the office before you submit an application, pay a fee or rely on a deadline.",
+    it: "Una risposta può essere sbagliata, superata o incompleta, e regole e importi cambiano. È un'informazione, non una consulenza legale. Apri la pagina collegata e conferma con l'ufficio prima di presentare una domanda, pagare un importo o fare affidamento su una scadenza.",
+  },
+  termsAccountTitle: {
+    en: "Your account",
+    it: "Il tuo account",
+  },
+  termsAccountBody: {
+    en: "You need to be at least 14 years old. Give a real email address, keep your sign-in to yourself and tell us if someone else has used it. You can delete the account at any time.",
+    it: "Devi avere almeno 14 anni. Indica un indirizzo email reale, non dare a nessuno i tuoi dati di accesso e dicci se qualcun altro li ha usati. Puoi eliminare l'account in qualsiasi momento.",
+  },
+  termsUseTitle: {
+    en: "How to use it",
+    it: "Come usarlo",
+  },
+  termsUseBody: {
+    en: "Ask about your own situation. Do not write the documents' numbers or anyone else's personal data in the chat, do not try to break or overload the service, and do not use it to collect its answers in bulk. Each account has a daily limit on questions, and the service has one for everyone together.",
+    it: "Fai domande sulla tua situazione. Non scrivere nella chat i numeri dei documenti né dati personali di altri, non cercare di danneggiare o sovraccaricare il servizio e non usarlo per raccoglierne le risposte in blocco. Ogni account ha un limite giornaliero di domande, e il servizio ne ha uno per tutti insieme.",
+  },
+  termsLiabilityTitle: {
+    en: "What we promise",
+    it: "Cosa promettiamo",
+  },
+  termsLiabilityBody: {
+    en: "The service is offered as it is, free, with no promise that it is always available or always right. To the extent the law allows, PracticaMIA is not liable for a loss that comes from acting on an answer. Nothing here limits a right that the law gives you and that cannot be waived.",
+    it: "Il servizio è offerto così com'è, gratuitamente, senza promessa che sia sempre disponibile o sempre corretto. Nei limiti consentiti dalla legge, PracticaMIA non risponde di un danno derivato dall'aver agito sulla base di una risposta. Nulla qui limita un diritto che la legge ti riconosce e a cui non si può rinunciare.",
+  },
+  termsChangeTitle: {
+    en: "Changes and law",
+    it: "Modifiche e legge applicabile",
+  },
+  termsChangeBody: {
+    en: "We may change the service or these terms; the date below is the last change. Italian law applies, and a consumer keeps the court the law gives them. Questions: {email}. Your data is explained in the information notice.",
+    it: "Possiamo modificare il servizio o queste condizioni; la data qui sotto indica l'ultima modifica. Si applica la legge italiana, e il consumatore mantiene il foro che la legge gli riconosce. Domande: {email}. Dei tuoi dati si parla nell'informativa.",
+  },
+  termsUpdated: {
+    en: "Last changed: 14 December 2026",
+    it: "Ultima modifica: 14 dicembre 2026",
+  },
   privacyLabel: { en: "Information notice", it: "Informativa" },
   privacyLead: {
     en: "What happens to what you type, in plain words.",
@@ -230,6 +294,38 @@ const copy: Record<string, { en: string; it: string }> = {
   artDeleteBody: {
     en: "Cut a single chat from the list, or delete the account to remove it with every chat. Logs and backups held by the providers above follow their own policies.",
     it: "Elimina una singola chat dall'elenco, oppure l'account per rimuoverlo con tutte le chat. Log e copie di sicurezza dei fornitori qui sopra seguono le loro regole.",
+  },
+  artControllerTitle: {
+    en: "Who is responsible",
+    it: "Chi è il titolare",
+  },
+  artControllerBody: {
+    en: "PracticaMIA decides why and how your data is used. Write to {email} about your data, or to ask for any of what is listed under your rights.",
+    it: "PracticaMIA decide perché e come vengono usati i tuoi dati. Scrivi a {email} per i tuoi dati, o per chiedere quanto elencato tra i tuoi diritti.",
+  },
+  artWhyTitle: {
+    en: "Why we may use it",
+    it: "Perché possiamo usarli",
+  },
+  artWhyBody: {
+    en: "To give you the service you asked for: the account, the chat and the answers. And for our legitimate interest in keeping the service safe, which is the daily limit, the bot check and the one line kept for each question, without its text or your name. We do not sell data and we do not use your chats to train a model.",
+    it: "Per darti il servizio che hai chiesto: l'account, la chat e le risposte. E per il nostro legittimo interesse a tenere il servizio sicuro: il limite giornaliero, il controllo anti-bot e la riga conservata per ogni domanda, senza il suo testo né il tuo nome. Non vendiamo i dati e non usiamo le tue chat per addestrare un modello.",
+  },
+  artAbroadTitle: {
+    en: "Outside the EU",
+    it: "Fuori dall'UE",
+  },
+  artAbroadBody: {
+    en: "The stored chats are in the EU. The providers that read a question to answer it, Cloudflare, Vercel and Groq, may handle it outside the EU, and Google does when you sign in with it. Each describes its own safeguards for that in its terms.",
+    it: "Le chat conservate sono nell'UE. I fornitori che leggono una domanda per rispondere, Cloudflare, Vercel e Groq, possono trattarla fuori dall'UE, e lo fa anche Google se entri con Google. Ciascuno descrive nelle proprie condizioni le tutele che applica.",
+  },
+  artRightsTitle: {
+    en: "Your rights",
+    it: "I tuoi diritti",
+  },
+  artRightsBody: {
+    en: "You can ask to see your data, correct it, delete it, limit its use, receive a copy you can carry elsewhere, or object to its use. Delete chats and the account yourself at any time, or write to {email}. If you think we have got it wrong, you can complain to the Italian data protection authority, the Garante per la protezione dei dati personali, at garanteprivacy.it.",
+    it: "Puoi chiedere di vedere i tuoi dati, correggerli, cancellarli, limitarne l'uso, riceverne una copia da portare altrove o opporti al loro uso. Elimini chat e account da solo in qualsiasi momento, oppure scrivi a {email}. Se ritieni che abbiamo sbagliato, puoi fare reclamo al Garante per la protezione dei dati personali, su garanteprivacy.it.",
   },
   artLabel: {
     en: "Art.",

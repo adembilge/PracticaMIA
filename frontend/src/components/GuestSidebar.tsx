@@ -45,6 +45,10 @@ export function GuestSidebar({ hidden, showClose, onClose, onAuth }: GuestSideba
           <Icon name="shield" />
           {t("privacy")}
         </TransitionLink>
+        <TransitionLink to="/terms">
+          <Icon name="shield" />
+          {t("terms")}
+        </TransitionLink>
       </nav>
       <div className="guest-auth">
         <button type="button" className="seal block" onClick={() => auth("signIn")}>

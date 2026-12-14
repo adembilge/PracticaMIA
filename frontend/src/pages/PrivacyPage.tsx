@@ -6,6 +6,7 @@ import { TransitionLink } from "../components/TransitionLink";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/motion";
 import { useTitle } from "../lib/title";
+import { CONTACT_EMAIL } from "../lib/contact";
 
 // Made-up values: they only show what gets blacked out.
 const REDACTED = [
@@ -15,7 +16,7 @@ const REDACTED = [
   { key: "redactPhoto", sample: "IMG_0000.jpg" },
 ];
 const ROUTE = ["You", "Server", "Search", "Model", "Store"];
-const ARTICLES = ["Keep", "File", "Browser", "Bot", "Delete"];
+const ARTICLES = ["Controller", "Keep", "Why", "File", "Browser", "Bot", "Abroad", "Delete", "Rights"];
 
 function order(index: number): CSSProperties {
   return { "--i": index } as CSSProperties;
@@ -73,7 +74,7 @@ export function PrivacyPage({ signedIn }: { signedIn: boolean }) {
                 {t("artLabel")} {index + 1}
               </span>
               <h2>{t(`art${name}Title`)}</h2>
-              <p>{t(`art${name}Body`)}</p>
+              <p>{t(`art${name}Body`).replaceAll("{email}", CONTACT_EMAIL)}</p>
             </section>
           ))}
         </div>
