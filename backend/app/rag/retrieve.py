@@ -7,10 +7,13 @@ TOPIC_COSINE_THRESHOLD = 0.45
 PASSAGES = 4
 # The same text is often published at several addresses, so fetch spares to replace repeats.
 _POOL = 12
-# An answer may be filed under another subject than the routed one. A passage from elsewhere
-# gets a place when it is closer to the question than anything the routed subject has.
+# An answer may be filed under another subject than the routed one: the law on health care for
+# foreigners is part of the immigration act. A passage from elsewhere gets a place when it is nearly
+# as close to the question as the best the routed subject has. A routed subject with many pages
+# on one point (the same enrolment, worded for different people) would otherwise fill every place
+# with near-copies. A wider margin let in passages that had nothing to do with the question.
 _OTHER_TOPIC_PASSAGES = 2
-_OTHER_TOPIC_MARGIN = 0.01
+_OTHER_TOPIC_MARGIN = -0.08
 
 # Official pages use other words than people do, so a search for the everyday ones misses them.
 _OFFICIAL_TERMS = tuple(

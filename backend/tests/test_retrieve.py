@@ -202,9 +202,15 @@ def test_closer_passages_from_another_topic_follow_the_first_routed_one():
     assert _search(routed, others) == ["a", "x", "y", "b"]
 
 
-def test_passage_barely_closer_from_another_topic_is_left_out():
+def test_passage_nearly_as_close_from_another_topic_gets_a_place():
+    # the routed subject may have four near-copies of one page, and the law is filed elsewhere
     routed = _rows("fisco", 0.60, "a", "b", "c", "d")
-    assert _search(routed, _rows("casa", 0.605, "x")) == ["a", "b", "c", "d"]
+    assert _search(routed, _rows("casa", 0.55, "x")) == ["a", "x", "b", "c"]
+
+
+def test_passage_clearly_farther_from_another_topic_is_left_out():
+    routed = _rows("fisco", 0.60, "a", "b", "c", "d")
+    assert _search(routed, _rows("casa", 0.50, "x")) == ["a", "b", "c", "d"]
 
 
 def test_routed_passage_found_again_is_not_counted_as_another_topic():
