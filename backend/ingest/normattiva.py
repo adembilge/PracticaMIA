@@ -71,8 +71,13 @@ def read_act(
     page: str,
     name: str,
     fetch: Callable[[str], FetchResult],
+    only: list[str] | None = None,
 ) -> str:
-    """Return the act as one text with a heading for each article."""
+    """Return the act as one text with a heading for each article.
+
+    With `only`, the articles whose heading is not listed are left out: an act can hold rules
+    that later laws replaced without the text saying so.
+    """
     links = article_links(page)
     if not links:
         raise ActError("no articles")
@@ -87,6 +92,10 @@ def read_act(
             raise ActError("empty article")
         label = _ARTICLE_LABEL.search(text)
         heading = f"Art. {label.group(1)}" if label else name
+        if only and heading not in only:
+            continue
         # The act's name is part of the text so that search can match it.
         sections.append(f"# {heading}\n{name}. {text}")
+    if not sections:
+        raise ActError("none of the wanted articles")
     return "\n".join(sections)

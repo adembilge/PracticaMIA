@@ -43,8 +43,9 @@ def gateway_stream(messages: list[dict], key: str, model: str):
         "max_tokens": 1600,
         "stream": True,
         "stream_options": {"include_usage": True},
-        # the same provider as without the gateway
-        "providerOptions": {"gateway": {"only": ["groq"]}},
+        # Groq first, as without the gateway. "only" would stop at the gateway's own limit of 5 requests
+        # a minute on Groq (429); "order" lets another provider of the same model take the rest
+        "providerOptions": {"gateway": {"order": ["groq"]}},
     }
     headers = {"Authorization": f"Bearer {key}"}
     with httpx.stream("POST", _URL, headers=headers, json=body, timeout=60.0) as response:
