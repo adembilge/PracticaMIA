@@ -72,11 +72,11 @@ def test_http_portal_url_raises_value_error():
         )
 
 
-def test_load_sources_batch_a_official_catalog_returns_fourteen():
+def test_load_sources_batch_a_official_catalog_returns_sixteen():
     sources = load_sources("a")
-    assert len(sources) == 14
+    assert len(sources) == 16
     normattiva = [s for s in sources if s.id.startswith("normattiva-")]
-    assert len(normattiva) == 5
+    assert len(normattiva) == 7
     # The 1954 anagrafe law page holds under 200 words, so it never indexes.
     assert "normattiva-anagrafe-legge" not in {s.id for s in sources}
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
@@ -248,3 +248,21 @@ def test_news_and_ministry_menus_are_not_indexed():
     assert not excluded(
         f"{work}/temi-e-priorita/occupazione/focus-on/riconoscimento-delle-qualifiche/pagine/default"
     )
+
+
+def test_a_law_split_between_sources_has_each_article_once():
+    sources = load_sources("all")
+    assert len({url for source in sources for url in source.urls}) == sum(
+        len(source.urls) for source in sources
+    )
+    by_act: dict[str, list] = {}
+    for source in sources:
+        for url in source.urls:
+            if "normattiva.it" in url:
+                by_act.setdefault(url.split("!")[0], []).append(source)
+    for act, parts in by_act.items():
+        taken = [n for part in parts for n in part.only_articles]
+        assert len(taken) == len(set(taken)), act
+        for part in parts:
+            if not part.only_articles:
+                assert set(taken) <= set(part.skip_articles), act

@@ -50,10 +50,28 @@ sources:
     portal_url: https://www.normattiva.it/
     urls:
       - https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1998-07-25;286
+    # the articles on health care are kept apart, under the subject they belong to
+    skip_articles: ["34", "35", "36"]
     keywords:
       - soggiorno
       - espulsione
       - lavoro
+
+  # The same act as above, read for its articles on health care. The suffix gives it an address of
+  # its own, since a page is stored once per address.
+  - id: normattiva-tu-immigrazione-sanita
+    topic: sanita
+    name: D.lgs. 286/1998 - Testo unico immigrazione
+    batch: a
+    max_pages: 30
+    portal_url: https://www.normattiva.it/
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1998-07-25;286!vig=
+    only_articles: ["34", "35", "36"]
+    keywords:
+      - sanitaria
+      - servizio sanitario nazionale
+      - cure mediche
 
   - id: normattiva-regolamento-immigrazione
     topic: immigrazione
@@ -63,10 +81,25 @@ sources:
     portal_url: https://www.normattiva.it/
     urls:
       - https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1999-08-31;394
+    skip_articles: ["42", "43", "44"]
     keywords:
       - soggiorno
       - studio
       - lavoro
+
+  - id: normattiva-regolamento-immigrazione-sanita
+    topic: sanita
+    name: DPR 394/1999 - Regolamento immigrazione
+    batch: a
+    max_pages: 30
+    portal_url: https://www.normattiva.it/
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1999-08-31;394!vig=
+    only_articles: ["42", "43", "44"]
+    keywords:
+      - sanitaria
+      - servizio sanitario nazionale
+      - cure mediche
 
   - id: dlci-cittadinanza
     topic: cittadinanza
