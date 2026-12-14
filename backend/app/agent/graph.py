@@ -9,6 +9,7 @@ from app.agent.history import resolve_reply
 from app.agent.notes import CUT_SHORT, EXPIRED_TOO_LONG, PARTLY_READ
 from app.agent.parse import parse_generation, validate_citations
 from app.agent.prompt import build_prompt
+from app.agent.split import is_long, parse_parts, split_messages
 from app.config import get_settings
 from app.documents import CUT_MARK
 from app.rag.language import detect_language, requested_language
@@ -45,6 +46,22 @@ _LEAST_DOCUMENT_CHARS = 1000
 _PASSAGE_LABEL_CHARS = 1000
 
 
+# a long question gets at most this many passages, so that the parts of it all have a place
+_PASSAGES_FOR_PARTS = 7
+
+
+def _question_parts(question: str, complete: Callable) -> list[str]:
+    """The questions inside a long message, or none when the model cannot be asked."""
+    if not is_long(question):
+        return []
+    try:
+        return parse_parts("".join(iter_model_chunks(split_messages(question), complete, {})))
+    except Exception as error:
+        # the search of the whole question still stands
+        logger.warning("splitting a long question failed (%s)", type(error).__name__)
+        return []
+
+
 class EmptyAnswer(RuntimeError):
     """The model wrote nothing to show: nothing should be saved or charged."""
 
@@ -52,6 +69,12 @@ def _interleave(first: list[dict], second: list[dict], limit: int) -> list[dict]
     """Alternates the two result lists, starting with the first, without repeats."""
     pairs = zip_longest(first, second)
     unique = {chunk["id"]: chunk for pair in pairs for chunk in pair if chunk}
+    return list(unique.values())[:limit]
+
+
+def _interleave_all(lists: list[list[dict]], limit: int) -> list[dict]:
+    """The first of each list, then the second of each, and so on, without repeats."""
+    unique = {chunk["id"]: chunk for group in zip_longest(*lists) for chunk in group if chunk}
     return list(unique.values())[:limit]
 
 
@@ -216,6 +239,8 @@ def stream_grounded_answer(
     if document:
         document_topic = route_topic(embedder.embed_query(f"{searched}\n{context}"), profiles)
     history, document = _within_budget(question, language, history, document)
+    # with a document the request has no room for more passages
+    parts = [] if document else _question_parts(asked, complete)
     refined_query = None
     retrieval_round = 0
     expiry_rule = None
@@ -225,6 +250,16 @@ def stream_grounded_answer(
         query = refined_query or asked
         extra = "" if refined_query else details
         chunks = retrieve_chunks(query, topic, embedder, rpc, extra, expired=expired)
+        if parts and not refined_query:
+            found = [chunks]
+            for part in parts:
+                try:
+                    part_topic = route_topic(embedder.embed_query(part), profiles)
+                    found.append(retrieve_chunks(part, part_topic, embedder, rpc, expired=expired))
+                except Exception:
+                    # a part that cannot be searched leaves the others
+                    continue
+            chunks = _interleave_all(found, _PASSAGES_FOR_PARTS)
         if document:
             # search the question alone too: it may be about something the document is not
             both = f"{extra}\n{context}" if extra else context
