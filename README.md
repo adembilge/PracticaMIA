@@ -36,7 +36,7 @@ An answer with its citation cards:
 - **Asks when it matters.** When the rule depends on something about you, such as EU or non-EU
   citizenship, the answer ends by asking, and your short reply is read together with the question.
 - **Two languages.** English and Italian, for both questions and the interface.
-- **13 topics, 35 official sources.** Each question is routed to a topic before searching.
+- **13 topics, 38 official sources.** Each question is routed to a topic before searching.
 - **Hybrid search.** Vector similarity (pgvector HNSW) and Italian full-text search, merged with
   reciprocal rank fusion.
 - **Streaming chat with history.** Tokens arrive over server-sent events; conversations can be
@@ -116,6 +116,14 @@ python -m ingest run --batch all
 ```
 
 Add `--dry-run` to see what a run would write and delete without changing the database.
+
+Some official sites refuse crawlers (the Ministry of Health's pages sit behind a bot check), and the
+crawler does not try to get around that. Read such a page in a browser instead and save its wording as
+a file in [`backend/ingest/manual`](backend/ingest/manual): the page's real address and the day it was
+copied in a header, then the text as it stands, with no menus, footers or summary. Load them with
+`python -m ingest manual` (also with `--dry-run`). A citation then points at the real address, and a copy
+older than 120 days is flagged so the page gets read again. The header and its rules are described at the
+top of [`backend/ingest/manual.py`](backend/ingest/manual.py).
 
 **4. Run**
 

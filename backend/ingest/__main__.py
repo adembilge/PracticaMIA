@@ -23,6 +23,7 @@ from ingest.fetch import (
     host_allowed,
     robots_parser,
 )
+from ingest.manual import ManualPageError, load_pages, manual_source_ids, run_manual
 from ingest.models import SourceSpec
 from ingest.normattiva import is_act_url, read_act
 from ingest.upsert import BLOCKED_TITLES, finish_source, text_hash, upsert_document
@@ -423,12 +424,19 @@ def _build_fetch(client: httpx.Client) -> Callable[[str], FetchResult]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("run", nargs="?")
+    parser.add_argument("run", nargs="?", help="run: crawl the sources; manual: load pages copied by hand")
     parser.add_argument("--batch", default="a", choices=["a", "b", "c", "all"])
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
-    if args.run != "run":
+    if args.run not in ("run", "manual"):
         return 2
+    pages = []
+    if args.run == "manual":
+        try:
+            pages = load_pages()
+        except ManualPageError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     try:
         client = get_supabase()
     except RuntimeError as exc:
@@ -443,8 +451,15 @@ def main(argv: list[str]) -> int:
         else:
             store = SupabaseIngestStore(client)
             embedder = Embedder()
-            seed_topic_profiles(embedder, store)
-        store.prune_sources({source.id for source in load_sources("all")})
+            if args.run == "run":
+                seed_topic_profiles(embedder, store)
+        if args.run == "manual":
+            code = run_manual(pages, embedder, store)
+            print(f"chunk_count={store.count_chunks()}")
+            return code
+        # pages copied by hand have no crawl to keep them: listing them here is what stops the clean-up
+        # from removing their sources, and their pages with them
+        store.prune_sources({source.id for source in load_sources("all")} | manual_source_ids())
         with open_client() as http_client:
             fetch = _build_fetch(http_client)
             batch_code = run_batch(args.batch, fetch, embedder, store)

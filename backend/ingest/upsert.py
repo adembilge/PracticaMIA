@@ -32,6 +32,7 @@ def upsert_document(
     store,
     *,
     count_chunks: Callable[[], int] | None = None,
+    fetched_at: str | None = None,
 ) -> Outcome:
     if len(text.split()) < 200 or title.strip().casefold() in BLOCKED_TITLES:
         return "skipped"
@@ -84,7 +85,8 @@ def upsert_document(
         title=title,
         topic=source.topic,
         language="it",
-        fetched_at=_utc_now_iso(),
+        # a page copied by hand carries the day it was copied, not the day it was loaded here
+        fetched_at=fetched_at or _utc_now_iso(),
         content_hash=content_hash,
     )
     try:
