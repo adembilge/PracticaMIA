@@ -27,6 +27,12 @@ def test_host_allowed_accepts_official_suffixes():
     assert host_allowed("https://sistemats1.sanita.finanze.it/portale/cittadini-hp") is True
 
 
+def test_regional_health_pages_are_allowed_but_lookalikes_are_not():
+    assert host_allowed("https://www.regione.lombardia.it/sanita/x") is True
+    assert host_allowed("https://notregione.lombardia.it.example.com/sanita/x") is False
+    assert host_allowed("https://fakeregione.lombardia.it/sanita/x") is False
+
+
 def test_allowed_host_suffixes_match_controller_resolution():
     assert ALLOWED_HOST_SUFFIXES == (
         "interno.gov.it",
@@ -41,6 +47,7 @@ def test_allowed_host_suffixes_match_controller_resolution():
         "inail.it",
         "salute.gov.it",
         "sanita.finanze.it",
+        "regione.lombardia.it",
         "lavoro.gov.it",
         "giustizia.it",
         "registroimprese.it",

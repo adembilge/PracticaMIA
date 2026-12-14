@@ -247,6 +247,41 @@ sources:
       - spese-sanitarie
       - esenzion
 
+  # How foreigners, students among them, join the regional health service: who must, who may
+  # for a fee, and where to apply. The ministry's own pages cannot be crawled (see above).
+  - id: lombardia-sanita-stranieri
+    topic: sanita
+    name: Regione Lombardia assistenza sanitaria agli stranieri
+    batch: b
+    max_pages: 3
+    portal_url: https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/assistenza-sanitaria-ai-cittadini-comunitari-e-stranieri
+    urls:
+      - https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/assistenza-sanitaria-ai-cittadini-comunitari-e-stranieri
+    keywords:
+      - assistenza-sanitaria-ai-cittadini-comunitari-e-stranieri
+
+  - id: lombardia-ticket-esenzioni
+    topic: sanita
+    name: Regione Lombardia ticket ed esenzioni
+    batch: b
+    max_pages: 3
+    portal_url: https://www.regione.lombardia.it/sanita/ticket-ed-esenzioni/ticket-esenzioni-prestazioni-ssr
+    urls:
+      - https://www.regione.lombardia.it/sanita/ticket-ed-esenzioni/ticket-esenzioni-prestazioni-ssr
+    keywords:
+      - ticket-esenzioni-prestazioni-ssr
+
+  - id: lombardia-ricette-prenotazioni
+    topic: sanita
+    name: Regione Lombardia ricette, visite ed esami
+    batch: b
+    max_pages: 3
+    portal_url: https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/farmaci-visite-esami--prescrizione-prenotazione-ssr
+    urls:
+      - https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/farmaci-visite-esami--prescrizione-prenotazione-ssr
+    keywords:
+      - farmaci-visite-esami--prescrizione-prenotazione-ssr
+
   - id: lavoro-dimissioni
     topic: lavoro_previdenza
     name: Dimissioni online
