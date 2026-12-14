@@ -43,6 +43,12 @@ _OFFICIAL_TERMS = tuple(
             r"(?:passaporto|cittadinanza) (?:di |d['’])origine\b",
             "rinunciare o conservare la cittadinanza di origine (doppia cittadinanza)",
         ),
+        # a move is a change of residence for the register; the traffic code and the tenancy law
+        # also speak of moves and communications, and take the places of the register's pages
+        (
+            r"(\bmi sono trasferit[oa]\b)",
+            r"\1 (cambio di residenza, dichiarazione anagrafica)",
+        ),
     )
 )
 
