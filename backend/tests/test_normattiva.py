@@ -70,32 +70,3 @@ def test_read_act_gives_each_article_a_heading():
 def test_read_act_refuses_a_partial_act(page, fetch):
     with pytest.raises(ActError):
         read_act(ACT_URL, page, "Legge 91/1992", fetch)
-
-
-def _numbered_fetch():
-    def fetch(url: str) -> FetchResult:
-        number = "9" if "idArticolo=9" in url else "10"
-        body = (
-            '<div class="bodyTesto"><h2>Art. %s</h2><div><div>Testo %s.</div></div></div>'
-            % (number, number)
-        )
-        return FetchResult(
-            url=url, status=200, content_type="text/html", body=body.encode(), skipped_reason=None
-        )
-
-    return fetch
-
-
-def test_read_act_keeps_only_the_articles_asked_for():
-    text = read_act(ACT_URL, ACT_PAGE, "Legge 91/1992", _numbered_fetch(), only=["10"])
-    assert text.splitlines() == ["# Art. 10", "Legge 91/1992. Art. 10 Testo 10."]
-
-
-def test_read_act_leaves_out_the_articles_to_skip():
-    text = read_act(ACT_URL, ACT_PAGE, "Legge 91/1992", _numbered_fetch(), skip=["10"])
-    assert text.splitlines() == ["# Art. 9", "Legge 91/1992. Art. 9 Testo 9."]
-
-
-def test_read_act_refuses_when_no_article_is_left():
-    with pytest.raises(ActError):
-        read_act(ACT_URL, ACT_PAGE, "Legge 91/1992", _numbered_fetch(), only=["77"])

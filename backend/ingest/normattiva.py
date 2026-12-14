@@ -6,7 +6,7 @@ own URL, which needs the session cookie set by the act page.
 
 import html
 import re
-from collections.abc import Callable, Collection
+from collections.abc import Callable
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
@@ -71,13 +71,8 @@ def read_act(
     page: str,
     name: str,
     fetch: Callable[[str], FetchResult],
-    only: Collection[str] = (),
-    skip: Collection[str] = (),
 ) -> str:
-    """Return the act as one text with a heading for each article.
-
-    `only` keeps just the articles with these numbers ("34", "9-bis"), `skip` leaves them out.
-    """
+    """Return the act as one text with a heading for each article."""
     links = article_links(page)
     if not links:
         raise ActError("no articles")
@@ -91,12 +86,7 @@ def read_act(
         if not text:
             raise ActError("empty article")
         label = _ARTICLE_LABEL.search(text)
-        number = label.group(1) if label else None
-        if (only and number not in only) or (number is not None and number in skip):
-            continue
-        heading = f"Art. {number}" if number else name
+        heading = f"Art. {label.group(1)}" if label else name
         # The act's name is part of the text so that search can match it.
         sections.append(f"# {heading}\n{name}. {text}")
-    if not sections:
-        raise ActError("no article left")
     return "\n".join(sections)
