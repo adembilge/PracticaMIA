@@ -83,7 +83,10 @@ _PROFILE_DATA: dict[str, dict[str, str]] = {
     "sanita": {
         "description": (
             "SSN, tessera sanitaria, medico di base, iscrizione sanitaria e ASL. "
-            "National health service, health card and GP."
+            "National health service, health card and GP. "
+            "Assicurazione sanitaria, contributo annuale al SSN, pronto soccorso, ricovero, "
+            "intervento chirurgico e costi delle cure. "
+            "Health insurance, emergency room, hospital, surgery and medical costs."
         ),
         "portal_url": "https://www.salute.gov.it/",
         "portal_name": "Ministero della Salute",
