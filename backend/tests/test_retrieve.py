@@ -1,6 +1,6 @@
 import pytest
 
-from app.rag.retrieve import portal_reply, retrieve_chunks, route_topic
+from app.rag.retrieve import _one_part_each, portal_reply, retrieve_chunks, route_topic
 
 
 def test_route_picks_close_topic():
@@ -256,3 +256,26 @@ def test_routed_topic_results_survive_a_failed_search_of_all_topics():
 
     result = retrieve_chunks("q", "fisco", FakeEmbedder(), rpc)
     assert [row["id"] for row in result] == ["a", "b"]
+
+
+def _row(url: str, heading: str, rowid: str) -> dict:
+    return {"id": rowid, "url": url, "heading": heading}
+
+
+def test_one_part_of_a_page_or_an_article_is_kept():
+    law = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1998-07-25;286"
+    rows = [
+        _row(law, "Art. 34", "a"),
+        _row("https://asl.example/faq", "First question", "b"),
+        _row(law, "Art. 34", "c"),
+        _row(law, "Art. 35", "d"),
+        _row("https://asl.example/faq", "Second question", "e"),
+    ]
+    assert [row["id"] for row in _one_part_each(rows)] == ["a", "b", "d"]
+
+
+def test_a_part_already_taken_is_not_taken_again():
+    taken = [_row("https://asl.example/faq", "First question", "x")]
+    rows = [_row("https://asl.example/faq", "Other", "y"), _row("https://other.example", "", "z")]
+    assert [row["id"] for row in _one_part_each(rows, taken=taken)] == ["z"]
+

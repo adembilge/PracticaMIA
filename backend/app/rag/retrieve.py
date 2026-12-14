@@ -208,7 +208,7 @@ def retrieve_chunks(
         return None
 
     routed = _distinct(search(topic_filter, required=True))
-    chosen = list(routed.values())[:PASSAGES]
+    chosen = _one_part_each(list(routed.values()))[:PASSAGES]
     if topic_filter:
         chosen = _with_other_topics(chosen, routed, topic, search)
     if expired:
@@ -216,16 +216,42 @@ def retrieve_chunks(
     return chosen
 
 
+def _part_key(row: dict) -> tuple[str, str]:
+    """A page, or an article of a law: the unit of which an answer takes one part."""
+    heading = row.get("heading") or ""
+    return (row.get("url") or "", heading if heading.startswith("Art.") else "")
+
+
+def _one_part_each(rows: list[dict], taken: tuple = ()) -> list[dict]:
+    """The rows in order, without a second part of the same page or the same article of a law.
+
+    A long article is cut in two, and a regional page answers many questions with passages that
+    differ by a few words; either would otherwise take two of the few places in an answer.
+    """
+    seen = {_part_key(row) for row in taken}
+    kept = []
+    for row in rows:
+        key = _part_key(row)
+        if key[0] and key in seen:
+            continue
+        seen.add(key)
+        kept.append(row)
+    return kept
+
+
 def _with_other_topics(chosen: list[dict], routed: dict, topic: str, search) -> list[dict]:
 
     best = max((row["cosine_similarity"] for row in chosen), default=0.0)
-    others = [
-        row
-        for text, row in _distinct(search("") or []).items()
-        if text not in routed
-        and row.get("topic") != topic
-        and row["cosine_similarity"] >= best + _OTHER_TOPIC_MARGIN
-    ]
+    others = _one_part_each(
+        [
+            row
+            for text, row in _distinct(search("") or []).items()
+            if text not in routed
+            and row.get("topic") != topic
+            and row["cosine_similarity"] >= best + _OTHER_TOPIC_MARGIN
+        ],
+        taken=chosen,
+    )
     room = _OTHER_TOPIC_PASSAGES_HEALTH if topic == "sanita" else _OTHER_TOPIC_PASSAGES
     others = others[: max(room, PASSAGES - len(chosen))]
     # second in line, so that they are not the first cut when a document leaves less room
