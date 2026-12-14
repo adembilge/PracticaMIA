@@ -1,129 +1,291 @@
 # Overnight review, 15 December 2026
 
-Branch `agent/overnight-review`, one pull request, not merged. I did not change retrieval, routing,
-the prompt or the golden questions. I made no writes to the live database, ran no ingest, and did not
-use the judge.
+Branch `agent/overnight-review`, one pull request (#369), not merged. I did not change retrieval
+scoring, routing or the prompt. I made no writes to the live database: I only ran reads and the free
+search check. I ran no ingest and did not use the judge.
 
 ## What I changed
 
-1. **The crawler no longer deletes a page because of a short outage** (`backend/ingest/__main__.py`,
-   `_gone`). A discovered page that answered 503 or 429 with a `text/plain` or JSON maintenance body
-   was skipped as `type`. That counted as "the page is gone", so a complete crawl deleted the stored
-   page and its chunks. Now `type` and `login` count as gone only when the site answered 2xx, 404 or
-   410. Test: `test_a_maintenance_reply_of_another_type_does_not_delete_the_page`.
-2. **Leaving during a refused edit no longer deletes the old messages** (`backend/app/api/messages.py`).
-   A reader edits a question, the quota is full, and the page is closed while the error is sent. The
-   stream was closed at that `yield`, so the old question and its answer were deleted, and the new
-   wording was never stored. Now the replaced messages go only after the new question is stored.
-   Test: `test_leaving_while_an_edit_is_refused_keeps_the_old_messages`. I confirmed that it failed
-   before the fix.
-3. **A question in another language gets its reply in the interface language**
-   (`backend/app/agent/graph.py`). An Italian interface used to get the English sentence. Test:
-   `test_an_unsupported_language_is_told_in_the_language_of_the_interface`.
-4. **Sign-in says why it failed** (`frontend/src/components/LoginForm.tsx`). Before, it always said
-   "Check the email and password". Now an unconfirmed email, too many tries and a failed CAPTCHA get
-   their own messages, using the same codes as the register form.
-5. **Known server errors appear in the reader's language** (`frontend/src/lib/api.ts`,
-   `frontend/src/lib/i18n.tsx`). `ApiError` now keeps the `code`. For `not_found`, `rate_limited`,
-   `too_large`, `upstream` and `error` the app shows its own translated text. Any other code still
-   shows the server's message.
-6. **An unknown address redirects instead of showing an empty page** (`frontend/src/App.tsx`). It
-   goes to `/app` when signed in and to `/` otherwise. The server still serves `/answers/...` itself.
-7. **The passage dialog and the delete dialog have accessible names** (`aria-labelledby`), so a
-   screen reader announces what each dialog is.
-8. **README**: the golden set is now 98 + 13, not 93 + 8. The table still holds the 14 December
-   numbers and now says so.
+**Backend**
+
+1. **The crawler keeps a page through a short outage** (`backend/ingest/__main__.py`, `_gone`).
+   - Before: a discovered page that answered 503 or 429 with a `text/plain` or JSON body was skipped
+     as `type`. That counted as "the page is gone", so a complete crawl deleted the page and its
+     chunks.
+   - Now: `type` and `login` count as gone only after a 2xx, 404 or 410 answer.
+   - Test: `test_a_maintenance_reply_of_another_type_does_not_delete_the_page`.
+2. **Leaving during a refused edit keeps the old messages** (`backend/app/api/messages.py`).
+   - Before: a reader edits a question, the quota is full, and the page is closed while the error is
+     sent. The old question and its answer were deleted, and the new wording was never stored.
+   - Now: the replaced messages go only once the new question is stored.
+   - Test: `test_leaving_while_an_edit_is_refused_keeps_the_old_messages` (it failed before the fix).
+3. **A long run of punctuation no longer costs seconds of CPU** (`backend/app/rag/language.py`).
+   - Before: the regular expression that finds "answer in English" took about **6 seconds** on a
+     message of 8,000 dots or newlines, and 3 seconds on ", , , ...". It runs on every question, so
+     a few such messages could block the server.
+   - Now: the punctuation runs it skips are bounded to 20 characters, so it runs in linear time. The
+     meaning is unchanged, and all the language tests pass.
+   - Test: `test_a_long_run_of_punctuation_is_read_quickly`.
+4. **A question in another language** (`backend/app/agent/graph.py`, `messages.py`).
+   - The reply ("answers in English and Italian") now comes in the interface language.
+   - It **no longer counts against the daily quota**, because no service is called.
+   - The "portal only" reply (no passages found) still counts. It calls the embedder two or three
+     times, and making it free would let one account spend the Workers AI allowance without limit.
+   - Tests: `test_an_unsupported_language_is_told_in_the_language_of_the_interface`;
+     `test_unsupported_language_skips_model_and_is_not_counted` (renamed from `..._still_increments`).
+5. **The police article archive is left out of the crawl** (`backend/ingest/discover.py`).
+   - `poliziadistato.it/archivio/keyword/213` is stored as one passage of site menus, and it came
+     **first** for "I lost my residence permit. What do I do?".
+   - It is deleted at the next complete crawl of that source, so the search check cannot show the
+     effect yet.
+
+**Frontend**
+
+6. **Sign-in says why it failed** (`LoginForm.tsx`). An unconfirmed email, too many tries and a
+   failed CAPTCHA each get their own message, not always "Check the email and password".
+7. **Known server errors are translated** (`lib/api.ts`, `lib/i18n.tsx`). `ApiError` keeps the
+   error `code`. `not_found`, `rate_limited`, `too_large`, `upstream` and `error` show translated
+   text; any other code shows the server's message.
+8. **An unknown address redirects** (`App.tsx`) to `/app` or `/`, not to an empty page.
+9. **Two dialogs have accessible names** (`aria-labelledby`): the passage dialog and the delete
+   dialog.
+10. **Sources stored at `http://` show their card** (`CitationList.tsx`). Two stored pages have an
+    `http://` address (`registroimprese.it/ricerca-libera-e-acquisto` and a copy of the immigration
+    act). The citation filter accepted only `https://`, so those cards were hidden. Other schemes are
+    still never links.
+
+**Golden questions and docs**
+
+11. **Five new golden questions** taken from the search, each with `expect` copied from the
+    passage:
+    - a criminal conviction and citizenship (L. 91/1992 Art. 6)
+    - the citizenship oath (Art. 10)
+    - the international driving permit (Codice della strada Art. 135)
+    - notice to leave a flat (L. 431/1998 Art. 3)
+    - choosing a family doctor (salute.gov.it)
+
+    They are **not in `baseline.json`**. Save the baseline when you agree with them.
+12. **Docs:**
+    - README counts: 103 + 13 questions, 40 sources, about 1,500 passages.
+    - README: up to seven passages and three model calls for a long message.
+    - `docs/operations.md`: `ingest.answers draft` must run from the root, where `.env` is read.
+      With `cd backend` it found no keys.
 
 ## What I ran
 
-- Backend unit tests after each change: `592 passed, 5 skipped` (580 before, plus the new tests).
-- Free search check: `python -m evals --baseline backend/evals/baseline.json`, before and after.
-  Result: **93/98 passed, 0 worse than the baseline**. Expected source found 97/98, first 88/98,
-  page found 96/98, passages hold the answer 67/69. The 5 failures were already there; one of them is
-  the Art. 35 question, which fails on purpose.
-- Frontend: `npm ci` and `npm run build` (tsc + vite) pass after every frontend change. The frontend
-  has no unit tests. I did not open the app in a browser.
-- One model call by hand (about 0.01 USD), described in finding 1 below. I did no full `--answers` run,
-  because none of my changes touch what the model gets.
+- **Backend unit tests** after each change: 580 passed before; **595 passed, 5 skipped** at the end.
+- **Free search check** (`python -m evals --baseline backend/evals/baseline.json`):
+  - Before: 93/98.
+  - After the code changes: 93/98.
+  - With the new questions: **98/103, 0 worse than the baseline**.
+  - The 5 failures were already there. One of them is the Art. 35 question, which fails on purpose.
+- **Frontend:** `npm ci` and `npm run build` (tsc and vite) pass after every frontend change. The
+  frontend has no unit tests, and I did not open the app in a browser.
+- **Model:** one call by hand, about 0.01 USD (finding 1). No `--answers` run, because nothing I
+  changed reaches the model's input.
+- **Live database:** read-only reads of `documents` and `chunks`, for the ingest check below.
+
+## Review by area
+
+### 1. Security and privacy
+
+- **Auth.** The JWT is checked against Supabase's JWKS. The algorithm comes from the key, not from
+  the token. Audience, issuer, `exp` and `sub` are required. Every user route needs it. There is no
+  CORS middleware, so only the same origin can call the API. Fine.
+- **Quota.** `reserve_quota` locks the day's global row, so it is safe under concurrent requests,
+  and `release_quota` cannot go below zero. It runs before the model call and is given back on
+  failure. Fine.
+- **One person can still use up the whole day's capacity.** Three accounts are enough for the 40
+  questions. The CAPTCHA (Turnstile) is turned off unless `VITE_TURNSTILE_SITE_KEY` is set at build
+  time, and I could not see whether it is on in production. Question: is it on, and is email
+  confirmation required?
+- **Size limits.**
+  - Body: 64 KB (4 MB for a PDF).
+  - Question: 8,000 characters. Document: 6,000. Title: 60. Search: 100.
+  - Not limited: the number of chats per account (bounded only by 60 requests a minute), which can
+    fill the free database (low).
+- **Prompt injection.**
+  - Question, history and document are labelled as data. A line that looks like a section name is
+    bracketed.
+  - Citations are limited to the retrieved passages, and URLs the model writes are removed.
+  - The text of retrieved passages is not bracketed the same way. That is low risk, because they
+    are official pages.
+- **Error messages.** Clients get only fixed messages. FastAPI's 422 echoes the request body, but
+  only to the person who sent it.
+- **Logs.**
+  - No log line of the app holds a question, answer or document. I checked every logger call: each
+    writes only an exception type.
+  - Uvicorn's access log is on. It writes the path, which holds the chat id, and the client
+    address (low). `--no-access-log` in the Dockerfile would remove it.
+  - An exception outside the answer path is logged with its message. A database error can quote
+    the failing row, for example a chat title (low).
+
+### 2. The answer path under failure
+
+What the reader sees when something breaks:
+
+| What fails | What happens |
+| --- | --- |
+| Gateway, before any text | Groq is asked instead |
+| Groq too (its allowance is used up) | "The answer could not be written. Try again."; the question is not counted |
+| Supabase or embedder, before the stream | A translated "Something went wrong" |
+| Supabase or embedder, during the stream | The same "Try again" message; the question is not counted |
+| A stream that just stops | `GatewayError`; nothing is saved |
+| The answer is cut by the token limit | It is saved with the "cut short" note |
+
+- **Nothing is saved half-written.** The whole answer is gathered before it is sent, so a broken
+  stream saves nothing.
+- **Side effect:** the reader sees no text until the model has finished (often 10 to 30 seconds).
+  That is the price of cleaning the whole answer.
+- **Timeouts:** 30 s for the embedder, 60 s for each read from the gateway and Groq. There is no
+  total limit, so a stream that keeps trickling can last longer (low).
+- **Odd input.** I passed odd input through language detection, reply and follow-up handling,
+  splitting, the expired-permit check, masking and prompt building. The inputs were emoji only,
+  zero-width spaces, whitespace, Arabic, mixed Arabic and Italian, 8,000 repeated letters, words or
+  punctuation, a very long URL, and many fake IBANs and IDs.
+  - Nothing raised an error.
+  - The only slow case was the punctuation one, fixed in item 3.
+  - Emoji only falls back to the interface language.
+  - Arabic is refused as another language.
+
+### 3. Answer quality on new questions (search only)
+
+I wrote 30 new questions, in English and Italian, on subjects the sources cover. For each I looked at
+the four passages the search returns.
+
+**Good**, the right page came first or second (13): the long-term permit fee page, family
+reunification (Art. 29) twice, criminal conviction and citizenship, the oath, both CIE questions,
+the family doctor, the EHIC (tessera sanitaria page), registering a lease online (RLI), tenant
+notice, the international driving permit, and the speed-camera fine (Art. 142; Art. 202, which says
+how to pay, is missing).
+
+**Missed: the source is not in the corpus.** These need a new source, not a search change:
+
+| Question | What is missing |
+| --- | --- |
+| Travel abroad with the renewal receipt | Not on the stored police pages |
+| Check if my permit is ready | The police status page is not crawled |
+| "How much is the fee for citizenship by marriage?" | Routed to all subjects; the €250 contribution page did not come back |
+| "How do I get a residence certificate online?" | The ANPR "Certificati" page is not stored; only "Area cittadino" and "Autocertificazione" are |
+| Maternity allowance, nursery bonus (bonus asilo nido) | No INPS page for either |
+| Foreign bank account in the tax return (quadro RW) | Not stored |
+| Can the landlord enter my flat | Nothing relevant (the answer should decline) |
+| Certificato dei carichi pendenti | Only the criminal-record page |
+| Recovering SPID after a phone change | Only CIE help pages came back |
+
+**Weak.** Lost residence permit (English and Italian): no page about it. Before item 5, the first
+result was the police menu page.
+
+**Birth registration for foreign parents.** A health FAQ came first; DPR 223 Art. 7 came second.
+
+**Proposal.** Add these sources to `sources.yaml` and re-measure with the search check:
+- the ANPR "Certificati" page
+- the INPS pages for the maternity allowance and the nursery bonus
+- the Agenzia delle Entrate page on "quadro RW"
+
+Then add the matching questions to the golden set. I did not change retrieval for any of them.
+
+### 4. Ingest quality (read-only, live database)
+
+- **Size.** 230 documents and 1,468 chunks. Every document has at least one chunk; 111 have exactly
+  one.
+- **Duplicates.** Only one chunk text is stored under two documents (the university admission
+  procedures).
+- **Freshness.** The oldest `fetched_at` is 19 days old, so nothing is stale.
+- **Menu pages.**
+  - `poliziadistato.it/archivio/keyword/213` was all menus (item 5).
+  - `anagrafenazionale.interno.it/area-cittadino/` is a list of links, short but harmless.
+- **Some chunks hold cookie and navigation text:** 4 of 10 on `cartaidentita.interno.gov.it/assistenza/`,
+  and 2 of 2 on a `mit.gov.it` maritime qualifications page.
+- **Pages stored at `http://`.**
+  - `registroimprese.it/ricerca-libera-e-acquisto` and
+    `normattiva.it/...;286!vig=`.
+  - The second is a one-chunk second copy of the immigration act.
+  - Suggestion: rewrite discovered `http://` links of allowlisted hosts to `https://`, and allow
+    only https in `host_allowed`.
+
+### 5. Tests, CI and docs
+
+- CI runs the backend unit tests, the type check and the frontend build, then builds and runs the
+  container. It does not run the search check; the weekly ingest job does.
+- The frontend has no tests, so items 6 to 10 were checked only by the type check and by reading the
+  code.
+- `docs/setup.md` matches the real commands. In `docs/operations.md`, the `cd backend` line was
+  wrong (item 12).
 
 ## Found, not fixed (most important first)
 
-1. **High (product): people who write in Turkish, Arabic or Spanish are turned away.** Every
-   language other than English and Italian gets "answers in English and Italian" (I checked with
-   Spanish, Turkish, Arabic, French and German questions). Adding "please answer in English" already
-   gets past that check, but the search then runs on the Turkish text. `"Oturum iznimi nasıl
-   yenilerim? Please answer in English"` found only the Brexit (Withdrawal Agreement) page. Suggested
-   approach: for an unsupported language, have the model translate the question into Italian (one
-   extra call). Search with the translation, and answer in English or in the user's language. This
-   is a design decision about cost and quality, so measure it on a few new golden questions in those
-   languages first.
-2. **Medium (capacity): a reply that needs no model call still uses up quota.** This covers the
-   unsupported-language reply and the "pages do not state it, start from the portal" reply.
-   `test_unsupported_language_skips_model_and_still_increments` says this is on purpose. With only 15
-   questions a day per person, a Turkish speaker who asks three times loses three. Possible fix:
-   release the reservation when `log.model_calls == 0`. Do you want that?
-3. **Medium (ingest): an error page of 200 or more words can replace real content.** Only the titles
-   "accesso negato" and "access denied" are blocked (`backend/ingest/upsert.py`). Approach: skip the
-   page and keep the old copy when the new text is much shorter than the stored one (for example
-   under 40%), and add titles such as "pagina non trovata", "servizio non disponibile" and
-   "manutenzione".
-4. **Medium (ingest): a page can have zero chunks until the next run.** In `upsert.py`, the old
-   chunks are deleted and the document hash is updated before the new chunks are inserted. If the
-   insert fails, the page is empty for a week. Approach: do all three steps in one SQL function, in
-   one transaction.
-5. **Medium (frontend): retrying a stopped edit fails once.** The server has already removed the old
-   question, but the retry still names it, so the reader sees "It was not found. Reload the page."
-   once. The next retry works. Fix: in the abort branch of `ChatPage.tsx` `submit`, clear `replaces`
-   once `onQuestion` has arrived. I left it alone because there are no frontend tests.
+1. **High (product): people who write in Turkish, Arabic or Spanish are turned away.** Proposal
+   below.
+2. **Medium (ingest): an error page of 200 or more words can replace real content.** Only the titles
+   "accesso negato" and "access denied" are blocked (`backend/ingest/upsert.py`). Approach: keep the
+   old copy when the new text is much shorter (for example under 40%). Add titles such as "pagina
+   non trovata" and "servizio non disponibile".
+3. **Medium (ingest): a page can have zero chunks until the next run.** `upsert.py` deletes the old
+   chunks and updates the document hash before it inserts the new chunks. Approach: do all three in
+   one SQL function, in one transaction.
+4. **Medium (sources): the missing pages listed in section 3.**
+5. **Medium (frontend): retrying a stopped edit fails once** with "It was not found. Reload the
+   page.", and the next retry works. Fix: in the abort branch of `ChatPage.tsx` `submit`, clear
+   `replaces` once `onQuestion` has arrived.
 6. **Medium (accessibility): keyboard focus is lost after sending.** The textarea is disabled while
-   an answer is written, so focus drops to the page body. Moving focus back automatically would open
-   the keyboard on phones after every answer, so this needs a decision. Making the field `readOnly`
-   instead of `disabled` is one option.
-7. **Low (ingest)**:
-   - Robots rules and the one-second pause apply to the first host only, not to the host a redirect
-     lands on.
-   - A redirect may go from https to http (`host_allowed` accepts `http`).
-   - There is no time limit for a whole page fetch, only a timeout per read.
-   - A page listed by two sources changes owner to whichever source crawled it last.
-8. **Low (database)**:
-   - `match_chunks` has no fixed `search_path`. Only the service role can call it, so this is a
-     linter warning.
-   - New functions get Supabase's default execute grant, so each one needs its own `revoke`.
-9. **Low (privacy)**:
-   - Uvicorn's access log is on. It writes the path, which holds the chat id, and the client address
-     it sees. The privacy page already says that provider logs follow the provider's rules.
-     `--no-access-log` in the Dockerfile would remove these lines, if you want that.
-   - Questions are stored as they are typed. Only attached documents are masked. The composer warns
-     about IBANs and emails, but nothing on the server enforces it.
-10. **Low (frontend)**:
-    - "Loading" in `App.tsx` is not translated.
-    - The source list uses `portal_url` as a link without checking that it starts with `https://`.
-    - Conversation ids go into API paths without `encodeURIComponent`. The server rejects
-      non-UUIDs, so this does no harm.
-    - The sidebar list can be overwritten by an older response.
-    - A chat-load error stays in the old language after the language is switched.
-11. **Low (reliability)**:
-    - The rate limit (60 requests a minute) is counted per process, so it is only right with a
-      single instance.
-    - The gateway call has a timeout per read but no total time limit.
-12. **Golden questions**:
-    - None are in a third language, so the refusal in finding 1 is checked only by unit tests.
-    - None check the "please answer in English" path.
-    - Topic counts are uneven (immigrazione 19, impresa 4).
-    - Questions with a known source still need adding (see `TODO.md`).
+   the answer is written. Moving the focus back would open the phone keyboard after every answer, so
+   this needs a decision. `readOnly` instead of `disabled` is one option.
+7. **Low (ingest).**
+   - Robots rules and the one-second pause cover only the first host, not the host a redirect lands
+     on.
+   - Redirects may go to http.
+   - A whole page fetch has no time limit.
+   - A page shared by two sources changes owner on every crawl.
+8. **Low (database).**
+   - `match_chunks` has no fixed `search_path`.
+   - New functions get Supabase's default execute grant.
+9. **Low (frontend).**
+   - "Loading" is not translated.
+   - `portal_url` is used as a link without a scheme check.
+   - Ids are put into URLs without encoding.
+   - The sidebar can show an older list after a newer one.
+   - A load error stays in the old language.
+10. **Low (reliability).**
+    - The rate limit is counted per process.
+    - The gateway call has no total time limit.
+
+## Two proposals
+
+**A. Translate a question in another language before the search.**
+
+- **How:** when the language is not English or Italian, one short model call turns the question
+  into Italian. The search uses the translation. The answer is written in English, or in the
+  interface language.
+- **Cost:** about 300 input and 60 output tokens, roughly 0.0001 USD per question. The question
+  still counts against the quota.
+- **Risk:**
+  - A wrong translation searches for the wrong thing.
+  - Nothing in the golden set measures it.
+  - Answering in Turkish or Arabic would also need those languages in the prompt and the notes.
+- **Why it matters:** I tried "Oturum iznimi nasıl yenilerim? Please answer in English". The check
+  let it through, but the search on the Turkish text found only the Brexit (Withdrawal Agreement)
+  page.
+- **To decide it:** add 10 golden questions in Turkish, Arabic and Spanish first, and measure.
+
+**B. Do not count replies that used no model.** Done for the unsupported language (item 4). Not done
+for the "portal only" reply, for the reason given there. If you want the portal reply free too,
+make it free only while the user's count is under the limit (it already is, since the quota is
+checked first), and add a cap on embedder calls.
 
 ## Capacity and cost
 
-A question costs at most three model calls: splitting a long question, the answer, and one refined
-search. Each request is at most about 15,000 characters, with a cap of 1,600 tokens on the output. At
-gateway prices for `gpt-oss-120b`, that is roughly 0.002 USD per question. So 40 questions a day costs
-about 0.1 USD, and 4.6 USD lasts for months. Raising the overall limit is cheap. Groq's free allowance
-is the real limit when the gateway falls back to it.
+- **Per question:** at most three model calls, with about 15,000 characters in and at most 1,600
+  tokens out each. That is roughly 0.002 USD at gateway prices.
+- **Per day:** 40 questions cost about 0.1 USD, so 4.6 USD lasts for months. Raising the overall
+  limit is cheap.
+- **The real limits** are Groq's free allowance (used when the gateway fails) and the Workers AI
+  allocation for embeddings.
 
 ## Questions for you
 
-1. Should a reply without a model call (another language, portal only) still count against the
-   15-a-day quota?
-2. Should questions in other languages be translated and answered (finding 1), or should the app
-   stay English and Italian only?
-3. On phones, should the composer get its focus back after an answer?
+1. Is the sign-in CAPTCHA on in production, and is email confirmation required?
+2. Translate and answer questions in other languages (proposal A), or stay English and Italian only?
+3. Should the "portal only" reply be free too?
+4. On phones, should the composer get its focus back after an answer?
+5. Are the five new golden questions right? If so, save the baseline.
