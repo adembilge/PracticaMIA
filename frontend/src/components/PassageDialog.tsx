@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { readPassage, type Citation } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { useI18n } from "../lib/i18n";
@@ -11,6 +11,7 @@ type State = { text?: string | null; failed?: boolean };
 export function PassageDialog({ citation, onClose }: { citation: Citation; onClose: () => void }) {
   const { t, lang } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const [{ text, failed }, setState] = useState<State>({ text: citation.passage });
 
   useEffect(() => {
@@ -28,9 +29,11 @@ export function PassageDialog({ citation, onClose }: { citation: Citation; onClo
   }, [citation.chunk_id, citation.passage]);
 
   return (
-    <dialog ref={dialog} className="slip passage" onClose={onClose}>
+    <dialog ref={dialog} className="slip passage" onClose={onClose} aria-labelledby={titleId}>
       <span className="label">{t("passageLabel")}</span>
-      <p className="passage-title">{citation.title}</p>
+      <p className="passage-title" id={titleId}>
+        {citation.title}
+      </p>
       <p className="label">
         {t("retrievedOn")} {formatDate(citation.fetched_at, lang)}
       </p>
