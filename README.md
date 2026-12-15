@@ -21,7 +21,7 @@ minute).
 A language model that answers from memory will sound sure about a fee or a deadline it has made up.
 Practica MIA is built so that it cannot do that quietly.
 
-- **It answers only from official pages.** About 230 pages (40 catalogued sources plus pages copied
+- **It answers only from official pages.** About 230 pages (43 catalogued sources plus pages copied
   by hand) from the Police, the Interior Ministry, ANPR, INPS, the Revenue Agency, Normattiva and
   others, split into about 1,500 passages.
 - **Every answer cites its sources.** Citations are checked against the passages that were actually
@@ -40,9 +40,10 @@ Practica MIA is built so that it cannot do that quietly.
 
 ## How well it works
 
-103 golden questions (plus 13 the sources cannot answer) are scored against the live search, so a
+107 golden questions (plus 13 the sources cannot answer) are scored against the live search, so a
 change that makes things worse is caught before it ships. Measured on 14 December 2026, on the first
-93 (and 8); on all 103 the search finds the expected source for 102 and puts it first for 93:
+93 (and 8); on the 103 whose pages are already stored, the search finds the expected source for 102
+and puts it first for 93:
 
 | Check | Result |
 | --- | --- |
