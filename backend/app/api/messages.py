@@ -11,7 +11,7 @@ from app import quota as quota_mod
 from app.agent.graph import stream_grounded_answer
 from app.agent.history import trim_history
 from app.answers import stored_answer
-from app.auth import current_user_id
+from app.auth import confirmed_user_id, current_user_id
 from app.documents import MAX_DOCUMENT_CHARS, mask_identifiers
 from app.security import is_uuid, storable
 from app.store import Message, get_store
@@ -192,6 +192,8 @@ def _turn(
     reserved = False
     removed: list[str] = []
     new_question: str | None = None
+    # the new wording is on the server: only then may what it replaces go
+    asked = False
     try:
         store = get_store()
         prior = store.list_messages(conversation_id)
@@ -231,11 +233,13 @@ def _turn(
         if not retry:
             stored = store.insert_message(conversation_id, "user", content, [])
             new_question = stored["id"]
+        asked = True
         # the page needs this id to replace the question later
         yield sse("question", {"id": stored["id"]})
 
         answer = ""
         citations: list[dict] = []
+        free = False
         if ready:
             answer, citations = ready[0], _jsonable_citations(ready[1])
             yield sse("token", {"text": answer})
@@ -259,11 +263,12 @@ def _turn(
                 elif kind == "result":
                     answer = payload["answer"]
                     citations = _jsonable_citations(payload["citations"])
+                    free = payload.get("free", False)
         message = store.insert_message(conversation_id, "assistant", answer, citations)
     # The reader stopped or left: the model call is spent, and an edit they sent stands,
     # so the messages it replaces must not come back.
     except GeneratorExit:
-        if removed:
+        if removed and asked:
             _quietly("delete", lambda: store.delete_messages(conversation_id, removed))
         raise
     except Exception as exc:
@@ -281,6 +286,13 @@ def _turn(
         yield sse("error", {"code": "upstream", "message": _UPSTREAM})
         return
 
+    if reserved and free:
+        _quietly(
+            "quota release",
+            lambda: quota_mod.release_quota(
+                user_id, day, quota_mod.SupabaseQuotaStore(db_mod.get_supabase())
+            ),
+        )
     # only now that the new answer is saved do the replaced messages go
     if removed:
         _quietly("delete", lambda: store.delete_messages(conversation_id, removed))
@@ -310,7 +322,7 @@ def post_conversation_message(
     conversation_id: str,
     body: ContentBody,
     request: Request,
-    user_id: UUID = Depends(current_user_id),
+    user_id: UUID = Depends(confirmed_user_id),
 ) -> StreamingResponse:
     content = storable(body.content)
     document = storable(body.document)

@@ -392,7 +392,7 @@ def test_refine_empty_second_retrieval_does_not_keep_first_draft(monkeypatch):
     assert events[-1][1]["answer"] == rows[1]["content"]
 
 
-def test_unsupported_language_skips_model_and_still_increments(monkeypatch):
+def test_unsupported_language_skips_model_and_is_not_counted(monkeypatch):
     user_id = uuid4()
     client, store = _client(monkeypatch, user_id)
     conv = store.insert_conversation(str(user_id), "New chat")
@@ -428,7 +428,7 @@ def test_unsupported_language_skips_model_and_still_increments(monkeypatch):
     assert rows[1]["content"] == UNSUPPORTED_ANSWER
     assert rows[1]["citations"] == []
     assert calls["n"] == 0
-    assert len(increments) == 1
+    assert increments == []
 
 
 def test_empty_retrieval_uses_portal_reply_without_model(monkeypatch):

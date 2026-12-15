@@ -5,7 +5,7 @@ from typing import Annotated
 from uuid import UUID
 
 import jwt
-from fastapi import Header, HTTPException
+from fastapi import Depends, Header, HTTPException
 from jwt import PyJWK
 
 from app.config import get_settings
@@ -21,6 +21,11 @@ _RATE_WINDOW = 60.0
 _HITS: dict[UUID, deque] = {}
 _HITS_LOCK = threading.Lock()
 UNAUTHORIZED = HTTPException(status_code=401, detail={"code": "unauthorized", "message": "Sign in again."})
+UNCONFIRMED = HTTPException(
+    status_code=403, detail={"code": "unconfirmed", "message": "Confirm your email address first."}
+)
+# an address once confirmed stays so: asked once per user and process
+_CONFIRMED: set[UUID] = set()
 
 
 def _jwks(refresh: bool = False) -> dict:
@@ -109,4 +114,29 @@ def current_user_id(authorization: Annotated[str | None, Header()] = None) -> UU
     base = get_settings().supabase_url.rstrip("/")
     user_id = decode_access_token(token, _key_set_for(token), f"{base}/auth/v1" if base else None)
     check_rate(user_id, time.monotonic())
+    return user_id
+
+
+def email_confirmed(user_id: UUID) -> bool:
+    """Asked of Supabase: the token does not say it, and the user can change user_metadata."""
+    from app.db import get_supabase
+
+    user = get_supabase().auth.admin.get_user_by_id(str(user_id)).user
+    return bool(user and user.email_confirmed_at)
+
+
+# for the routes that spend the shared daily capacity: questions and documents
+def confirmed_user_id(user_id: Annotated[UUID, Depends(current_user_id)]) -> UUID:
+    if user_id in _CONFIRMED:
+        return user_id
+    try:
+        confirmed = email_confirmed(user_id)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "upstream", "message": "Sign-in could not be checked. Try again."},
+        ) from exc
+    if not confirmed:
+        raise UNCONFIRMED
+    _CONFIRMED.add(user_id)
     return user_id

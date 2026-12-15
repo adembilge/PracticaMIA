@@ -115,6 +115,8 @@ sources:
     portal_url: https://www.anagrafenazionale.interno.it/area-cittadino/
     urls:
       - https://www.anagrafenazionale.interno.it/area-cittadino/
+      # its link says "Certificati", which no keyword below matches
+      - https://www.anagrafenazionale.interno.it/area-cittadino/certificati/
     keywords:
       - residenza
       - cambio
@@ -515,3 +517,36 @@ sources:
       - sanzione
       - patente
       - ZTL
+
+  - id: inps-maternita
+    topic: lavoro_previdenza
+    name: INPS Congedo di maternità
+    batch: c
+    max_pages: 3
+    portal_url: https://www.inps.it/
+    urls:
+      - https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50586.indennit-per-congedo-di-maternit-e-di-paternit-alternativo-per-lavoratrici-e-lavoratori-dipendenti.html
+    keywords:
+      - congedo-di-maternit
+
+  - id: inps-bonus-nido
+    topic: famiglia
+    name: INPS Bonus asilo nido
+    batch: c
+    max_pages: 3
+    portal_url: https://www.inps.it/
+    urls:
+      - https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.bonus-asilo-nido-e-forme-di-supporto-presso-la-propria-abitazione-51105.bonus-asilo-nido-e-forme-di-supporto-presso-la-propria-abitazione.html
+    keywords:
+      - bonus-asilo-nido
+
+  - id: agenzia-quadro-rw
+    topic: fisco
+    name: Quadro RW - attività estere
+    batch: b
+    max_pages: 3
+    portal_url: https://infoprecompilata.agenziaentrate.gov.it/portale/quadro-rw
+    urls:
+      - https://infoprecompilata.agenziaentrate.gov.it/portale/quadro-rw
+    keywords:
+      - quadro-rw

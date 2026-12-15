@@ -96,6 +96,8 @@ export function App() {
               <Route path="/app/*" element={<Navigate to="/" replace />} />
             </>
           )}
+          {/* an address the app does not have would otherwise show an empty page */}
+          <Route path="*" element={<Navigate to={session ? "/app" : "/"} replace />} />
         </Routes>
       </BrowserRouter>
     </I18nProvider>

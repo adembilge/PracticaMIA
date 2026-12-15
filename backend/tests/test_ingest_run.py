@@ -1,6 +1,6 @@
 import pytest
 
-from ingest.__main__ import main, run_batch
+from ingest.__main__ import _gone, main, run_batch
 from ingest.fetch import FetchResult
 from ingest.models import SourceSpec
 from test_embed_prefix import FakeEmbedder
@@ -509,3 +509,27 @@ def test_run_batch_resolves_links_against_the_redirected_url(monkeypatch):
     run_batch("a", fetch, FakeEmbedder(), MemoryIngestStore())
 
     assert asked == [start, "https://www.poliziadistato.it/it/permesso/rinnovo"]
+
+
+@pytest.mark.parametrize(
+    "status,reason,gone",
+    [
+        (200, "type", True),
+        (200, "login", True),
+        (404, "type", True),
+        (503, "type", False),
+        (429, "type", False),
+        (502, "login", False),
+        (0, "host", True),
+        (0, "robots", False),
+        (503, None, False),
+        (410, None, True),
+    ],
+)
+def test_a_maintenance_reply_of_another_type_does_not_delete_the_page(status, reason, gone):
+    result = FetchResult(
+        url="https://www.poliziadistato.it/b", status=status, content_type="text/plain",
+        body=b"", skipped_reason=reason,
+    )
+
+    assert _gone(result) is gone

@@ -10,15 +10,20 @@ async function authHeader(): Promise<HeadersInit> {
 /** A refused request. The message is the server's, or empty when it sent none. */
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code: string;
+  constructor(message: string, status: number, code = "") {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
-/** What to show for a failed request. */
+/** What to show for a failed request: in the reader's language when the code is known. */
 export function errorMessage(err: unknown, t: (key: string) => string): string {
-  return err instanceof ApiError && err.message ? err.message : t("apiDown");
+  if (!(err instanceof ApiError)) return t("apiDown");
+  const key = `apiError.${err.code}`;
+  if (err.code && t(key) !== key) return t(key);
+  return err.message || t("apiDown");
 }
 
 // keeping a session the server refuses would send the reader back and forth
@@ -32,11 +37,14 @@ async function readError(response: Response): Promise<never> {
   // a proxy or a crash can answer with something that is not JSON
   const body = await response.json().catch(() => null);
   const detail = body?.detail;
-  const message =
-    typeof detail === "object" && detail !== null && "message" in detail
-      ? detail.message
-      : body?.message;
-  throw new ApiError(typeof message === "string" ? message : "", response.status);
+  const fields = typeof detail === "object" && detail !== null ? detail : body;
+  const message = fields?.message;
+  const code = fields?.code;
+  throw new ApiError(
+    typeof message === "string" ? message : "",
+    response.status,
+    typeof code === "string" ? code : "",
+  );
 }
 
 export type Conversation = {
@@ -91,7 +99,7 @@ export async function readDocument(file: File): Promise<Attachment> {
   if (response.status === 401) return dropSession();
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const known = ["too_large", "not_pdf", "unreadable", "no_text"];
+    const known = ["too_large", "not_pdf", "unreadable", "no_text", "unconfirmed"];
     throw new Error(known.includes(body.code) ? body.code : "failed");
   }
   return { name: file.name, text: body.text, truncated: body.truncated };

@@ -21,9 +21,9 @@ minute).
 A language model that answers from memory will sound sure about a fee or a deadline it has made up.
 Practica MIA is built so that it cannot do that quietly.
 
-- **It answers only from official pages.** About 230 pages (37 catalogued sources plus pages copied
+- **It answers only from official pages.** About 230 pages (43 catalogued sources plus pages copied
   by hand) from the Police, the Interior Ministry, ANPR, INPS, the Revenue Agency, Normattiva and
-  others, split into about 1,000 passages.
+  others, split into about 1,500 passages.
 - **Every answer cites its sources.** Citations are checked against the passages that were actually
   retrieved, and any URL the model writes itself is stripped.
 - **It says when it does not know.** If the pages do not state a fee, a time or a rule, the answer
@@ -40,8 +40,10 @@ Practica MIA is built so that it cannot do that quietly.
 
 ## How well it works
 
-93 golden questions (plus 8 the sources cannot answer) are scored against the live search, so a
-change that makes things worse is caught before it ships. Measured on 14 December 2026:
+107 golden questions (plus 13 the sources cannot answer) are scored against the live search, so a
+change that makes things worse is caught before it ships. Measured on 14 December 2026, on the first
+93 (and 8); on the 103 whose pages are already stored, the search finds the expected source for 102
+and puts it first for 93:
 
 | Check | Result |
 | --- | --- |
@@ -61,7 +63,8 @@ numbers say the search works on questions like them, not that it works on yours.
 
 ## Four decisions
 
-**1. Sources first, model second.** The model gets at most four passages and is told to add no step,
+**1. Sources first, model second.** The model gets at most four passages (seven for a long message
+that asks several things) and is told to add no step,
 fee, office or deadline that none of them states. This is a rule in the prompt, not a check: whether
 the answers keep to it is what the second-model check in [`docs/evaluation.md`](docs/evaluation.md) is for. One rule backfired and
 was fixed: "say that the local office may apply the rule differently" made the model explain a wait it
@@ -79,7 +82,7 @@ questions routed right), and one part of a page per answer (no change). Each was
 undone, and the reason is written down.
 
 **4. It must run on a free tier.** Embeddings run on the Workers AI free allocation, a question
-costs at most two model calls, every question is embedded once (requests on the golden questions fell
+costs at most three model calls (a long message is first split into its questions), every question is embedded once (requests on the golden questions fell
 from 187 to 98 by keeping recent ones), there are daily quotas per user and overall, and answers go
 through Vercel AI Gateway with Groq as the fallback.
 

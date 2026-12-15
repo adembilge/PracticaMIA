@@ -23,10 +23,17 @@ from app.rag.retrieve import (
 
 logger = logging.getLogger(__name__)
 
-_UNSUPPORTED_ANSWER = (
-    "PracticaMIA answers in English and Italian. "
-    "Ask your question again in one of those languages."
-)
+# in the language of the interface: the question itself is in neither
+_UNSUPPORTED_ANSWER = {
+    "en": (
+        "PracticaMIA answers in English and Italian. "
+        "Ask your question again in one of those languages."
+    ),
+    "it": (
+        "PracticaMIA risponde in inglese e in italiano. "
+        "Fai di nuovo la domanda in una di queste lingue."
+    ),
+}
 
 # A question about an attached letter rarely names its subject, so its opening joins the search.
 _SEARCH_CONTEXT_CHARS = 1500
@@ -230,8 +237,10 @@ def stream_grounded_answer(
     requested = requested_language(question)
     language = requested or detected
     if unsupported_language and not requested:
-        yield ("token", _UNSUPPORTED_ANSWER)
-        yield ("result", {"answer": _UNSUPPORTED_ANSWER, "citations": []})
+        reply = _UNSUPPORTED_ANSWER["it" if ui_language == "it" else "en"]
+        yield ("token", reply)
+        # nothing was asked of any service, so the question is not counted
+        yield ("result", {"answer": reply, "citations": [], "free": True})
         return
 
     searched = f"{asked}\n{details}" if details else asked

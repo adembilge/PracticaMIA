@@ -191,6 +191,9 @@ export function ChatPage() {
       );
     }
 
+    // once the server has the new wording, a stop leaves the replaced messages deleted
+    let questionStored = false;
+
     // a failed edit leaves the chat on the server as it was before
     function keepEdited() {
       if (replaces) markQuestion({ storedId: replaces });
@@ -201,7 +204,10 @@ export function ChatPage() {
         requestConversation,
         trimmed,
         {
-          onQuestion: (id) => markQuestion({ storedId: id }),
+          onQuestion: (id) => {
+            questionStored = true;
+            markQuestion({ storedId: id });
+          },
           onToken: (text) => {
             if (!stillHere()) return;
             setMessages((prev) =>
@@ -234,6 +240,8 @@ export function ChatPage() {
         replaces,
       );
       if (abort.signal.aborted && stillHere()) {
+        // asking again must not name the question that is gone
+        if (questionStored) markQuestion({ replaces: undefined });
         setMessages((prev) =>
           prev.map((row) => (row.id === assistantId ? { ...row, notice: "stopped" } : row)),
         );

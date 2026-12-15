@@ -85,8 +85,9 @@ def _is_a_few_latin_words(text: str) -> bool:
     return len(re.findall(r"\w+", text)) <= 3 and all(char < "\u0250" for char in letters)
 
 
-# only where it is said to us: "how should I reply in Italian?" asks about a letter
-_TO_US = r"(?:^|[.?!,;:\n])\W*(?:(?:please|can you|could you|per favore|puoi|potresti)\W+)*"
+# only where it is said to us: "how should I reply in Italian?" asks about a letter. The runs of
+# punctuation are bounded: unbounded, a message of 8,000 dots took six seconds to read.
+_TO_US = r"(?:^|[.?!,;:\n])\W{0,20}(?:(?:please|can you|could you|per favore|puoi|potresti)\W{1,20})*"
 
 _ASKED_FOR = (
     re.compile(

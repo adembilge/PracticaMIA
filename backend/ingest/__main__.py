@@ -386,8 +386,11 @@ def run_batch(
 
 def _gone(result: FetchResult) -> bool:
     """True when a page will not come back, as opposed to a failure of this run."""
+    if result.skipped_reason in ("login", "type"):
+        # a maintenance or rate-limit reply also has another type: only a page that answered is gone
+        return 200 <= result.status < 300 or result.status in (404, 410)
     if result.skipped_reason:
-        return result.skipped_reason in ("host", "login", "type", "size")
+        return result.skipped_reason in ("host", "size")
     return result.status in (404, 410)
 
 

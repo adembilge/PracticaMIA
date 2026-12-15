@@ -6,9 +6,10 @@ import { slideIn } from "../lib/motion";
 import { Icon } from "./Icons";
 import { PassageDialog } from "./PassageDialog";
 
+// two official pages are still stored at an http:// address; any other scheme is never a link
 export function visibleCitations(citations: Citation[]): Citation[] {
   return citations.filter(
-    (citation) => typeof citation?.url === "string" && citation.url.startsWith("https://"),
+    (citation) => typeof citation?.url === "string" && /^https?:\/\//.test(citation.url),
   );
 }
 

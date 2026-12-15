@@ -97,6 +97,14 @@ def test_an_unsupported_language_skips_the_model(monkeypatch):
     assert result["answer"].startswith("PracticaMIA answers in English and Italian.")
     assert sent == []
 
+def test_an_unsupported_language_is_told_in_the_language_of_the_interface(monkeypatch):
+    monkeypatch.setattr("app.rag.language._top_lang", lambda _text: ("tr", 0.99))
+    events = list(
+        stream_grounded_answer(
+            "Oturum iznimi nasıl yenilerim acaba?", [], None, None, [], None, ui_language="it"
+        )
+    )
+    assert events[-1][1]["answer"].startswith("PracticaMIA risponde in inglese e in italiano.")
 
 @pytest.mark.parametrize(
     "reply",

@@ -286,6 +286,21 @@ def test_stopping_an_edit_does_not_bring_the_old_messages_back(monkeypatch):
     assert [row["content"] for row in store.list_messages(conv["id"])] == ["edited question?"]
 
 
+def test_leaving_while_an_edit_is_refused_keeps_the_old_messages(monkeypatch):
+    user = uuid4()
+    _client_, store = _client(monkeypatch, user)
+    conv = store.insert_conversation(str(user), "Kept")
+    old = store.insert_message(conv["id"], "user", "old question?", [])
+    store.insert_message(conv["id"], "assistant", "old answer", [])
+    _patch_quota(monkeypatch, {"allowed": False, "reason": "user_daily"}, [])
+
+    turn = save_turn(user, conv["id"], "edited question?", "en", conv, "", old["id"])
+    assert "quota_user" in next(turn)
+    turn.close()
+
+    contents = [row["content"] for row in store.list_messages(conv["id"])]
+    assert contents == ["old question?", "old answer"]
+
 def test_a_search_outage_is_an_upstream_error_and_costs_nothing(monkeypatch):
     user = uuid4()
     client, store = _client(monkeypatch, user)

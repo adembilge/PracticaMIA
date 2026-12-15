@@ -82,7 +82,7 @@ def test_load_sources_batch_a_official_catalog_returns_thirteen():
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
 
 
-def test_load_sources_batch_b_official_catalog_returns_twelve():
+def test_load_sources_batch_b_official_catalog_returns_thirteen():
     expected_ids = {
         "agenzia-entrate",
         "inps",
@@ -96,9 +96,10 @@ def test_load_sources_batch_b_official_catalog_returns_twelve():
         "normattiva-orario-lavoro",
         "inps-lavoro-domestico",
         "agenzia-forfetario",
+        "agenzia-quadro-rw",
     }
     sources = load_sources("b")
-    assert len(sources) == 12
+    assert len(sources) == 13
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "b" for s in sources)
 
@@ -120,9 +121,11 @@ def test_load_sources_batch_c_official_catalog():
         "normattiva-locazioni-urbane",
         "normattiva-codice-strada",
         "giustizia-matrimonio-misto",
+        "inps-maternita",
+        "inps-bonus-nido",
     }
     sources = load_sources("c")
-    assert len(sources) == 15
+    assert len(sources) == 17
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "c" for s in sources)
 
@@ -245,6 +248,9 @@ def test_news_and_ministry_menus_are_not_indexed():
     assert excluded("https://www.integrazionemigranti.gov.it/it-it/Ricerca-news/Dettaglio-news/id/1")
     assert excluded("https://www.mur.gov.it/it/news/venerdi-27112026/universita")
     assert excluded("https://www.interno.gov.it/it/notizie/viterbo-protocollo")
+    # a list of the month's articles, stored as one passage of menus
+    assert excluded("https://www.poliziadistato.it/archivio/keyword/213")
+    assert not excluded("https://www.poliziadistato.it/articolo/225")
     assert excluded(f"{work}/temi-e-priorita/previdenza/Pagine/default")
     assert excluded(f"{work}/documenti-e-norme/interpelli/Pagine/default")
     assert not excluded(f"{work}/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default")

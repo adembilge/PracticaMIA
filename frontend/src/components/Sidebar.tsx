@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   CHATS_CHANGED,
@@ -61,6 +61,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogTextId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const focusedTitleIdRef = useRef<string | null>(null);
   const enteredRef = useRef(false);
@@ -447,9 +448,14 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
           {t("signOut")}
         </button>
       </nav>
-      <dialog ref={dialogRef} className="slip" onClose={() => setDeleteError(null)}>
+      <dialog
+        ref={dialogRef}
+        className="slip"
+        onClose={() => setDeleteError(null)}
+        aria-labelledby={dialogTextId}
+      >
         <span className="label">{t("confirmLabel")}</span>
-        <p>{t("deleteChat")}</p>
+        <p id={dialogTextId}>{t("deleteChat")}</p>
         {deleteError ? <Alert>{deleteError}</Alert> : null}
         <div className="dialog-actions">
           <button type="button" className="btn-ghost" onClick={() => dialogRef.current?.close()}>

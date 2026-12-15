@@ -51,6 +51,31 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Una guida alle procedure ufficiali, non una consulenza legale. Verifica i dettagli sulla pagina collegata.",
   },
   apiDown: { en: "API unreachable", it: "API non raggiungibile" },
+  "apiError.not_found": {
+    en: "It was not found. Reload the page.",
+    it: "Non è stato trovato. Ricarica la pagina.",
+  },
+  "apiError.rate_limited": {
+    en: "Too many requests. Wait a minute.",
+    it: "Troppe richieste. Aspetta un minuto.",
+  },
+  "apiError.unconfirmed": {
+    en: "Confirm your email address first: open the link we sent you.",
+    it: "Conferma prima il tuo indirizzo email: apri il link che ti abbiamo inviato.",
+  },
+  "docError.unconfirmed": {
+    en: "Confirm your email address first: open the link we sent you.",
+    it: "Conferma prima il tuo indirizzo email: apri il link che ti abbiamo inviato.",
+  },
+  "apiError.too_large": { en: "The request is too large.", it: "La richiesta è troppo grande." },
+  "apiError.upstream": {
+    en: "The service is unavailable. Try again.",
+    it: "Il servizio non è disponibile. Riprova.",
+  },
+  "apiError.error": {
+    en: "Something went wrong. Try again.",
+    it: "Qualcosa è andato storto. Riprova.",
+  },
   upstream: {
     en: "The answer could not be written. Try again.",
     it: "Non è stato possibile scrivere la risposta. Riprova.",

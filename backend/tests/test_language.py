@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -158,3 +159,10 @@ def test_a_question_about_a_language_does_not_ask_for_it(text):
 )
 def test_a_short_english_question_stays_english_in_the_italian_interface(text):
     assert detect_language(text, "it") == ("en", False)
+
+
+@pytest.mark.parametrize("text", ["." * 7999, "\n" * 7999, ", " * 3999])
+def test_a_long_run_of_punctuation_is_read_quickly(text):
+    started = time.monotonic()
+    assert requested_language(text) is None
+    assert time.monotonic() - started < 0.5
