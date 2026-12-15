@@ -519,7 +519,7 @@ sources:
       - ZTL
 
   - id: inps-maternita
-    topic: famiglia
+    topic: lavoro_previdenza
     name: INPS Congedo di maternità
     batch: c
     max_pages: 3
