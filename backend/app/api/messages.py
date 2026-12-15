@@ -11,7 +11,7 @@ from app import quota as quota_mod
 from app.agent.graph import stream_grounded_answer
 from app.agent.history import trim_history
 from app.answers import stored_answer
-from app.auth import current_user_id
+from app.auth import confirmed_user_id, current_user_id
 from app.documents import MAX_DOCUMENT_CHARS, mask_identifiers
 from app.security import is_uuid, storable
 from app.store import Message, get_store
@@ -322,7 +322,7 @@ def post_conversation_message(
     conversation_id: str,
     body: ContentBody,
     request: Request,
-    user_id: UUID = Depends(current_user_id),
+    user_id: UUID = Depends(confirmed_user_id),
 ) -> StreamingResponse:
     content = storable(body.content)
     document = storable(body.document)

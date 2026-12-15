@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
-from app.auth import current_user_id
+from app.auth import confirmed_user_id
 from app.documents import DocumentError, read_pdf_bounded
 
 router = APIRouter()
@@ -12,7 +12,7 @@ router = APIRouter()
 @router.post("/api/documents")
 async def read_document(
     request: Request,
-    _user_id: UUID = Depends(current_user_id),
+    _user_id: UUID = Depends(confirmed_user_id),
 ) -> dict:
     """The body is the PDF itself. Its text goes back to the browser and is not stored."""
     body = await request.body()
