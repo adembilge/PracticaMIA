@@ -1,6 +1,6 @@
 import pytest
 
-from app.rag.retrieve import portal_reply, retrieve_chunks, route_topic
+from app.rag.retrieve import _one_part_per_page, portal_reply, retrieve_chunks, route_topic
 
 
 def test_route_picks_close_topic():
@@ -260,3 +260,14 @@ def test_routed_topic_results_survive_a_failed_search_of_all_topics():
 
     result = retrieve_chunks("q", "fisco", FakeEmbedder(), rpc)
     assert [row["id"] for row in result] == ["a", "b"]
+
+
+def test_a_page_takes_one_place_but_each_article_of_a_law_has_its_own():
+    rows = [
+        {"url": "https://a.it/page", "heading": "", "id": 1},
+        {"url": "https://a.it/page", "heading": "", "id": 2},
+        {"url": "https://n.it/act", "heading": "Art. 1", "id": 3},
+        {"url": "https://n.it/act", "heading": "Art. 2", "id": 4},
+        {"url": "https://n.it/act", "heading": "Art. 1", "id": 5},
+    ]
+    assert [row["id"] for row in _one_part_per_page(rows)] == [1, 3, 4]
