@@ -19,6 +19,7 @@ _EXCLUDED = re.compile(
     r"|mg_form_submit|//trasparenza\."
     r"|cartaidentita\.interno\.gov\.it/(de|fr|slv)/"
     r"|/ricerca-news/|mur\.gov\.it/it/news/|interno\.gov\.it/it/notizie/|poliziadistato\.it/archivio/"
+    r"|/portal/update_language"
     r"|lavoro\.gov\.it/(documenti-e-norme|ministro-e-ministero|pagine/osservatorio)"
     r"|lavoro\.gov\.it/temi-e-priorita/[^/]+/pagine/default"
     r"|//pninclusione|//www\.lavoro\.gov\.it/?$",

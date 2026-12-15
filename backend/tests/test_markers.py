@@ -14,7 +14,7 @@ def _chunk(number: int, size: int) -> dict:
         "id": f"chunk-{number}",
         "content": str(number) * size,
         "heading": "",
-        "url": "https://example.gov.it/x",
+        "url": f"https://example.gov.it/x{number}",
         "title": "Pagina",
         "topic": "immigrazione",
         "fetched_at": "2026-11-01",

@@ -224,7 +224,7 @@ def test_official_passages_come_from_the_question_and_the_document():
             "id": name,
             "content": name,
             "heading": "",
-            "url": "https://example.com",
+            "url": f"https://example.com/{name}",
             "title": name,
             "topic": "genel",
             "fetched_at": "2026-11-01",

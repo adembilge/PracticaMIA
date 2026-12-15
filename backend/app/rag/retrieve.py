@@ -22,6 +22,8 @@ _OTHER_TOPIC_PASSAGES = 2
 # A third place for every subject pushed a page of the routed subject out of an answer.
 _OTHER_TOPIC_PASSAGES_HEALTH = 3
 _OTHER_TOPIC_MARGIN = -0.08
+# parts of one page (or of one article of a law) in an answer: a long page would take every place
+PER_PAGE = 1
 
 # Official pages use other words than people do, so a search for the everyday ones misses them.
 _OFFICIAL_TERMS = tuple(
@@ -94,6 +96,21 @@ def _distinct(rows: list[dict]) -> dict[str, dict]:
         row["cosine_similarity"] = float(row["cosine_similarity"])
         unique.setdefault(" ".join(row.get("content", row.get("id", "")).split()), row)
     return unique
+
+
+def _one_part_per_page(rows: list[dict]) -> list[dict]:
+    """The rows in their order, a page (or an article of a law) kept at most PER_PAGE times."""
+    seen: dict[tuple[str, str], int] = {}
+    kept = []
+    for row in rows:
+        if not row.get("url"):
+            kept.append(row)
+            continue
+        page = (row["url"], row.get("heading") or "")
+        seen[page] = seen.get(page, 0) + 1
+        if seen[page] <= PER_PAGE:
+            kept.append(row)
+    return kept
 
 
 _EXPIRY_WORD = re.compile(r"scadut[oaie]|expired")
@@ -214,7 +231,7 @@ def retrieve_chunks(
         return None
 
     routed = _distinct(search(topic_filter, required=True))
-    chosen = list(routed.values())[:PASSAGES]
+    chosen = _one_part_per_page(list(routed.values()))[:PASSAGES]
     if topic_filter:
         chosen = _with_other_topics(chosen, routed, topic, search)
     if expired:

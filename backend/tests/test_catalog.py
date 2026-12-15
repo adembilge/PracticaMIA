@@ -251,6 +251,10 @@ def test_news_and_ministry_menus_are_not_indexed():
     # a list of the month's articles, stored as one passage of menus
     assert excluded("https://www.poliziadistato.it/archivio/keyword/213")
     assert not excluded("https://www.poliziadistato.it/articolo/225")
+    # a language switch opens the same page as a half-empty translation
+    assert excluded(
+        "https://infoprecompilata.agenziaentrate.gov.it/portale/c/portal/update_language?languageId=de_DE"
+    )
     assert excluded(f"{work}/temi-e-priorita/previdenza/Pagine/default")
     assert excluded(f"{work}/documenti-e-norme/interpelli/Pagine/default")
     assert not excluded(f"{work}/strumenti-e-servizi/Dimissioni-volontarie/Pagine/default")
