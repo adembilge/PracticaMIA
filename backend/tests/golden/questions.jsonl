@@ -101,3 +101,7 @@
 {"question":"Can I drive in Italy with an international driving permit?","language":"en","topic":"mobilita","host":"normattiva.it","expect":["permesso internazionale"],"pages":["decreto.legislativo:1992-04-30;285|Art. 135"]}
 {"question":"How much notice must I give my landlord to leave the flat?","language":"en","topic":"casa","host":"normattiva.it","expect":["preavviso di sei mesi"],"pages":["legge:1998-12-09;431|Art. 3"]}
 {"question":"How do I choose a family doctor after registering with the health service?","language":"en","topic":"sanita","host":"salute.gov.it","expect":["medico di famiglia"],"pages":["assistenza-ai-cittadini-dei-paesi-extra-ue-italia"]}
+{"question":"How much does a residence certificate cost if I download it from ANPR?","language":"en","topic":"anagrafe","host":"anagrafenazionale.interno.it","expect":["imposta di bollo di 16 euro"],"pages":["area-cittadino/certificati"]}
+{"question":"Quanto vale al massimo il bonus asilo nido?","language":"it","topic":"famiglia","host":"inps.it","expect":["3.600 euro"],"pages":["bonus-asilo-nido-e-forme-di-supporto"]}
+{"question":"How much is the maternity allowance for an employee?","language":"en","topic":"famiglia","host":"inps.it","expect":["80% della retribuzione"],"pages":["indennit-per-congedo-di-maternit"]}
+{"question":"Devo dichiarare in Italia un conto corrente all'estero con poche migliaia di euro?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it","expect":["15.000 euro"],"pages":["portale/quadro-rw"]}
