@@ -99,7 +99,7 @@ export async function readDocument(file: File): Promise<Attachment> {
   if (response.status === 401) return dropSession();
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const known = ["too_large", "not_pdf", "unreadable", "no_text"];
+    const known = ["too_large", "not_pdf", "unreadable", "no_text", "unconfirmed"];
     throw new Error(known.includes(body.code) ? body.code : "failed");
   }
   return { name: file.name, text: body.text, truncated: body.truncated };

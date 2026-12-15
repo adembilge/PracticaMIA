@@ -59,6 +59,14 @@ const copy: Record<string, { en: string; it: string }> = {
     en: "Too many requests. Wait a minute.",
     it: "Troppe richieste. Aspetta un minuto.",
   },
+  "apiError.unconfirmed": {
+    en: "Confirm your email address first: open the link we sent you.",
+    it: "Conferma prima il tuo indirizzo email: apri il link che ti abbiamo inviato.",
+  },
+  "docError.unconfirmed": {
+    en: "Confirm your email address first: open the link we sent you.",
+    it: "Conferma prima il tuo indirizzo email: apri il link che ti abbiamo inviato.",
+  },
   "apiError.too_large": { en: "The request is too large.", it: "La richiesta è troppo grande." },
   "apiError.upstream": {
     en: "The service is unavailable. Try again.",
