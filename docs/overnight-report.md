@@ -2,7 +2,87 @@
 
 Branch `agent/overnight-review`, one pull request (#369), not merged. I did not change retrieval
 scoring, routing or the prompt. I made no writes to the live database: I only ran reads and the free
-search check. I ran no ingest and did not use the judge.
+search check. I ran no ingest and did not use the judge. The newest part comes first.
+
+## Added after your review (morning, 15 December)
+
+### What you have to do
+
+1. **Run the ingest for the new sources.** Nothing is in the database yet:
+   - `python -m ingest run --batch a` for the ANPR certificates page;
+   - `--batch b` for quadro RW;
+   - `--batch c` for maternity and the nursery bonus;
+   - or `--batch all`.
+2. **Re-record the baseline** with `python -m evals --save backend/evals/baseline.json`. Until the
+   ingest has run, the four new golden questions fail ("page not found"). They are not in the
+   baseline, so CI and the weekly check do not fail because of them.
+3. **Turn on "Confirm email" in the Supabase dashboard:** Authentication → Sign In / Providers →
+   Email → "Confirm email". I cannot see whether it is on.
+4. **Turn on the CAPTCHA**, in this order, because turning it on first in Supabase locks everyone
+   out:
+   - Build the frontend with `VITE_TURNSTILE_SITE_KEY` and deploy.
+   - Then turn on CAPTCHA protection in Supabase: Authentication → Attack Protection (older dashboards:
+     Settings) → "Enable CAPTCHA protection", with Turnstile and the secret key.
+
+   The steps are in `docs/setup.md`, section CAPTCHA. I cannot see whether it is on either.
+
+### New sources (`backend/ingest/sources.yaml`)
+
+I fetched each page with the crawler's own fetch (allowlist and robots) and its own extraction. Each
+page answered 200 with real content, not only a menu.
+
+| Source | Page | Topic, batch | Extracted |
+| --- | --- | --- | --- |
+| `anpr-cittadino` (one more start page) | `anagrafenazionale.interno.it/area-cittadino/certificati/` | anagrafe, a | 2,187 words, 6 chunks |
+| `inps-maternita` | INPS "Indennità per congedo di maternità e di paternità alternativo per lavoratrici e lavoratori dipendenti" | lavoro_previdenza, c | 2,550 words, 6 chunks |
+| `inps-bonus-nido` | INPS "Bonus asilo nido e forme di supporto presso la propria abitazione" | famiglia, c | 753 words, 2 chunks |
+| `agenzia-quadro-rw` | `infoprecompilata.agenziaentrate.gov.it/portale/quadro-rw` | fisco, b | 475 words, 1 chunk |
+
+- **Why the ANPR page was missing:** its link text is "Certificati", and the source's keyword is
+  "certificato", so the crawler never followed it.
+- **Maternity topic:** I first put maternity under `famiglia`. The router sends the question to
+  `lavoro_previdenza`, and the employee benefits from INPS are filed there, so I moved it.
+- **Crawl size:** each new source has `max_pages: 3` and one narrow keyword, so it does not crawl the
+  whole INPS site.
+- **Quadro RW:** the only current official HTML page I found is on the precompilata help site. The
+  other results were long PDF instructions, or a 2015 help file that still gives the old €10,000
+  threshold.
+
+**Four golden questions.** Each `expect` is copied from the page text:
+
+| Question | `expect` |
+| --- | --- |
+| Residence certificate cost on ANPR | "imposta di bollo di 16 euro" |
+| Bonus asilo nido maximum | "3.600 euro" |
+| Maternity allowance | "80% della retribuzione" |
+| Foreign bank account and quadro RW | "15.000 euro" |
+
+**Search check now:** 98/107, **0 worse than the baseline**. The 4 new questions fail until the
+ingest runs; the other 5 failures are the old ones.
+
+### Confirmed email for questions and documents (`backend/app/auth.py`)
+
+- **What the backend did before:** it accepted any valid token, whether or not the address was
+  confirmed.
+- **What it checks now:** the two routes that spend the shared capacity, asking a question and
+  reading a PDF, use a new dependency, `confirmed_user_id`.
+  - It reads `email_confirmed_at` from Supabase (admin API).
+  - It does not use the token's `user_metadata`, because the user can change that.
+- **Cache:** a confirmed user is asked once per process.
+- **Results:** an unconfirmed address gets 403 with code `unconfirmed`, which the app shows in
+  English and Italian. If Supabase cannot be asked, the reply is 503, never a pass.
+- **Still open to unconfirmed users:** reading chats, exporting and deleting the account.
+- **Existing accounts are not affected.** I counted the live accounts read-only (counts only, no
+  personal data): 5 users, 3 Google and 2 email, all confirmed. Google accounts arrive confirmed.
+  The app uses no anonymous sign-in.
+- **Tests:**
+  - `test_an_unconfirmed_address_cannot_ask`
+  - `test_a_confirmed_address_is_checked_once`
+  - `test_a_failed_check_is_not_taken_as_confirmed`
+  - `test_confirmation_is_read_from_the_account`
+  - A `conftest.py` fixture treats the other test users as confirmed.
+
+**Checks:** backend 600 passed, 5 skipped. Frontend build passes. Search check as above.
 
 ## What I changed
 
@@ -228,7 +308,9 @@ Then add the matching questions to the golden set. I did not change retrieval fo
 3. **Medium (ingest): a page can have zero chunks until the next run.** `upsert.py` deletes the old
    chunks and updates the document hash before it inserts the new chunks. Approach: do all three in
    one SQL function, in one transaction.
-4. **Medium (sources): the missing pages listed in section 3.**
+4. **Medium (sources): the missing pages listed in section 3.** ANPR certificates, maternity, the
+   nursery bonus and quadro RW are now in the catalog (see the top). Still missing: the police pages
+   on travelling with the receipt and on permit status, carichi pendenti, and SPID recovery.
 5. **Medium (accessibility): keyboard focus is lost after sending.** The textarea is disabled while
    the answer is written. Moving the focus back would open the phone keyboard after every answer, so
    this needs a decision. `readOnly` instead of `disabled` is one option.
@@ -285,8 +367,8 @@ checked first), and add a cap on embedder calls.
 
 ## Questions for you
 
-1. Is the sign-in CAPTCHA on in production, and is email confirmation required?
+1. Turn on "Confirm email" and the CAPTCHA (steps at the top).
 2. Translate and answer questions in other languages (proposal A), or stay English and Italian only?
 3. Should the "portal only" reply be free too?
 4. On phones, should the composer get its focus back after an answer?
-5. Are the five new golden questions right? If so, save the baseline.
+5. Are the nine new golden questions right? Save the baseline after the ingest.
