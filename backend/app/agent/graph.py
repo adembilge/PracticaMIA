@@ -260,13 +260,23 @@ def stream_grounded_answer(
     while retrieval_round < 2:
         query = refined_query or asked
         extra = "" if refined_query else details
-        chunks = retrieve_chunks(query, topic, embedder, rpc, extra, expired=expired)
-        if parts and not refined_query:
+        split = bool(parts) and not refined_query
+        # an earlier part of a page needs a place of its own and goes first: with a document or a
+        # split question the places are few, and it would take them from the best passages
+        whole = not document and not split
+        chunks = retrieve_chunks(
+            query, topic, embedder, rpc, extra, expired=expired, previous_parts=whole
+        )
+        if split:
             found = [chunks]
             for part in parts:
                 try:
                     part_topic = route_topic(embedder.embed_query(part), profiles)
-                    found.append(retrieve_chunks(part, part_topic, embedder, rpc, expired=expired))
+                    found.append(
+                        retrieve_chunks(
+                            part, part_topic, embedder, rpc, expired=expired, previous_parts=False
+                        )
+                    )
                 except Exception:
                     # a part that cannot be searched leaves the others
                     continue
@@ -274,7 +284,9 @@ def stream_grounded_answer(
         if document:
             # search the question alone too: it may be about something the document is not
             both = f"{extra}\n{context}" if extra else context
-            related = retrieve_chunks(query, document_topic, embedder, rpc, both, expired=expired)
+            related = retrieve_chunks(
+                query, document_topic, embedder, rpc, both, expired=expired, previous_parts=False
+            )
             chunks = [
                 {**chunk, "content": chunk["content"][:_PASSAGE_CHARS_WITH_DOCUMENT]}
                 for chunk in _interleave(chunks, related, _PASSAGES_WITH_DOCUMENT)

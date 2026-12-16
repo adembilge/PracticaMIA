@@ -1,5 +1,6 @@
 import pytest
 
+from app.agent import graph
 from app.rag.retrieve import _one_part_per_page, portal_reply, retrieve_chunks, route_topic
 
 
@@ -271,3 +272,72 @@ def test_a_page_takes_one_place_but_each_article_of_a_law_has_its_own():
         {"url": "https://n.it/act", "heading": "Art. 1", "id": 5},
     ]
     assert [row["id"] for row in _one_part_per_page(rows)] == [1, 3, 4]
+
+
+def _parts(*specs: tuple[str, str]) -> list[dict]:
+    return [
+        {"id": i, "content": i, "url": url, "heading": "", "cosine_similarity": 0.6}
+        for i, url in specs
+    ]
+
+
+def _with_previous(rows: list[dict], previous) -> list[str]:
+    def rpc(*_args):
+        return [dict(row) for row in rows]
+
+    rpc.previous_part = previous
+    return [row["id"] for row in retrieve_chunks("q", "genel", FakeEmbedder(), rpc)]
+
+
+def _before(chunk_id: str) -> dict:
+    return {"id": f"{chunk_id}2", "heading": "", "content": "list"}
+
+
+def test_the_best_passage_gets_the_part_before_it_when_that_part_matched_too():
+    rows = _parts(("a", "u/1"), ("a2", "u/1"), ("b", "u/2"), ("c", "u/3"), ("d", "u/4"))
+    assert _with_previous(rows, _before) == ["a2", "a", "b", "c"]
+
+
+def test_a_page_that_matched_once_stays_one_passage():
+    rows = _parts(("a", "u/1"), ("b", "u/2"))
+    assert _with_previous(rows, _before) == ["a", "b"]
+
+
+@pytest.mark.parametrize(
+    "previous",
+    [
+        lambda _id: None,
+        lambda _id: {"id": "x", "heading": "", "content": "a part the search did not find"},
+        lambda _id: {"id": "a2", "heading": "Art. 9", "content": "another article"},
+        lambda _id: 1 / 0,
+    ],
+)
+def test_without_a_part_before_the_passages_stay(previous):
+    rows = _parts(("a", "u/1"), ("a2", "u/1"), ("b", "u/2"))
+    assert _with_previous(rows, previous) == ["a", "b"]
+
+
+@pytest.mark.parametrize(("document", "parts"), [("", []), ("A letter.", []), ("", ["one", "two"])])
+def test_an_earlier_part_is_added_only_when_the_places_are_not_shared(monkeypatch, document, parts):
+    rows = _parts(("a", "u/1"), ("a2", "u/1"), ("b", "u/2"))
+    for row in rows:
+        row.update(title="t", fetched_at="2026-01-01")
+    asked = []
+
+    def rpc(*_args):
+        return [dict(row) for row in rows]
+
+    rpc.previous_part = lambda chunk_id: asked.append(chunk_id)
+    monkeypatch.setattr(graph, "_question_parts", lambda *_args: parts)
+    list(
+        graph.stream_grounded_answer(
+            "How do I do it?",
+            [],
+            FakeEmbedder(),
+            lambda _messages: "Answer.\nCITATIONS: a",
+            [],
+            rpc,
+            document=document,
+        )
+    )
+    assert bool(asked) == (not document and not parts)

@@ -204,8 +204,47 @@ def expiry_rule_passage(question: str, chunks: list[dict]) -> dict | None:
     )
 
 
+def _with_previous_part(chosen: list[dict], pool: list[dict], previous) -> list[dict]:
+    """Gives the first passage the part that comes before it, when that part matched too.
+
+    A list on a long page (the documents to bring, the fees) can begin in one part and end in the
+    next, and only the end of it may be worded like the question.
+    """
+    if not chosen or previous is None:
+        return chosen
+    best = chosen[0]
+
+    def page(row: dict) -> tuple:
+        return row.get("url"), row.get("heading") or ""
+
+    if not best.get("url") or sum(page(row) == page(best) for row in pool) < 2:
+        return chosen
+    try:
+        before = previous(best["id"])
+    except Exception:
+        # the passages already found still answer
+        return chosen
+    # a part the search did not find would take the place of one that it did
+    if not before or all(row["id"] != before["id"] for row in pool):
+        return chosen
+    # the part before the first one of an article belongs to another article
+    if (before.get("heading") or "") != page(best)[1]:
+        return chosen
+    if any(row["id"] == before["id"] for row in chosen):
+        return chosen
+    part = {**best, "id": before["id"], "content": before["content"]}
+    # in reading order; the last passage gives up its place
+    return [part, *chosen][:PASSAGES]
+
+
 def retrieve_chunks(
-    query: str, topic: str, embedder, rpc, context: str = "", expired: bool | None = None
+    query: str,
+    topic: str,
+    embedder,
+    rpc,
+    context: str = "",
+    expired: bool | None = None,
+    previous_parts: bool = True,
 ) -> list[dict]:
     """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity.
 
@@ -236,7 +275,9 @@ def retrieve_chunks(
         chosen = _with_other_topics(chosen, routed, topic, search)
     if expired:
         chosen = _with_expiry_rule(chosen, embedder, rpc)
-    return chosen
+    # last, so that no other addition cuts the two parts apart
+    previous = getattr(rpc, "previous_part", None) if previous_parts else None
+    return _with_previous_part(chosen, list(routed.values()), previous)
 
 
 def _with_other_topics(chosen: list[dict], routed: dict, topic: str, search) -> list[dict]:
