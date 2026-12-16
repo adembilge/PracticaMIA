@@ -7,10 +7,18 @@ import { Icon } from "./Icons";
 import { PassageDialog } from "./PassageDialog";
 
 // two official pages are still stored at an http:// address; any other scheme is never a link
+// two passages of one page (or of one article) are one source, with both texts behind it
 export function visibleCitations(citations: Citation[]): Citation[] {
-  return citations.filter(
-    (citation) => typeof citation?.url === "string" && /^https?:\/\//.test(citation.url),
-  );
+  const pages = new Map<string, Citation>();
+  for (const citation of citations) {
+    if (typeof citation?.url !== "string" || !/^https?:\/\//.test(citation.url)) continue;
+    const page = `${citation.url}\n${citation.heading ?? ""}`;
+    const first = pages.get(page);
+    if (!first) pages.set(page, citation);
+    else if (first.passage && citation.passage)
+      pages.set(page, { ...first, passage: `${first.passage}\n\n${citation.passage}` });
+  }
+  return [...pages.values()];
 }
 
 const STALE_AFTER_DAYS = 90;

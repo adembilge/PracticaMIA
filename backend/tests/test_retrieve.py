@@ -1,5 +1,6 @@
 import pytest
 
+from app.agent import graph
 from app.rag.retrieve import _one_part_per_page, portal_reply, retrieve_chunks, route_topic
 
 
@@ -314,3 +315,29 @@ def test_a_page_that_matched_once_stays_one_passage():
 def test_without_a_part_before_the_passages_stay(previous):
     rows = _parts(("a", "u/1"), ("a2", "u/1"), ("b", "u/2"))
     assert _with_previous(rows, previous) == ["a", "b"]
+
+
+@pytest.mark.parametrize(("document", "parts"), [("", []), ("A letter.", []), ("", ["one", "two"])])
+def test_an_earlier_part_is_added_only_when_the_places_are_not_shared(monkeypatch, document, parts):
+    rows = _parts(("a", "u/1"), ("a2", "u/1"), ("b", "u/2"))
+    for row in rows:
+        row.update(title="t", fetched_at="2026-01-01")
+    asked = []
+
+    def rpc(*_args):
+        return [dict(row) for row in rows]
+
+    rpc.previous_part = lambda chunk_id: asked.append(chunk_id)
+    monkeypatch.setattr(graph, "_question_parts", lambda *_args: parts)
+    list(
+        graph.stream_grounded_answer(
+            "How do I do it?",
+            [],
+            FakeEmbedder(),
+            lambda _messages: "Answer.\nCITATIONS: a",
+            [],
+            rpc,
+            document=document,
+        )
+    )
+    assert bool(asked) == (not document and not parts)

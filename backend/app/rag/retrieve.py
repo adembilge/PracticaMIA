@@ -238,7 +238,13 @@ def _with_previous_part(chosen: list[dict], pool: list[dict], previous) -> list[
 
 
 def retrieve_chunks(
-    query: str, topic: str, embedder, rpc, context: str = "", expired: bool | None = None
+    query: str,
+    topic: str,
+    embedder,
+    rpc,
+    context: str = "",
+    expired: bool | None = None,
+    previous_parts: bool = True,
 ) -> list[dict]:
     """Keys: id, content, heading, url, title, topic, fetched_at, cosine_similarity.
 
@@ -270,7 +276,8 @@ def retrieve_chunks(
     if expired:
         chosen = _with_expiry_rule(chosen, embedder, rpc)
     # last, so that no other addition cuts the two parts apart
-    return _with_previous_part(chosen, list(routed.values()), getattr(rpc, "previous_part", None))
+    previous = getattr(rpc, "previous_part", None) if previous_parts else None
+    return _with_previous_part(chosen, list(routed.values()), previous)
 
 
 def _with_other_topics(chosen: list[dict], routed: dict, topic: str, search) -> list[dict]:
