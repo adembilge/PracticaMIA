@@ -29,6 +29,8 @@ _ID_MARK = re.compile(
 )
 _BARE_ID = re.compile(rf"{_SPACE}*{_ID}", re.IGNORECASE)
 _UUID = re.compile(rf"[0-9a-f]{{8}}(?:{_HYPHEN}[0-9a-f]{{4}}){{3}}{_HYPHEN}[0-9a-f]{{12}}", re.IGNORECASE)
+# an id cut short with dots, as in "(c2d1006a-…)"
+_CUT_ID = re.compile(rf"{_SPACE}*\(\s*([0-9a-f]{{8}})(?:{_HYPHEN}[0-9a-f]{{4}})*{_HYPHEN}?(?:…|\.\.\.)\s*\)")
 _BEFORE_PUNCTUATION = re.compile(rf"(?<=\S){_SPACE}+(?=[.,;:!?](?:\s|$))")
 # "CITATIONS:" after the last sentence instead of on its own line
 _SAME_LINE = re.compile(r"^(.*?\S)[ \t\u00a0\u202f]+([*_`\[(]*(?:CITATIONS|CITAZIONI)[*_`]*:.*)$")
@@ -64,6 +66,10 @@ def clean_answer(text: str, chunk_ids: list[str] | None = None) -> str:
 
     text = _SOURCE_MARK.sub("", text)
     text = _BARE_ID.sub(drop, _ID_MARK.sub("", text))
+    text = _CUT_ID.sub(
+        lambda cut: "" if known is None or any(one.startswith(cut[1]) for one in known) else cut[0],
+        text,
+    )
     text = _LINK.sub(r"\1", text)
     text = _BRACKETED_URL.sub("", text)
     return _BEFORE_PUNCTUATION.sub("", _URL.sub("", text))

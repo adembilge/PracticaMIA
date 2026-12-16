@@ -1,7 +1,7 @@
 import pytest
 
 from app.agent.graph import stream_grounded_answer
-from app.agent.parse import parse_generation
+from app.agent.parse import clean_answer, parse_generation
 
 
 class Embedder:
@@ -62,3 +62,9 @@ def test_a_marker_after_a_narrow_space_or_in_brackets_is_not_shown(tail):
     answer, _ids, _refine = parse_generation("Risposta." + tail)
 
     assert answer == "Risposta."
+
+
+def test_an_id_cut_short_with_dots_is_removed():
+    ids = ["c2d1006a-1111-2222-3333-444444444444"]
+    assert clean_answer("One source (c2d1006a\u2011\u2026) says so.", ids) == "One source says so."
+    assert clean_answer("Reference (deadbeef...) stays.", ids) == "Reference (deadbeef...) stays."

@@ -113,6 +113,23 @@ def _match_rpc(client):
         ).execute()
         return result.data or []
 
+    def previous_part(chunk_id):
+        """The passage stored before this one in the same document, or None."""
+        chunks = client.table("chunks")
+        here = chunks.select("document_id, chunk_index").eq("id", chunk_id).execute().data
+        if not here or here[0]["chunk_index"] == 0:
+            return None
+        found = (
+            client.table("chunks")
+            .select("id, heading, content")
+            .eq("document_id", here[0]["document_id"])
+            .eq("chunk_index", here[0]["chunk_index"] - 1)
+            .execute()
+            .data
+        )
+        return found[0] if found else None
+
+    rpc.previous_part = previous_part
     return rpc
 
 
