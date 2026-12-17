@@ -96,11 +96,25 @@ def _fit(chunks: list[dict], room: int) -> list[dict]:
     return chunks
 
 
+def _fit_after_best(chunks: list[dict], room: int) -> list[dict]:
+    """Like `_fit`, but the best passage is cut last: a page often ends with its fees.
+
+    It takes at most half of the room, so that a page full of tables does not starve the others.
+    """
+    if len(chunks) < 2 or sum(len(chunk["content"]) for chunk in chunks) <= room:
+        return _fit(chunks, room)
+    best = chunks[0]
+    others = sum(len(chunk["content"]) for chunk in chunks[1:])
+    # what the others do not need is the best passage's too
+    share = min(len(best["content"]), max(room // 2, room - others))
+    return [{**best, "content": best["content"][:share]}, *_fit(chunks[1:], room - share)]
+
+
 def _bounded_prompt(state: dict) -> list[dict]:
     empty = [{**chunk, "content": ""} for chunk in state["chunks"]]
     rest = sum(len(message["content"]) for message in build_prompt({**state, "chunks": empty}))
     room = max(_LEAST_PASSAGES_CHARS, _REQUEST_CHARS - rest)
-    return build_prompt({**state, "chunks": _fit(state["chunks"], room)})
+    return build_prompt({**state, "chunks": _fit_after_best(state["chunks"], room)})
 
 
 def _within_budget(
