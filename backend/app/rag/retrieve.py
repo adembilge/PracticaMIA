@@ -283,13 +283,15 @@ def retrieve_chunks(
 def _with_other_topics(chosen: list[dict], routed: dict, topic: str, search) -> list[dict]:
 
     best = max((row["cosine_similarity"] for row in chosen), default=0.0)
-    others = [
-        row
-        for text, row in _distinct(search("") or []).items()
-        if text not in routed
-        and row.get("topic") != topic
-        and row["cosine_similarity"] >= best + _OTHER_TOPIC_MARGIN
-    ]
+    others = _one_part_per_page(
+        [
+            row
+            for text, row in _distinct(search("") or []).items()
+            if text not in routed
+            and row.get("topic") != topic
+            and row["cosine_similarity"] >= best + _OTHER_TOPIC_MARGIN
+        ]
+    )
     room = _OTHER_TOPIC_PASSAGES_HEALTH if topic == "sanita" else _OTHER_TOPIC_PASSAGES
     others = others[: max(room, PASSAGES - len(chosen))]
     # second in line, so that they are not the first cut when a document leaves less room

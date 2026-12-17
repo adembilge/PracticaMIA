@@ -341,3 +341,11 @@ def test_an_earlier_part_is_added_only_when_the_places_are_not_shared(monkeypatc
         )
     )
     assert bool(asked) == (not document and not parts)
+
+
+def test_one_page_has_one_place_among_the_other_topics():
+    others = _rows("immigrazione", 0.7, "x", "y")
+    for row in others:
+        row.update(url="https://example.it/law", heading="Art. 15")
+
+    assert _search(_rows("anagrafe", 0.7, "a", "b", "c", "d"), others) == ["a", "x", "b", "c"]
