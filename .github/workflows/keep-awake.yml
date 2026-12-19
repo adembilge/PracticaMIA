@@ -1,0 +1,30 @@
+name: keep-awake
+
+# Render's free plan puts the service to sleep after 15 idle minutes, and the first load
+# after that takes about a minute. A request every few minutes keeps it awake. The health
+# check also queries Supabase, so its free project is not paused for inactivity either.
+# GitHub often runs scheduled jobs late, so this is a best effort and not a guarantee.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    name: Ping the service
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the health check
+        env:
+          SERVICE_URL: ${{ secrets.SERVICE_URL || 'https://practicamia.it' }}
+        run: |
+          # A sleeping service needs about a minute to wake, so wait for it.
+          curl --fail --silent --show-error --retry 4 --retry-delay 20 --retry-all-errors --max-time 90 "${SERVICE_URL%/}/api/health"
