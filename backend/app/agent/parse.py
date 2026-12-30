@@ -29,8 +29,10 @@ _ID_MARK = re.compile(
 )
 _BARE_ID = re.compile(rf"{_SPACE}*{_ID}", re.IGNORECASE)
 _UUID = re.compile(rf"[0-9a-f]{{8}}(?:{_HYPHEN}[0-9a-f]{{4}}){{3}}{_HYPHEN}[0-9a-f]{{12}}", re.IGNORECASE)
-# an id cut short with dots, as in "(c2d1006a-…)"
-_CUT_ID = re.compile(rf"{_SPACE}*\(\s*([0-9a-f]{{8}})(?:{_HYPHEN}[0-9a-f]{{4}})*{_HYPHEN}?(?:…|\.\.\.)\s*\)")
+# an id cut short with dots, as in "(c2d1006a-…)" or "(c2d1006a-4…)"; a zero-width space can follow the dots
+_CUT_ID = re.compile(
+    rf"{_SPACE}*\(\s*([0-9a-f]{{8}})(?:{_HYPHEN}[0-9a-f]{{4}})*(?:{_HYPHEN}[0-9a-f]{{0,3}})?(?:…|\.\.\.)[\s\u200b]*\)"
+)
 _BEFORE_PUNCTUATION = re.compile(rf"(?<=\S){_SPACE}+(?=[.,;:!?](?:\s|$))")
 # "CITATIONS:" after the last sentence instead of on its own line
 _SAME_LINE = re.compile(r"^(.*?\S)[ \t\u00a0\u202f]+([*_`\[(]*(?:CITATIONS|CITAZIONI)[*_`]*:.*)$")

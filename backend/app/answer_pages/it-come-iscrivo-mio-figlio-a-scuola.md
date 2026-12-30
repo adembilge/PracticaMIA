@@ -1,7 +1,7 @@
 ---
 question: Come iscrivo mio figlio a scuola?
 language: it
-checked: 2026-12-08
+checked:
 ---
 Per iscrivere il figlio alla scuola (prima classe della primaria o prima classe della secondaria di primo grado) è necessario utilizzare il servizio di **Iscrizioni on‑line** disponibile sul portale **Unica**.
 

@@ -1,7 +1,7 @@
 ---
 question: How does the pre-filled tax return work?
 language: en
-checked: 2026-12-08
+checked:
 ---
 The Agenzia delle Entrate makes a **pre‑filled (pre‑compilata) tax return** available through its online portal.  
 

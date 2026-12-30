@@ -1,7 +1,7 @@
 ---
 question: Come funziona la dichiarazione precompilata?
 language: it
-checked: 2026-12-08
+checked:
 ---
 La dichiarazione precompilata è un modello già parzialmente compilato dall’Agenzia delle Entrate con i dati in suo possesso (anagrafici, contatti, terreni, fabbricati, pagamenti già effettuati, contributi, ecc.).  
 Il contribuente accede al servizio tramite l’area web autenticata, visualizza le informazioni inserite automaticamente e ha il compito di **validarle, modificarle o integrarle** prima di inviare la dichiarazione.  
