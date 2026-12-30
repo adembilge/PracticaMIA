@@ -105,3 +105,8 @@
 {"question":"Quanto vale al massimo il bonus asilo nido?","language":"it","topic":"famiglia","host":"inps.it","expect":["3.600 euro"],"pages":["bonus-asilo-nido-e-forme-di-supporto"]}
 {"question":"How much is the maternity allowance for an employee?","language":"en","topic":"lavoro_previdenza","host":"inps.it","expect":["80% della retribuzione"],"pages":["indennit-per-congedo-di-maternit"]}
 {"question":"Devo dichiarare in Italia un conto corrente all'estero con poche migliaia di euro?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it","expect":["15.000 euro"],"pages":["portale/quadro-rw"]}
+{"question":"How do I change my family doctor online in Lombardy, and can I do it online the first time?","language":"en","topic":"sanita","host":"regione.lombardia.it","expect":["sportelli di scelta e revoca"],"pages":["cambio-medico"]}
+{"question":"Ho perso la tessera sanitaria in Lombardia, come ne chiedo una nuova?","language":"it","topic":"sanita","host":"regione.lombardia.it","expect":["nuova tessera"],"pages":["Tessera-Sanitaria-Carta"]}
+{"question":"Come chiedo il rimborso di imposte pagate due volte per errore?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it","expect":["Consegna documenti e istanze"],"pages":["rimborsi-fiscali2"]}
+{"question":"I filed the 730 without an employer. How is my tax refund paid?","language":"en","topic":"fisco","host":"agenziaentrate.gov.it","expect":["codice Iban"],"pages":["pagamenti-e-rimborsi"]}
+{"question":"Per quanto tempo è valido il certificato dei carichi pendenti?","language":"it","topic":"giustizia","host":"giustizia.it","expect":["validità 6 mesi"],"pages":["mg_3_3_3"]}
