@@ -1,7 +1,7 @@
 ---
 question: How do I enrol a child at school?
 language: en
-checked: 2026-12-08
+checked:
 ---
 To enrol a child in school you must use the national online service Unica during the enrolment window (13 January – 21 February 2026).  
 

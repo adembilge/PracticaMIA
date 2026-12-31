@@ -1,7 +1,7 @@
 ---
 question: How do I register a rental contract?
 language: en
-checked: 2026-12-08
+checked:
 ---
 To register a rental contract you must:
 

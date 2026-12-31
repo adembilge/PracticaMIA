@@ -15,7 +15,7 @@ python -m ingest.answers draft
 A draft does nothing until someone checks it against its passages and writes the date after
 `checked:` in its header. From the next deploy a checked answer is given in the chat without a
 model call or quota, and is published as a plain HTML page under `/answers`, listed in
-`sitemap.xml`. After each recrawl `python -m ingest.answers check` fails for every page whose
+`sitemap.xml`. After each recrawl `python -m ingest.answers check` fails for every checked page whose
 passages changed: check it again, or delete it and make a new draft.
 
 ## Response time and errors

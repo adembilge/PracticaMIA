@@ -1,7 +1,7 @@
 ---
 question: Come apro la partita IVA?
 language: it
-checked: 2026-12-08
+checked:
 ---
 Per aprire la partita IVA devi presentare la dichiarazione di inizio attività all’Agenzia delle Entrate.  
 
