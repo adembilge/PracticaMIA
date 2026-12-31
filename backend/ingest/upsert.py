@@ -12,6 +12,21 @@ Outcome = Literal["inserted", "unchanged", "skipped"]
 
 # Sites answer a blocked request with status 200 and a page of menus under one of these titles.
 BLOCKED_TITLES = {"accesso negato", "access denied"}
+# An error or maintenance page can be long enough to pass for content, and would replace the real one.
+_ERROR_TITLES = (
+    "pagina non trovata",
+    "page not found",
+    "errore 404",
+    "servizio non disponibile",
+    "service unavailable",
+    "sito in manutenzione",
+)
+
+
+def blocked_title(title: str) -> bool:
+    """True for the title of a refusal, an error or a maintenance page."""
+    plain = title.strip().casefold()
+    return plain in BLOCKED_TITLES or plain.startswith(_ERROR_TITLES)
 
 
 def text_hash(text: str) -> str:
@@ -34,7 +49,7 @@ def upsert_document(
     count_chunks: Callable[[], int] | None = None,
     fetched_at: str | None = None,
 ) -> Outcome:
-    if len(text.split()) < 200 or title.strip().casefold() in BLOCKED_TITLES:
+    if len(text.split()) < 200 or blocked_title(title):
         return "skipped"
 
     title = readable_title(title, source.name, url)
