@@ -46,6 +46,12 @@ _OFFICIAL_TERMS = tuple(
             r"(?:passaporto|cittadinanza) (?:di |d['’])origine\b",
             "rinunciare o conservare la cittadinanza di origine (doppia cittadinanza)",
         ),
+        # the record of what has been paid for someone is a statement ("estratto conto"); asked in
+        # everyday words, the pages on pensions and on paying contributions take its place
+        (
+            r"\b((?:controll|verific|consult|ved)\w*\b[^.?!\n]{0,60}?\bcontributi)\b",
+            r"\1 (estratto conto contributivo)",
+        ),
         # a move is a change of residence for the register; the traffic code and the tenancy law
         # also speak of moves and communications, and take the places of the register's pages
         (

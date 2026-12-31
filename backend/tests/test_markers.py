@@ -68,3 +68,5 @@ def test_an_id_cut_short_with_dots_is_removed():
     ids = ["c2d1006a-1111-2222-3333-444444444444"]
     assert clean_answer("One source (c2d1006a\u2011\u2026) says so.", ids) == "One source says so."
     assert clean_answer("Reference (deadbeef...) stays.", ids) == "Reference (deadbeef...) stays."
+    # as two published answers had it: part of the next group, then a zero-width space
+    assert clean_answer("Use SPID (c2d1006a\u2011a\u2026\u200b).", ids) == "Use SPID."

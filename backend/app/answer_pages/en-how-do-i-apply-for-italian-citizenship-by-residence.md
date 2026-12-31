@@ -1,7 +1,7 @@
 ---
 question: How do I apply for Italian citizenship by residence?
 language: en
-checked: 2026-12-08
+checked:
 ---
 To apply for Italian citizenship by residence you must first meet the statutory residency requirements (e.g., at least 2 years if a parent or grand‑parent was Italian, 3 years if you were born in Italy, 4 years for EU citizens, 5 years for stateless persons, 10 years for other foreigners) and demonstrate a B1 level of Italian (unless you are exempt under the integration‑agreement or long‑term‑resident rules).  
 

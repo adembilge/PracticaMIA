@@ -65,6 +65,8 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const focusedTitleIdRef = useRef<string | null>(null);
   const enteredRef = useRef(false);
+  // only the newest request for the list may fill it
+  const latestRef = useRef(0);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -110,8 +112,10 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
   );
 
   async function refresh() {
+    const ticket = ++latestRef.current;
     try {
       const rows = await listConversations();
+      if (ticket !== latestRef.current) return;
       setHistoryError(null);
       setConversations((prevConv) => {
         setTitles((prevTitles) =>
@@ -125,6 +129,7 @@ export function Sidebar({ hidden, showClose, onClose }: SidebarProps) {
         navigate("/");
         return;
       }
+      if (ticket !== latestRef.current) return;
       setHistoryError(errorMessage(err, t));
     }
   }

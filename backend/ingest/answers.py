@@ -1,7 +1,7 @@
 """Usage: python -m ingest.answers draft | check
 
 draft writes an unchecked answer for each pre-printed question that has none (it asks the model).
-check lists the pages whose passages are no longer in the index.
+check lists the checked pages whose passages are no longer in the index.
 """
 
 import json
@@ -12,7 +12,7 @@ import unicodedata
 from pathlib import Path
 
 from app.agent.graph import stream_grounded_answer
-from app.answers import PAGES_DIR, load_pages
+from app.answers import PAGES_DIR, checked_pages
 from ingest.upsert import text_hash
 
 _EXAMPLES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "examples.ts"
@@ -112,7 +112,8 @@ def main(argv: list[str]) -> int:
 
         return draft(build_turn_context())
     if argv == ["check"]:
-        stale = stale_pages(load_pages(), _indexed)
+        # an unchecked page is not served, so there is nothing to warn about
+        stale = stale_pages(checked_pages(), _indexed)
         print(f"Pages to review: {len(stale)}")
         for name in stale:
             print(f"- {name}")

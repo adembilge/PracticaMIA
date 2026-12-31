@@ -118,3 +118,12 @@ def test_a_list_introduced_anew_starts_at_one():
     html = to_html("**Documenti:**\n\n1. Passaporto\n2. Foto\n\n**Passaggi:**\n\n1. Compila")
 
     assert html.count('<ol start="1">') == 2
+
+
+def test_check_leaves_an_unchecked_page_alone(monkeypatch, capsys):
+    from ingest import answers as ingest_answers
+
+    monkeypatch.setattr(ingest_answers, "checked_pages", lambda: [])
+    monkeypatch.setattr(ingest_answers, "_indexed", lambda _hashes: set())
+    assert ingest_answers.main(["check"]) == 0
+    assert "Pages to review: 0" in capsys.readouterr().out
