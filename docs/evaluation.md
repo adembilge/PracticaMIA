@@ -23,3 +23,8 @@ on another day:
 ```bash
 python -m evals --judge --save judged.json --resume
 ```
+
+`--presets` keeps only the questions the app suggests, so their answers can be read on their own.
+Every one of them has to be a golden question. The monthly job runs this check when the repository
+has a `GROQ_API_KEY` secret (and `AI_GATEWAY_API_KEY`, to answer with the same model as the app);
+its result is in the job's summary.

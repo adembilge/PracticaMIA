@@ -15,6 +15,8 @@ on:
 
 permissions:
   contents: read
+  # to open an issue when a run fails
+  issues: write
 
 concurrency:
   group: weekly-ingest
@@ -73,6 +75,26 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
+      # Once a month, and only with a key to a model: the answers to the questions the app suggests.
+      - name: Check the answers to the pre-printed questions
+        if: ${{ !cancelled() && (github.event.schedule == '0 2 1 * *' || github.event_name == 'workflow_dispatch') }}
+        working-directory: backend
+        # a free allowance used up is not a fault of the recrawl
+        continue-on-error: true
+        run: |
+          if [ -z "${GROQ_API_KEY}" ]; then
+            echo "GROQ_API_KEY is not set; skipping the answer check."
+            exit 0
+          fi
+          python -m evals --judge --presets | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
       - name: Show the quality report
         if: always()
         working-directory: backend
@@ -93,3 +115,19 @@ jobs:
           body="$(curl --fail --silent --show-error --retry 8 --retry-delay 30 --retry-all-errors --max-time 120 "${SERVICE_URL%/}/api/health")"
           echo "$body"
           echo "$body" | grep -q '"db":"ok"'
+
+      # a failed scheduled run is otherwise easy to miss
+      - name: Open an issue about the failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="weekly-ingest failed"
+          open="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Failed again: $RUN"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "See the failed step: $RUN"
+          fi
+
