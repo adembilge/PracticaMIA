@@ -51,7 +51,10 @@ export function App() {
     return (
       <div className="boot" aria-busy="true">
         <MarcaDaBollo size={72} />
-        <span className="visually-hidden">Loading</span>
+        {/* the translations are not loaded yet, so this reads the saved choice itself */}
+        <span className="visually-hidden">
+          {localStorage.getItem("practica.lang") === "it" ? "Caricamento" : "Loading"}
+        </span>
       </div>
     );
   }

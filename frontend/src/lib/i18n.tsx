@@ -402,8 +402,8 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Sembra un codice fiscale.",
   },
   piiDocument: {
-    en: "This looks like a passport or permit number.",
-    it: "Sembra un numero di passaporto o di permesso.",
+    en: "This looks like an identity card, passport or permit number.",
+    it: "Sembra un numero di carta d'identità, di passaporto o di permesso.",
   },
   piiAdvice: {
     en: "The answer does not need it.",
