@@ -70,3 +70,10 @@ def test_an_id_cut_short_with_dots_is_removed():
     assert clean_answer("Reference (deadbeef...) stays.", ids) == "Reference (deadbeef...) stays."
     # as two published answers had it: part of the next group, then a zero-width space
     assert clean_answer("Use SPID (c2d1006a\u2011a\u2026\u200b).", ids) == "Use SPID."
+
+
+def test_an_id_mark_with_invisible_spaces_is_removed_whole():
+    chunk_id = "c2d1006a-1111-2222-3333-444455556666"
+    text = f"Entra con SPID (\u200bid:\u200b{chunk_id}\u200b)."
+
+    assert clean_answer(text, [chunk_id]) == "Entra con SPID."
