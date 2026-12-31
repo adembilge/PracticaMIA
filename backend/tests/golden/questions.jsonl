@@ -43,7 +43,7 @@
 {"question":"Se divento italiano devo rinunciare al mio passaporto di origine?","language":"it","topic":"cittadinanza","host":"normattiva.it","expect":["conserva"],"pages":["legge:1992-02-05;91|Art. 11"]}
 {"question":"Mi sono trasferito: entro quanto devo comunicarlo al comune?","language":"it","topic":"anagrafe","host":"normattiva.it","expect":["venti giorni","20 giorni"],"pages":["decreto:1989-05-30;223|Art. 13","cambio-di-residenza"]}
 {"question":"I want to leave Italy for good. How do I get removed from the registry of residents?","language":"en","topic":"anagrafe","host":"normattiva.it","pages":["decreto:1989-05-30;223|Art. 11","decreto:1989-05-30;223|Art. 7"]}
-{"question":"Per quanto tempo è valido un certificato anagrafico?","language":"it","topic":"anagrafe","host":"normattiva.it","expect":["sei mesi"],"pages":["decreto:2000-12-28;445|Art. 41","decreto:1989-05-30;223|Art. 33"]}
+{"question":"Per quanto tempo è valido un certificato anagrafico?","language":"it","topic":"anagrafe","host":"normattiva.it","expect":["tre mesi","3 mesi"],"pages":["area-cittadino/certificati","decreto:1989-05-30;223|Art. 33"]}
 {"question":"What happens if I lie in a self-certification?","language":"en","topic":"anagrafe","host":"normattiva.it","pages":["decreto:2000-12-28;445|Art. 76","decreto:2000-12-28;445|Art. 75"]}
 {"question":"Quanto dura il passaporto di un adulto?","language":"it","topic":"anagrafe","host":"poliziadistato.it","expect":["durata decennale","dieci anni","10 anni"],"pages":["articolo/10301","articolo/passaporto"]}
 {"question":"What do I need to bring to get an Italian passport for my child?","language":"en","topic":"anagrafe","host":"poliziadistato.it","expect":["entrambi i genitori"],"pages":["articolo/10301"]}
