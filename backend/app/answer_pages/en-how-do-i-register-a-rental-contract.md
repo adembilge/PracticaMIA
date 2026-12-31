@@ -5,20 +5,19 @@ checked:
 ---
 To register a rental contract you must:
 
-1. **Check that registration is required** – All residential leases are mandatory to register, regardless of rent amount, if the lease lasts more than 30 days in total during the year (or if it is a public deed or authenticated private writing). Short‑term rentals of ≤ 30 days per year are exempt.  
+1. **Determine whether registration is required** – All residential leases whose total duration exceeds 30 days in a year must be registered, regardless of the rent amount. (If the lease is ≤ 30 days in a year, registration is not required.)
 
-2. **Choose a filing method** –  
-   * **Online (RLI web)**: Authenticate on the Agenzia delle Entrate’s telematic services, fill out the *Modello RLI* and, if required, attach a copy of the contract in TIF, TFF or PDF/A format.  
-   * **Software**: Use the free “Contratti di locazione e affitto di immobili (RLI)” application.  
-   * **In‑person**: Book an appointment and submit the *Modello RLI* at any Agenzia delle Entrate office.  
-   * **Through an intermediary**: A qualified professional (e.g., a tax consultant, CAF, association) can file on your behalf.  
+2. **Prepare the contract** – The contract must include the clause confirming that the tenant has received the Energy Performance Certificate (APE) and, except for single‑unit rentals, the APE must be attached.
 
-3. **Pay the registration taxes** – At the moment of filing you must pay the registration tax and the stamp duty (the exact amounts are not specified in the provided chunks).  
+3. **Complete the “Modello RLI”** –  
+   * You can fill it online using the Agenzia delle Entrate’s telematic services (the “RLI web” application). This is mandatory for real‑estate agents and owners of ≥ 10 properties, optional for other taxpayers who are enabled for the service.  
+   * Alternatively, you can go to any Agenzia delle Entrate office (by appointment) and submit the paper form.  
+   * You may also delegate the filing to an authorized intermediary (professionals, associations, CAF, etc.).
 
-4. **Observe the deadline** – The registration must be completed within **30 days** from the signing date or from the contract’s start date if it is earlier.  
+4. **Attach the contract (if required)** – When using RLI web, attach a copy of the contract in TIF, TFF or PDF/A format, unless the lease meets all of the following: residential use, parties are private individuals not acting in a business capacity, ≤ 3 landlords and ≤ 3 tenants, only one dwelling and ≤ 3 ancillary units, all properties are cadastral‑registered, and the contract contains only the lease terms. If any “special cases” box is checked, attachment is always required.
 
-5. **Responsibility** – Both the tenant (conduttore) and the landlord (locatore) are jointly liable for the registration tax and any related fees.  
+5. **Pay the taxes** – At the moment of registration you must pay the registration tax and the stamp duty (imposta di registro e imposta di bollo). Both the landlord and the tenant are jointly liable for the full amount.
 
-6. **Document attachment exceptions** – You do not need to attach the contract if all of the following apply: residential lease, parties are private individuals not acting in a business capacity, no more than three landlords or tenants, a single dwelling with up to three ancillary units, all properties are cadastral‑registered, and the contract contains only lease terms.  
+6. **Submit within the deadline** – The registration must be completed within 30 days from the signing date or from the contract’s start date, if earlier.
 
-Follow one of the above filing options before the 30‑day deadline, pay the required taxes, and the lease will be officially registered.
+Following these steps will register your rental contract in compliance with the Agenzia delle Entrate’s rules.

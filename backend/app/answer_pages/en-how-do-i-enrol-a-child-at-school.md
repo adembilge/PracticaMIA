@@ -3,18 +3,17 @@ question: How do I enrol a child at school?
 language: en
 checked:
 ---
-To enrol a child in school you must use the national online service Unica during the enrolment window (13 January – 21 February 2026).  
+To enrol a child in a public school you can use the online service Unica.  
 
-1. **Log in** to Unica with one of the accepted digital identities – SPID, CIE, CNS or eIDAS (1d582ab0‑a…​).  
-2. **Start a new enrolment** for the child.  The service is available 24 hours a day from the opening date (1d582ab0‑a…​).  
-3. **Enter the school’s code** (the ten‑character “codice meccanografico”).  
-   * If you already know the code, type it directly.  
-   * Otherwise use the “Trova scuola” search tool on the same page to locate the school by name, province or filter (type of education, address, etc.) and click “Scegli scuola” to have the code filled automatically (89cf7b41‑8…​).  
-4. **Provide the required data** for the child and the school.  Mandatory fields must be completed; optional fields are requested by the school (89cf7b41‑8…​).  
-5. **Declare parental consent**: the parent who fills the form must tick the mandatory box confirming that the choice of school has been made together with the other parent (c4a0b09d‑f…​). This applies also to separated or divorced parents.  
-6. **Save the school data**, then review the whole application.  
-7. **Submit** the request by clicking “Inoltra”.  After submission the application is visible to the destination school (c4a0b09d‑f…​).  
+1. **Log in** to Unica with one of the accepted digital identities (SPID, CIE, CNS or eIDAS).  
+2. **Open the “Iscrizioni on line” section**. The service is open from 8:00 on 13 January 2026 to 20:00 on 21 February 2026, 24 hours a day, including weekends.  
+3. **Select the school**: use the “Trova scuola” tool to search for the school by name, address or filter (type of education, sector, etc.). The tool will insert the school’s ten‑character code (the first two characters indicate the province) into the “Codice scuola” field.  
+4. **Enter the child’s data**. All mandatory fields must be completed; optional fields are requested by the school. If the child does not yet have a tax code (e.g., newly arrived in Italy), a provisional code can be created and later replaced by the definitive one by the school.  
+5. **Save the school data** and confirm the choice. You can indicate up to three study paths for each selected school, assigning a priority (1 = first choice).  
+6. **Submit the application**. The school will review the request and, if required, verify any precedence criteria set by its council.  
 
-*If the child is already attending a class beyond the first year, no enrolment is required; the current school will handle the continuation automatically (c1ccae62‑5…​).  
-*For kindergarten (scuola dell’infanzia) enrolment cannot be done online; you must go to the school’s secretariat in person (c1ccae62‑5…​).  
-*If you lack internet access, you can ask the destination school (or the school the child currently attends) to submit the application on your behalf (1d582ab0‑a…​).
+**Special cases**  
+
+* If you do not have internet access or an email address, you can ask the school that will receive the enrolment (or the child’s current school) to submit the application on your behalf.  
+* Enrolment online is only available for children entering the first year of primary or secondary school. For kindergarten (scuola dell’infanzia) enrolment must be done directly at the school’s secretariat.  
+* Children already attending a class other than the first do not need a new online enrolment; the school will handle their continuation automatically.
