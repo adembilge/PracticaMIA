@@ -121,3 +121,41 @@
 {"question":"How do I register a birth?","language":"en","topic":"famiglia","host":"normattiva.it","expect":["dieci giorni","10 giorni"],"pages":["2000-11-03;396"]}
 {"question":"How do I apply for unemployment benefit?","language":"en","topic":"lavoro_previdenza","host":"inps.it","pages":["naspi"]}
 {"question":"Come iscrivo mio figlio a scuola?","language":"it","topic":"istruzione","host":"unica.istruzione.gov.it","expect":["2027"],"pages":["orientamento/iscrizioni"]}
+{"question":"How do I change my registered address?","language":"en","topic":"anagrafe","host":"anagrafenazionale.interno.it","pages":["cambio-di-residenza"]}
+{"question":"Come rinnovo il permesso di soggiorno?","language":"it","topic":"immigrazione","host":"normattiva.it","pages":["1998-07-25;286","1999-08-31;394","articolo/225"]}
+{"question":"Come cambio residenza?","language":"it","topic":"anagrafe","host":"anagrafenazionale.interno.it","pages":["cambio-di-residenza"]}
+{"question":"Come chiedo la cittadinanza per residenza?","language":"it","topic":"cittadinanza","host":"interno.gov.it","pages":["cittadinanza-invia-la-tua-domanda","per-residenza","residenza-sul-territorio","AliCittadinanza"]}
+{"question":"How does family reunification work?","language":"en","topic":"immigrazione","host":"normattiva.it","pages":["1998-07-25;286","1999-08-31;394"]}
+{"question":"Come funziona il ricongiungimento familiare?","language":"it","topic":"immigrazione","host":"normattiva.it","pages":["1998-07-25;286","1999-08-31;394"]}
+{"question":"How do I apply for citizenship by residence?","language":"en","topic":"cittadinanza","host":"interno.gov.it","pages":["cittadinanza-invia-la-tua-domanda","per-residenza","residenza-sul-territorio","AliCittadinanza"]}
+{"question":"How do I apply for citizenship by marriage?","language":"en","topic":"cittadinanza","host":"interno.gov.it","pages":["temi/temi/cittadinanza","matrimonio","cittadinanza-invia-la-tua-domanda"]}
+{"question":"Come chiedo la cittadinanza per matrimonio?","language":"it","topic":"cittadinanza","host":"interno.gov.it","pages":["temi/temi/cittadinanza","matrimonio","cittadinanza-invia-la-tua-domanda"]}
+{"question":"How do I get a residence certificate?","language":"en","topic":"anagrafe","host":"anagrafenazionale.interno.it","pages":["area-cittadino/certificati"]}
+{"question":"Come ottengo il certificato di residenza?","language":"it","topic":"anagrafe","host":"anagrafenazionale.interno.it","pages":["area-cittadino/certificati"]}
+{"question":"How do I request the electronic identity card?","language":"en","topic":"identita_digitale","host":"cartaidentita.interno.gov.it","pages":["cartaidentita.interno.gov.it"]}
+{"question":"Come attivo lo SPID?","language":"it","topic":"identita_digitale","host":"spid.gov.it","pages":["spid.gov.it"]}
+{"question":"Come richiedo la carta d'identità elettronica?","language":"it","topic":"identita_digitale","host":"cartaidentita.interno.gov.it","pages":["cartaidentita.interno.gov.it"]}
+{"question":"How do I check my pension contributions?","language":"en","topic":"lavoro_previdenza","host":"inps.it","pages":["estratto-conto-contributivo","posizione-contributiva"]}
+{"question":"Come chiedo la NASpI?","language":"it","topic":"lavoro_previdenza","host":"inps.it","pages":["naspi"]}
+{"question":"How do I get a codice fiscale?","language":"en","topic":"fisco","host":"agenziaentrate.gov.it","pages":["CodiceFiscale","codice-fiscale","VerificaCF"]}
+{"question":"How does the pre-filled tax return work?","language":"en","topic":"fisco","host":"agenziaentrate.gov.it","pages":["precompilata"]}
+{"question":"Come ottengo il codice fiscale?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it","pages":["CodiceFiscale","codice-fiscale","VerificaCF"]}
+{"question":"Come funziona la dichiarazione precompilata?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it","pages":["precompilata"]}
+{"question":"How do I register with the national health service?","language":"en","topic":"sanita","host":"salute.gov.it","pages":["assistenza-sanitaria","1999-08-31;394"]}
+{"question":"How do I choose a family doctor?","language":"en","topic":"sanita","host":"regione.lombardia.it","pages":["cambio-medico","assistenza-ai-cittadini"]}
+{"question":"Come mi iscrivo al Servizio sanitario nazionale?","language":"it","topic":"sanita","host":"salute.gov.it","pages":["assistenza-sanitaria","1999-08-31;394"]}
+{"question":"Come scelgo il medico di base?","language":"it","topic":"sanita","host":"regione.lombardia.it","pages":["cambio-medico","assistenza-ai-cittadini"]}
+{"question":"How do I request a criminal record certificate?","language":"en","topic":"giustizia","host":"giustizia.it","pages":["casellario"]}
+{"question":"How do I apply for legal aid?","language":"en","topic":"giustizia","host":"giustizia.it","pages":["patrocinio_a_spese_dello_stato"]}
+{"question":"Come richiedo il certificato penale?","language":"it","topic":"giustizia","host":"giustizia.it","pages":["casellario"]}
+{"question":"Come chiedo il patrocinio a spese dello Stato?","language":"it","topic":"giustizia","host":"giustizia.it","pages":["patrocinio_a_spese_dello_stato"]}
+{"question":"How do I apply for the child benefit?","language":"en","topic":"famiglia","host":"inps.it","pages":["assegno-unico"]}
+{"question":"Come chiedo l'assegno unico?","language":"it","topic":"famiglia","host":"inps.it","pages":["assegno-unico"]}
+{"question":"How do I register a business?","language":"en","topic":"impresa","host":"registroimprese.it","pages":["impresa-individuale","ciclo-di-vita","variazioni-e-chiusura"]}
+{"question":"Come registro un'impresa?","language":"it","topic":"impresa","host":"registroimprese.it","pages":["impresa-individuale","ciclo-di-vita","variazioni-e-chiusura"]}
+{"question":"How do I get a foreign degree recognised?","language":"en","topic":"istruzione","host":"cimea.it","pages":["riconoscimento"]}
+{"question":"How do I enrol a child at school?","language":"en","topic":"istruzione","host":"unica.istruzione.gov.it","pages":["orientamento/iscrizioni"]}
+{"question":"Come faccio riconoscere un titolo estero?","language":"it","topic":"istruzione","host":"cimea.it","pages":["riconoscimento"]}
+{"question":"Come converto la patente estera?","language":"it","topic":"mobilita","host":"mit.gov.it","pages":["conversione-patente-estera"]}
+{"question":"How do I register a rental contract?","language":"en","topic":"casa","host":"agenziaentrate.gov.it","pages":["registrazione-di-un-nuovo-contratto","contratto-di-locazione"]}
+{"question":"Come registro un contratto di affitto?","language":"it","topic":"casa","host":"agenziaentrate.gov.it","pages":["registrazione-di-un-nuovo-contratto","contratto-di-locazione"]}

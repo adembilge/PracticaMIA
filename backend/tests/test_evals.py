@@ -1,3 +1,4 @@
+from evals.__main__ import GOLDEN, _load_cases
 from evals.judge import build_messages, parse_verdict
 from evals.score import (
     on_page,
@@ -17,6 +18,7 @@ CASE = {
     "expect": ["60 giorni", "sessanta giorni"],
 }
 PROFILES = [{"topic": "immigrazione", "embedding": [1.0, 0.0]}]
+from ingest.answers import EXAMPLES, preset_questions
 
 
 class Embedder:
@@ -200,3 +202,12 @@ def test_an_unusable_verdict_is_an_error_not_a_failed_answer():
     except ValueError:
         return
     raise AssertionError("no error")
+
+
+def test_every_pre_printed_question_is_a_golden_question():
+    """What the app suggests to ask must be checked like any other question."""
+    golden = {case["question"] for case in _load_cases(GOLDEN)}
+    shown = preset_questions(EXAMPLES.read_text("utf-8"))
+
+    assert [question for _language, question in shown if question not in golden] == []
+

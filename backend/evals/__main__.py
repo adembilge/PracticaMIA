@@ -8,6 +8,7 @@ from pathlib import Path
 
 from app.api.messages import build_turn_context
 from evals.judge import JUDGE_MODEL, groq_judge
+from ingest.answers import EXAMPLES, preset_questions
 from evals.score import (
     passed,
     regressions,
@@ -73,6 +74,9 @@ def main(argv: list[str]) -> int:
     )
     parser.add_argument("--pause", type=float, default=30.0, help="seconds between model calls")
     parser.add_argument("--only", help="only the questions containing this text")
+    parser.add_argument(
+        "--presets", action="store_true", help="only the questions pre-printed in the app"
+    )
     parser.add_argument("--baseline", type=Path, help="fail if a question that passed now fails")
     parser.add_argument("--save", type=Path, help="write the results, to use as a baseline")
     args = parser.parse_args(argv)
@@ -90,6 +94,9 @@ def main(argv: list[str]) -> int:
     cases = _load_cases(GOLDEN)
     if args.answers:
         cases += _load_cases(UNANSWERABLE)
+    if args.presets:
+        shown = {question for _language, question in preset_questions(EXAMPLES.read_text("utf-8"))}
+        cases = [case for case in cases if case["question"] in shown]
     cases = [
         case
         for case in cases

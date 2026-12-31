@@ -15,7 +15,7 @@ from app.agent.graph import stream_grounded_answer
 from app.answers import PAGES_DIR, checked_pages
 from ingest.upsert import text_hash
 
-_EXAMPLES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "examples.ts"
+EXAMPLES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "examples.ts"
 _LIST = re.compile(r"\b(en|it): \[(.*?)\]", re.DOTALL)
 
 
@@ -52,7 +52,7 @@ def write_draft(directory: Path, language: str, question: str, answer: str, cita
 
 
 def draft(context: dict, directory: Path = PAGES_DIR, pause: float = 30.0) -> int:
-    questions = preset_questions(_EXAMPLES.read_text(encoding="utf-8"))
+    questions = preset_questions(EXAMPLES.read_text(encoding="utf-8"))
     failed = 0
     for language, question in questions:
         if (directory / f"{page_name(language, question)}.md").exists():
