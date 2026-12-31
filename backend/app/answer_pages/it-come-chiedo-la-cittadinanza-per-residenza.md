@@ -1,7 +1,7 @@
 ---
 question: Come chiedo la cittadinanza per residenza?
 language: it
-checked: 2026-12-08
+checked:
 ---
 Per richiedere la cittadinanza italiana per **residenza** è necessario:
 
