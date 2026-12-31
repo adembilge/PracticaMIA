@@ -533,3 +533,19 @@ def test_a_maintenance_reply_of_another_type_does_not_delete_the_page(status, re
     )
 
     assert _gone(result) is gone
+
+
+def test_a_refused_source_says_that_the_site_blocked_it(monkeypatch):
+    source = _source()
+    monkeypatch.setattr("ingest.__main__.load_sources", lambda _batch: [source])
+    store = MemoryIngestStore()
+    errors: list[str | None] = []
+    update = store.update_source
+    monkeypatch.setattr(
+        store,
+        "update_source",
+        lambda source_id, **fields: (errors.append(fields["error"]), update(source_id, **fields)),
+    )
+    body = b"<html><head><title>Accesso negato</title></head><body><p>" + b"parola " * 250 + b"</p></body></html>"
+    run_batch("a", _ok_fetch(body), CountingEmbedder(), store)
+    assert errors == ["blocked page"]

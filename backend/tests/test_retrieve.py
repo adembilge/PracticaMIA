@@ -194,6 +194,10 @@ def test_everyday_word_is_searched_by_the_official_term():
             "Mi sono trasferito: entro quanto devo comunicarlo?",
             "Mi sono trasferito (cambio di residenza, dichiarazione anagrafica): entro quanto devo comunicarlo?",
         ),
+        (
+            "Come funziona l'autocertificazione?",
+            "Come funziona l'autocertificazione (dichiarazione sostitutiva di certificazione)?",
+        ),
     ],
 )
 def test_everyday_phrases_are_searched_as_the_pages_word_them(asked, searched):
@@ -226,6 +230,11 @@ def test_passage_nearly_as_close_from_another_topic_gets_a_place():
 def test_passage_clearly_farther_from_another_topic_is_left_out():
     routed = _rows("fisco", 0.60, "a", "b", "c", "d")
     assert _search(routed, _rows("casa", 0.50, "x")) == ["a", "b", "c", "d"]
+
+
+def test_another_topic_needs_to_be_within_the_margin():
+    routed = _rows("fisco", 0.65, "a", "b", "c", "d")
+    assert _search(routed, _rows("casa", 0.572, "x")) == ["a", "b", "c", "d"]
 
 
 def test_routed_passage_found_again_is_not_counted_as_another_topic():

@@ -550,3 +550,58 @@ sources:
       - https://infoprecompilata.agenziaentrate.gov.it/portale/quadro-rw
     keywords:
       - quadro-rw
+
+  - id: lombardia-cambio-medico
+    topic: sanita
+    name: Regione Lombardia - Cambio medico
+    batch: b
+    max_pages: 1
+    portal_url: https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/cambio-medico
+    urls:
+      - https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/cambio-medico
+    keywords:
+      - cambio-medico
+
+  - id: lombardia-tessera-sanitaria
+    topic: sanita
+    name: Regione Lombardia - Tessera sanitaria CNS
+    batch: b
+    max_pages: 1
+    portal_url: https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/Tessera-Sanitaria-Carta-Nazionale-Servizi-ts-cns-come-funziona-come-usarla
+    urls:
+      - https://www.regione.lombardia.it/sanita/prenotazioni-e-tempi-d-attesa/Tessera-Sanitaria-Carta-Nazionale-Servizi-ts-cns-come-funziona-come-usarla
+    keywords:
+      - Tessera-Sanitaria-Carta
+
+  - id: agenzia-rimborsi
+    topic: fisco
+    name: Agenzia delle Entrate - Rimborsi fiscali
+    batch: b
+    max_pages: 1
+    portal_url: https://www.agenziaentrate.gov.it/portale/rimborsi-fiscali2
+    urls:
+      - https://www.agenziaentrate.gov.it/portale/rimborsi-fiscali2
+    keywords:
+      - rimborsi-fiscali
+
+  - id: agenzia-pagamenti-rimborsi
+    topic: fisco
+    name: Dichiarazione precompilata - Pagamenti e rimborsi
+    batch: b
+    max_pages: 1
+    portal_url: https://infoprecompilata.agenziaentrate.gov.it/portale/pagamenti-e-rimborsi
+    urls:
+      - https://infoprecompilata.agenziaentrate.gov.it/portale/pagamenti-e-rimborsi
+    keywords:
+      - pagamenti-e-rimborsi
+
+  - id: giustizia-carichi-pendenti
+    topic: giustizia
+    name: Ministero della Giustizia - Carichi pendenti
+    batch: c
+    max_pages: 1
+    portal_url: https://www.giustizia.it/giustizia/it/mg_3_3_3.page
+    urls:
+      - https://www.giustizia.it/giustizia/it/mg_3_3_3.page
+    keywords:
+      - mg_3_3_3

@@ -165,7 +165,7 @@ export async function createConversation(title: string): Promise<Conversation> {
 }
 
 export async function renameConversation(id: string, title: string): Promise<Conversation> {
-  const response = await fetch(`/api/conversations/${id}`, {
+  const response = await fetch(`/api/conversations/${encodeURIComponent(id)}`, {
     method: "PATCH",
     headers: { ...(await authHeader()), "Content-Type": "application/json" },
     body: JSON.stringify({ title }),
@@ -175,7 +175,7 @@ export async function renameConversation(id: string, title: string): Promise<Con
 }
 
 export async function pinConversation(id: string, pinned: boolean): Promise<Conversation> {
-  const response = await fetch(`/api/conversations/${id}`, {
+  const response = await fetch(`/api/conversations/${encodeURIComponent(id)}`, {
     method: "PATCH",
     headers: { ...(await authHeader()), "Content-Type": "application/json" },
     body: JSON.stringify({ pinned }),
@@ -185,7 +185,7 @@ export async function pinConversation(id: string, pinned: boolean): Promise<Conv
 }
 
 export async function deleteConversation(id: string): Promise<void> {
-  const response = await fetch(`/api/conversations/${id}`, {
+  const response = await fetch(`/api/conversations/${encodeURIComponent(id)}`, {
     method: "DELETE",
     headers: await authHeader(),
   });
@@ -194,7 +194,7 @@ export async function deleteConversation(id: string): Promise<void> {
 }
 
 export async function listMessages(conversationId: string): Promise<ChatMessage[]> {
-  const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+  const response = await fetch(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
     headers: await authHeader(),
   });
   if (!response.ok) await readError(response);
@@ -220,7 +220,7 @@ export async function streamMessage(
   const headers = await authHeader();
   let response: Response;
   try {
-    response = await fetch(`/api/conversations/${id}/messages`, {
+    response = await fetch(`/api/conversations/${encodeURIComponent(id)}/messages`, {
       method: "POST",
       headers: {
         ...headers,

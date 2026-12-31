@@ -46,6 +46,18 @@ export function Composer({
     if (!onNeedSignIn) pendingQuestion.clear();
   }, []);
 
+  // The box is disabled while an answer is written, which drops the focus. Give it back to a
+  // keyboard user; on a touch screen that would open the keyboard over the answer.
+  const wasDisabled = useRef(disabled);
+  useEffect(() => {
+    const reopened = wasDisabled.current && !disabled;
+    wasDisabled.current = disabled;
+    const lost = document.activeElement === document.body || document.activeElement === null;
+    if (reopened && lost && window.matchMedia("(pointer: fine)").matches) {
+      input.current?.focus({ preventScroll: true });
+    }
+  }, [disabled]);
+
   // a file can be dropped anywhere on the page; without this the browser would open it
   const drop = useRef<(file: File | undefined) => void>(() => {});
   drop.current = (file) => {

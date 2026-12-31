@@ -97,9 +97,13 @@ def test_load_sources_batch_b_official_catalog_returns_thirteen():
         "inps-lavoro-domestico",
         "agenzia-forfetario",
         "agenzia-quadro-rw",
+        "lombardia-cambio-medico",
+        "lombardia-tessera-sanitaria",
+        "agenzia-rimborsi",
+        "agenzia-pagamenti-rimborsi",
     }
     sources = load_sources("b")
-    assert len(sources) == 13
+    assert len(sources) == 17
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "b" for s in sources)
 
@@ -123,9 +127,10 @@ def test_load_sources_batch_c_official_catalog():
         "giustizia-matrimonio-misto",
         "inps-maternita",
         "inps-bonus-nido",
+        "giustizia-carichi-pendenti",
     }
     sources = load_sources("c")
-    assert len(sources) == 17
+    assert len(sources) == 18
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "c" for s in sources)
 
@@ -261,3 +266,10 @@ def test_news_and_ministry_menus_are_not_indexed():
     assert not excluded(
         f"{work}/temi-e-priorita/occupazione/focus-on/riconoscimento-delle-qualifiche/pagine/default"
     )
+
+
+def test_discover_follows_an_http_link_over_https():
+    html = '<a href="http://www.poliziadistato.it/foo/permesso">permesso</a>'
+    page_url = "https://www.poliziadistato.it/articolo/225"
+    found = discover(html, page_url, _discover_source(), set())
+    assert found == ["https://www.poliziadistato.it/foo/permesso"]

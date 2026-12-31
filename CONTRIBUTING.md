@@ -19,7 +19,7 @@ Follow [Getting started](README.md#getting-started) in the README.
 
    ```bash
    python -m pytest --rootdir=backend -m "not integration"
-   cd frontend && npm run build
+   cd frontend && npm test && npm run build
    ```
 
 4. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`,
