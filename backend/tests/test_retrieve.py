@@ -198,6 +198,11 @@ def test_everyday_word_is_searched_by_the_official_term():
             "Come funziona l'autocertificazione?",
             "Come funziona l'autocertificazione (dichiarazione sostitutiva di certificazione)?",
         ),
+        (
+            "Come controllo i miei contributi?",
+            "Come controllo i miei contributi (estratto conto contributivo)?",
+        ),
+        ("Entro quando verso i contributi?", "Entro quando verso i contributi?"),
     ],
 )
 def test_everyday_phrases_are_searched_as_the_pages_word_them(asked, searched):

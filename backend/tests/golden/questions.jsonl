@@ -110,3 +110,4 @@
 {"question":"Come chiedo il rimborso di imposte pagate due volte per errore?","language":"it","topic":"fisco","host":"agenziaentrate.gov.it","expect":["Consegna documenti e istanze"],"pages":["rimborsi-fiscali2"]}
 {"question":"I filed the 730 without an employer. How is my tax refund paid?","language":"en","topic":"fisco","host":"agenziaentrate.gov.it","expect":["codice Iban"],"pages":["pagamenti-e-rimborsi"]}
 {"question":"Per quanto tempo è valido il certificato dei carichi pendenti?","language":"it","topic":"giustizia","host":"giustizia.it","expect":["validità 6 mesi"],"pages":["mg_3_3_3"]}
+{"question":"Come controllo i miei contributi?","language":"it","topic":"lavoro_previdenza","host":"inps.it","expect":["estratto conto"],"pages":["estratto-conto-contributivo","posizione-contributiva"]}
