@@ -282,3 +282,25 @@ def test_cap_does_not_block_a_stored_page():
 
     assert outcome == "inserted"
 
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["Pagina non trovata - INPS", "Errore 404", "Servizio non disponibile", "Sito in manutenzione"],
+)
+def test_error_page_long_enough_to_pass_for_content_is_not_stored(title):
+    store = FakeStore()
+    outcome = upsert_document(
+        _source(), "https://www.inps.it/a", title, _long_text(), FakeEmbedder(), store
+    )
+    assert outcome == "skipped"
+    assert store.find_document("https://www.inps.it/a") is None
+
+
+def test_a_title_that_only_mentions_an_outage_is_stored():
+    store = FakeStore()
+    title = "Disoccupazione: cosa fare se il servizio non disponibile"
+    outcome = upsert_document(
+        _source(), "https://www.inps.it/a", title, _long_text(), FakeEmbedder(), store
+    )
+    assert outcome == "inserted"

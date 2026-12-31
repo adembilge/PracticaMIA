@@ -30,3 +30,11 @@ cd backend && python -m evals.latency ../server.log
 
 A GitHub Actions job recrawls the core sources every week (batch A: immigration, citizenship, civil
 registry, digital identity) and all sources on the 1st of each month, then runs the quality report.
+
+## Sites that refuse the job
+
+Some official sites answer a request from GitHub's servers with a refusal: the Police pages return
+an "Accesso negato" page and the immigration portal a 403. The crawler keeps the copy it has, and
+the sources page shows the source in error. The crawler does not try to get around a refusal. To
+refresh these pages, run the batch from a computer the site answers (`python -m ingest run --batch a`
+from the repository root), or copy the page by hand (see [`setup.md`](setup.md)).

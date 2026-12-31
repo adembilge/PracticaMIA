@@ -4,6 +4,10 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    # postgrest, which the supabase client uses, does not accept 0.29 (see pyproject.toml).
+    ignore:
+      - dependency-name: httpx
+        versions: [">=0.29"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

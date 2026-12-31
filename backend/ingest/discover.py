@@ -84,6 +84,9 @@ def discover(html: str, page_url: str, source: SourceSpec, seen: set[str]) -> li
     for href, text in parser.anchors:
         # A fragment points inside a page, so it must not make a second copy of it.
         absolute = urldefrag(urljoin(page_url, href)).url
+        # some official pages still link to themselves over http: a citation should not
+        if absolute.startswith("http://"):
+            absolute = "https://" + absolute.removeprefix("http://")
         if absolute in seen or absolute in included:
             continue
         if FORBIDDEN_URL_SUBSTRING in absolute or excluded(absolute):
