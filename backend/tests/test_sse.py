@@ -392,7 +392,7 @@ def test_refine_empty_second_retrieval_does_not_keep_first_draft(monkeypatch):
     assert events[-1][1]["answer"] == rows[1]["content"]
 
 
-def test_unsupported_language_skips_model_and_is_not_counted(monkeypatch):
+def test_untranslatable_question_is_turned_away_and_not_counted(monkeypatch):
     user_id = uuid4()
     client, store = _client(monkeypatch, user_id)
     conv = store.insert_conversation(str(user_id), "New chat")
@@ -402,7 +402,7 @@ def test_unsupported_language_skips_model_and_is_not_counted(monkeypatch):
 
     def complete(_messages):
         calls["n"] += 1
-        raise AssertionError("model called")
+        raise RuntimeError("no model")
 
     class RaisingEmbedder:
         def embed_query(self, _query: str):
@@ -427,7 +427,8 @@ def test_unsupported_language_skips_model_and_is_not_counted(monkeypatch):
     rows = store.list_messages(conv["id"])
     assert rows[1]["content"] == UNSUPPORTED_ANSWER
     assert rows[1]["citations"] == []
-    assert calls["n"] == 0
+    # the one call that tried to translate
+    assert calls["n"] == 1
     assert increments == []
 
 

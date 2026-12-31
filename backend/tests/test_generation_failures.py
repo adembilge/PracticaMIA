@@ -91,20 +91,46 @@ def test_no_passages_gives_the_portal_without_the_model():
     assert PORTAL in result["answer"] and sent == []
 
 
-def test_an_unsupported_language_skips_the_model(monkeypatch):
-    monkeypatch.setattr("app.rag.language._top_lang", lambda _text: ("tr", 0.99))
-    result, sent = _run("unused", question="Oturum iznimi nasıl yenilerim acaba?")
-    assert result["answer"].startswith("PracticaMIA answers in English and Italian.")
-    assert sent == []
+TURKISH = "Oturum iznimi nasıl yenilerim acaba?"
 
-def test_an_unsupported_language_is_told_in_the_language_of_the_interface(monkeypatch):
+
+def test_a_question_in_another_language_is_translated_for_the_search(monkeypatch):
     monkeypatch.setattr("app.rag.language._top_lang", lambda _text: ("tr", 0.99))
+    translated = "Come rinnovo il permesso di soggiorno?"
+    queries, sent = [], []
+    replies = [translated, "Risposta.\nCITATIONS: chunk-1"]
+
+    def rpc(_embedding, text, *_args):
+        queries.append(text)
+        return [_chunk()]
+
+    def complete(messages):
+        sent.append(messages)
+        return replies.pop(0)
+
+    events = list(stream_grounded_answer(TURKISH, [], Embedder(), complete, PROFILES, rpc))
+
+    # each search asks the routed subject and then every subject
+    assert list(dict.fromkeys(queries)) == [translated, TURKISH]
+    # answered in the language of the interface, to the question as the person wrote it
+    assert "Write in English." in sent[1][0]["content"]
+    assert TURKISH in sent[1][1]["content"]
+    assert events[-1][1]["answer"] == "Risposta."
+    assert "free" not in events[-1][1]
+
+
+def test_a_question_that_cannot_be_translated_is_turned_away(monkeypatch):
+    monkeypatch.setattr("app.rag.language._top_lang", lambda _text: ("tr", 0.99))
+
+    def complete(_messages):
+        raise RuntimeError("no model")
+
     events = list(
-        stream_grounded_answer(
-            "Oturum iznimi nasıl yenilerim acaba?", [], None, None, [], None, ui_language="it"
-        )
+        stream_grounded_answer(TURKISH, [], None, complete, [], None, ui_language="it")
     )
     assert events[-1][1]["answer"].startswith("PracticaMIA risponde in inglese e in italiano.")
+    assert events[-1][1]["free"] is True
+
 
 @pytest.mark.parametrize(
     "reply",

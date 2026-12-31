@@ -183,7 +183,8 @@ vulnerability. [MIT license](LICENSE).
 
 ## Limits
 
-English and Italian only. About 40 questions a day for everyone, 15 per person, because it runs on free
+Answers are in English or Italian; a question in another language is translated for the search (a very
+short one may not be recognised as such). About 40 questions a day for everyone, 15 per person, because it runs on free
 tiers. The pages are as they were when last crawled: each answer shows the day, and an official site may
 have changed since. It has not yet been tried by the people it is for.
 
