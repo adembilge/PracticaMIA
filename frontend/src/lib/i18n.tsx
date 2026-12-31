@@ -113,8 +113,8 @@ const copy: Record<string, { en: string; it: string }> = {
     it: "Burocrazia italiana, con la pagina ufficiale accanto.",
   },
   heroLead: {
-    en: "Ask in English or Italian. Each source behind an answer comes with its link.",
-    it: "Chiedi in italiano o in inglese. Ogni fonte di una risposta ha il suo link.",
+    en: "Ask in your language; answers are in English or Italian. Each source behind an answer comes with its link.",
+    it: "Chiedi nella tua lingua; le risposte sono in italiano o in inglese. Ogni fonte di una risposta ha il suo link.",
   },
   topicIndexTitle: { en: "Subject index", it: "Indice delle materie" },
   noticeLabel: { en: "Please note", it: "Avvertenza" },

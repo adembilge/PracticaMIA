@@ -10,10 +10,12 @@ from app.agent.notes import CUT_SHORT, EXPIRED_TOO_LONG, PARTLY_READ
 from app.agent.parse import parse_generation, validate_citations
 from app.agent.prompt import build_prompt
 from app.agent.split import is_long, parse_parts, split_messages
+from app.agent.translate import parse_translation, translation_messages
 from app.config import get_settings
 from app.documents import CUT_MARK
 from app.rag.language import detect_language, requested_language
 from app.rag.retrieve import (
+    PASSAGES,
     expiry_rule_passage,
     mentions_expired_permit,
     portal_reply,
@@ -23,7 +25,8 @@ from app.rag.retrieve import (
 
 logger = logging.getLogger(__name__)
 
-# in the language of the interface: the question itself is in neither
+# Given when a question in another language cannot be translated; in the language of the
+# interface, since the question is in neither
 _UNSUPPORTED_ANSWER = {
     "en": (
         "PracticaMIA answers in English and Italian. "
@@ -142,6 +145,17 @@ def _within_budget(
     return history, document
 
 
+def _translation(text: str, complete: Callable) -> str:
+    """The text in Italian, or "" when the model cannot give it."""
+    try:
+        reply = "".join(iter_model_chunks(translation_messages(text), complete, {}))
+    except Exception as error:
+        # the message is left out: a provider error can quote the question
+        logger.warning("translation failed (%s)", type(error).__name__)
+        return ""
+    return parse_translation(reply)
+
+
 def _groq_model():
     """The configured model, with a second one for when its rate limit is reached."""
     from groq import APIStatusError
@@ -250,14 +264,21 @@ def stream_grounded_answer(
     detected, unsupported_language = detect_language(asked, ui_language)
     requested = requested_language(question)
     language = requested or detected
-    if unsupported_language and not requested:
-        reply = _UNSUPPORTED_ANSWER["it" if ui_language == "it" else "en"]
-        yield ("token", reply)
-        # nothing was asked of any service, so the question is not counted
-        yield ("result", {"answer": reply, "citations": [], "free": True})
-        return
-
     searched = f"{asked}\n{details}" if details else asked
+    # the question as written, when it had to be translated
+    original = ""
+    if unsupported_language:
+        interface = "it" if ui_language == "it" else "en"
+        language = requested or interface
+        translated = _translation(searched, complete)
+        if not translated:
+            reply = _UNSUPPORTED_ANSWER[interface]
+            yield ("token", reply)
+            # no answer was written, so the question is not counted
+            yield ("result", {"answer": reply, "citations": [], "free": True})
+            return
+        original, asked, searched, details = searched, translated, translated, ""
+
     expired = mentions_expired_permit(searched)
     topic = route_topic(embedder.embed_query(searched), profiles)
     context = document[:_SEARCH_CONTEXT_CHARS]
@@ -277,10 +298,22 @@ def stream_grounded_answer(
         split = bool(parts) and not refined_query
         # an earlier part of a page needs a place of its own and goes first: with a document or a
         # split question the places are few, and it would take them from the best passages
-        whole = not document and not split
+        whole = not document and not split and not original
         chunks = retrieve_chunks(
             query, topic, embedder, rpc, extra, expired=expired, previous_parts=whole
         )
+        # Each search finds pages the other misses: the translation can lose what was asked, and
+        # the words as written are compared with Italian pages only roughly.
+        if original and not document and not refined_query:
+            as_written = retrieve_chunks(
+                original,
+                route_topic(embedder.embed_query(original), profiles),
+                embedder,
+                rpc,
+                expired=expired,
+                previous_parts=False,
+            )
+            chunks = _interleave(chunks, as_written, PASSAGES)
         if split:
             found = [chunks]
             for part in parts:
