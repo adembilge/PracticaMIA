@@ -52,6 +52,8 @@ _OFFICIAL_TERMS = tuple(
             r"\b((?:controll|verific|consult|ved)\w*\b[^.?!\n]{0,60}?\bcontributi)\b",
             r"\1 (estratto conto contributivo)",
         ),
+        # the benefit goes by another name on the pages, and "unemployment" alone finds little
+        (r"\b(unemployment benefit)\b", r"\1 (NASpI, indennità di disoccupazione)"),
         # a move is a change of residence for the register; the traffic code and the tenancy law
         # also speak of moves and communications, and take the places of the register's pages
         (
@@ -282,7 +284,7 @@ def retrieve_chunks(
         return None
 
     routed = _distinct(search(topic_filter, required=True))
-    chosen = _one_part_per_page(list(routed.values()))[:PASSAGES]
+    chosen = _with_spare_parts(_one_part_per_page(list(routed.values())), list(routed.values()))
     if topic_filter:
         chosen = _with_other_topics(chosen, routed, topic, search)
     if expired:
@@ -290,6 +292,16 @@ def retrieve_chunks(
     # last, so that no other addition cuts the two parts apart
     previous = getattr(rpc, "previous_part", None) if previous_parts else None
     return _with_previous_part(chosen, list(routed.values()), previous)
+
+
+def _with_spare_parts(chosen: list[dict], pool: list[dict]) -> list[dict]:
+    """Fills the places that too few pages leave empty with further parts of those pages.
+
+    A long guide is one page: with a single part of it, the fact asked for is often left out.
+    """
+    taken = {row.get("id") for row in chosen}
+    spare = [row for row in pool if row.get("id") not in taken]
+    return [*chosen[:PASSAGES], *spare[: max(0, PASSAGES - len(chosen))]]
 
 
 def _with_other_topics(chosen: list[dict], routed: dict, topic: str, search) -> list[dict]:

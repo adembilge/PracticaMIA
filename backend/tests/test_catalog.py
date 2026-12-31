@@ -72,9 +72,11 @@ def test_http_portal_url_raises_value_error():
         )
 
 
-def test_load_sources_batch_a_official_catalog_returns_thirteen():
+def test_load_sources_batch_a_official_catalog():
     sources = load_sources("a")
-    assert len(sources) == 13
+    assert len(sources) == 14
+    # weekly, so that a new enrolment window is not a month late
+    assert "unica-iscrizioni" in {s.id for s in sources}
     normattiva = [s for s in sources if s.id.startswith("normattiva-")]
     assert len(normattiva) == 5
     # The 1954 anagrafe law page holds under 200 words, so it never indexes.
@@ -82,7 +84,7 @@ def test_load_sources_batch_a_official_catalog_returns_thirteen():
     assert all(s.portal_url == "https://www.normattiva.it/" for s in normattiva)
 
 
-def test_load_sources_batch_b_official_catalog_returns_thirteen():
+def test_load_sources_batch_b_official_catalog():
     expected_ids = {
         "agenzia-entrate",
         "inps",
@@ -101,9 +103,11 @@ def test_load_sources_batch_b_official_catalog_returns_thirteen():
         "lombardia-tessera-sanitaria",
         "agenzia-rimborsi",
         "agenzia-pagamenti-rimborsi",
+        "agenzia-prima-casa",
+        "agenzia-partita-iva",
     }
     sources = load_sources("b")
-    assert len(sources) == 17
+    assert len(sources) == 19
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "b" for s in sources)
 
@@ -119,7 +123,6 @@ def test_load_sources_batch_c_official_catalog():
         "locazione",
         "mit-patente",
         "universitaly",
-        "unica-iscrizioni",
         "inps-isee",
         "normattiva-locazioni-abitative",
         "normattiva-locazioni-urbane",
@@ -128,9 +131,11 @@ def test_load_sources_batch_c_official_catalog():
         "inps-maternita",
         "inps-bonus-nido",
         "giustizia-carichi-pendenti",
+        "mit-rinnovo-patente",
+        "normattiva-stato-civile",
     }
     sources = load_sources("c")
-    assert len(sources) == 18
+    assert len(sources) == 19
     assert {s.id for s in sources} == expected_ids
     assert all(s.batch == "c" for s in sources)
 

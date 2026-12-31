@@ -111,3 +111,13 @@
 {"question":"I filed the 730 without an employer. How is my tax refund paid?","language":"en","topic":"fisco","host":"agenziaentrate.gov.it","expect":["codice Iban"],"pages":["pagamenti-e-rimborsi"]}
 {"question":"Per quanto tempo è valido il certificato dei carichi pendenti?","language":"it","topic":"giustizia","host":"giustizia.it","expect":["validità 6 mesi"],"pages":["mg_3_3_3"]}
 {"question":"Come controllo i miei contributi?","language":"it","topic":"lavoro_previdenza","host":"inps.it","expect":["estratto conto"],"pages":["estratto-conto-contributivo","posizione-contributiva"]}
+{"question":"Quali sono le agevolazioni prima casa?","language":"it","topic":"casa","host":"agenziaentrate.gov.it","expect":["2%"],"pages":["prima-casa","guida_acquisto_casa"]}
+{"question":"What are the first home tax benefits?","language":"en","topic":"casa","host":"agenziaentrate.gov.it","expect":["2%"],"pages":["prima-casa","guida_acquisto_casa"]}
+{"question":"How do I open a VAT number?","language":"en","topic":"impresa","host":"agenziaentrate.gov.it","pages":["apertura_partita_iva"]}
+{"question":"Come apro la partita IVA?","language":"it","topic":"impresa","host":"agenziaentrate.gov.it","pages":["apertura_partita_iva","impresa-individuale","35_35ter"]}
+{"question":"Come rinnovo la patente?","language":"it","topic":"mobilita","host":"mit.gov.it","pages":["rinnovo-patente"]}
+{"question":"How do I renew a driving licence?","language":"en","topic":"mobilita","host":"mit.gov.it","pages":["rinnovo-patente"]}
+{"question":"Come registro una nascita?","language":"it","topic":"famiglia","host":"normattiva.it","expect":["dieci giorni","10 giorni"],"pages":["2000-11-03;396"]}
+{"question":"How do I register a birth?","language":"en","topic":"famiglia","host":"normattiva.it","expect":["dieci giorni","10 giorni"],"pages":["2000-11-03;396"]}
+{"question":"How do I apply for unemployment benefit?","language":"en","topic":"lavoro_previdenza","host":"inps.it","pages":["naspi"]}
+{"question":"Come iscrivo mio figlio a scuola?","language":"it","topic":"istruzione","host":"unica.istruzione.gov.it","expect":["2027"],"pages":["orientamento/iscrizioni"]}

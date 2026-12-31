@@ -433,7 +433,8 @@ sources:
   - id: unica-iscrizioni
     topic: istruzione
     name: Unica iscrizioni scolastiche
-    batch: c
+    # weekly: each January the page changes to the new window, which closes five weeks later
+    batch: a
     max_pages: 10
     portal_url: https://unica.istruzione.gov.it/it/orientamento/iscrizioni
     urls:
@@ -605,3 +606,49 @@ sources:
       - https://www.giustizia.it/giustizia/it/mg_3_3_3.page
     keywords:
       - mg_3_3_3
+
+  - id: agenzia-prima-casa
+    topic: casa
+    name: Agenzia delle Entrate - Agevolazioni prima casa
+    batch: b
+    max_pages: 2
+    portal_url: https://www.agenziaentrate.gov.it/portale/schede/agevolazioni/scheda-acquisto-prima-casa/acquisto-prima-casa-a-chi-interessa-cittadini
+    urls:
+      - https://www.agenziaentrate.gov.it/portale/schede/agevolazioni/scheda-acquisto-prima-casa/acquisto-prima-casa-a-chi-interessa-cittadini
+      - https://www.agenziaentrate.gov.it/portale/documents/d/guest/guida_acquisto_casa_le_imposte_e_le_agevolazioni
+    keywords:
+      - prima-casa
+
+  - id: agenzia-partita-iva
+    topic: impresa
+    name: Agenzia delle Entrate - Apertura della partita IVA
+    batch: b
+    max_pages: 1
+    portal_url: https://www.agenziaentrate.gov.it/portale/documents/d/guest/apertura_partita_iva_persone_fisiche
+    urls:
+      - https://www.agenziaentrate.gov.it/portale/documents/d/guest/apertura_partita_iva_persone_fisiche
+    keywords:
+      - partita_iva
+
+  - id: mit-rinnovo-patente
+    topic: mobilita
+    name: MIT - Rinnovo patente
+    batch: c
+    max_pages: 1
+    portal_url: https://www.mit.gov.it/rinnovo-patente
+    urls:
+      - https://www.mit.gov.it/rinnovo-patente
+    keywords:
+      - rinnovo-patente
+
+  - id: normattiva-stato-civile
+    topic: famiglia
+    name: DPR 396/2000 - Dichiarazione di nascita
+    batch: c
+    max_pages: 1
+    articles: ["Art. 30"]
+    portal_url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:2000-11-03;396
+    urls:
+      - https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:2000-11-03;396
+    keywords:
+      - nascita

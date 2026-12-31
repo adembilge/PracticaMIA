@@ -203,6 +203,10 @@ def test_everyday_word_is_searched_by_the_official_term():
             "Come controllo i miei contributi (estratto conto contributivo)?",
         ),
         ("Entro quando verso i contributi?", "Entro quando verso i contributi?"),
+        (
+            "How do I apply for unemployment benefit?",
+            "How do I apply for unemployment benefit (NASpI, indennità di disoccupazione)?",
+        ),
     ],
 )
 def test_everyday_phrases_are_searched_as_the_pages_word_them(asked, searched):
@@ -328,7 +332,8 @@ def test_a_page_that_matched_once_stays_one_passage():
 )
 def test_without_a_part_before_the_passages_stay(previous):
     rows = _parts(("a", "u/1"), ("a2", "u/1"), ("b", "u/2"))
-    assert _with_previous(rows, previous) == ["a", "b"]
+    # the other part of the page only fills a place left empty
+    assert _with_previous(rows, previous) == ["a", "b", "a2"]
 
 
 @pytest.mark.parametrize(("document", "parts"), [("", []), ("A letter.", []), ("", ["one", "two"])])
@@ -363,3 +368,13 @@ def test_one_page_has_one_place_among_the_other_topics():
         row.update(url="https://example.it/law", heading="Art. 15")
 
     assert _search(_rows("anagrafe", 0.7, "a", "b", "c", "d"), others) == ["a", "x", "b", "c"]
+
+
+def test_places_left_by_too_few_pages_take_further_parts_of_them():
+    rows = [
+        {"id": i, "content": i, "url": url, "heading": "", "cosine_similarity": 0.8}
+        for i, url in (("a1", "a"), ("a2", "a"), ("b1", "b"), ("a3", "a"), ("a4", "a"))
+    ]
+    result = retrieve_chunks("q", "genel", FakeEmbedder(), lambda *_args: rows)
+    assert [row["id"] for row in result] == ["a1", "b1", "a2", "a3"]
+
