@@ -266,3 +266,10 @@ def test_news_and_ministry_menus_are_not_indexed():
     assert not excluded(
         f"{work}/temi-e-priorita/occupazione/focus-on/riconoscimento-delle-qualifiche/pagine/default"
     )
+
+
+def test_discover_follows_an_http_link_over_https():
+    html = '<a href="http://www.poliziadistato.it/foo/permesso">permesso</a>'
+    page_url = "https://www.poliziadistato.it/articolo/225"
+    found = discover(html, page_url, _discover_source(), set())
+    assert found == ["https://www.poliziadistato.it/foo/permesso"]

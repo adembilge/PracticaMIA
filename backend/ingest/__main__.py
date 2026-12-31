@@ -26,7 +26,7 @@ from ingest.fetch import (
 from ingest.manual import ManualPageError, load_pages, manual_source_ids, run_manual
 from ingest.models import SourceSpec
 from ingest.normattiva import is_act_url, read_act
-from ingest.upsert import BLOCKED_TITLES, finish_source, text_hash, upsert_document
+from ingest.upsert import blocked_title, finish_source, text_hash, upsert_document
 
 
 class SupabaseIngestStore:
@@ -293,8 +293,10 @@ def run_batch(
                         outcomes.append("skipped")
                         continue
 
-                    if (title or "").strip().casefold() in BLOCKED_TITLES:
+                    if blocked_title(title or ""):
                         complete = False
+                        # without a reason of its own, the sources page would only say "skipped"
+                        errors.append("blocked page")
 
                     if not text.strip():
                         errors.append("no text")
