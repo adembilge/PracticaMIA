@@ -3,32 +3,23 @@ question: Come chiedo la cittadinanza per residenza?
 language: it
 checked:
 ---
-Per richiedere la cittadinanza italiana per **residenza** è necessario:
+Per richiedere la cittadinanza italiana per residenza è necessario:
 
-1. **Accedere al portale telematico**  
-   - Collegarsi a  e autenticarsi con SPID o CIE (per i residenti in Italia) oppure, per i residenti all’estero, con SPID, CIE o le credenziali ottenute con la registrazione sul portale.
+1. **Accedere al portale dedicato**  
+   - Se sei residente in Italia, entra con **SPID** o **CIE**; se risiedi all’estero, puoi registrarti sul portale e poi accedere con SPID, CIE o le credenziali ottenute dopo la registrazione (id:).
 
-2. **Compilare il modello di domanda**  
-   - Inserire tutti i dati richiesti e allegare, nei campi informatici, i seguenti documenti:
-     * documento di riconoscimento;
-     * atto di nascita e certificato penale rilasciati dalle autorità del Paese di origine;
-     * certificazione della conoscenza della lingua italiana (almeno livello B1 del QCER);
-     * ricevuta del pagamento del contributo di **€ 250,00**;
-     * estremi della marca da bollo telematica (solo per le domande presentate in Italia).
+2. **Compilare il modello telematico di domanda**  
+   - Dopo l’accesso, seleziona la sezione *Cittadinanza → la mia domanda di cittadinanza* e scegli il modulo appropriato in base ai requisiti posseduti (id:).
 
-3. **Invio della domanda**  
-   - Una volta completata, la pratica viene trasmessa elettronicamente alla **Prefettura** (se il richiedente risiede in Italia) o al **Consolato** (se risiede all’estero) per l’avvio dell’istruttoria.
+3. **Allegare i documenti richiesti**  
+   - **Documento di riconoscimento**;  
+   - **Atto di nascita e certificato penale** rilasciati dalle autorità del Paese di origine;  
+   - **Certificazione di conoscenza della lingua italiana** (livello minimo B1 del QCER);  
+   - **Ricevuta del pagamento del contributo di € 250,00**;  
+   - **Estremi della marca da bollo telematica** (solo per le domande presentate in Italia) (id:).
 
-4. **Requisiti di residenza** (variano a seconda della situazione del richiedente):
-   - **10 anni** di residenza legale (caso generale);
-   - **4 anni** se si è cittadino di uno Stato membro UE;
-   - **5 anni** se si è apolide o discendente di cittadino italiano (padre/madre o ascendenti di secondo grado);
-   - **3 anni** se si è nato sul territorio italiano;
-   - **2 anni** se si ha un ascendente di secondo grado cittadino italiano;
-   - **5 anni** dopo adozione da parte di cittadino italiano;
-   - **5 anni** di servizio alle dipendenze dello Stato (anche all’estero).
+4. **Inviare la domanda**  
+   - Una volta completata, la domanda viene trasmessa **informaticamente** alla **Prefettura** (per i residenti in Italia) o al **Consolato** (per i residenti all’estero) per l’avvio dell’istruttoria (id:).
 
-5. **Tempi di definizione**  
-   - Per le domande presentate a partire dal 20 dicembre 2020, il procedimento deve concludersi entro **ventiquattro mesi**, prorogabili fino a **trentasei mesi**; per le domande presentate prima di tale data, il termine è di **quarantotto mesi**.
-
-Una volta inviata la domanda, è possibile verificare lo stato della pratica accedendo al portale e consultando la sezione “Comunicazioni / stato pratica”.
+5. **Verificare lo stato della pratica** (facoltativo)  
+   - Puoi consultare lo stato della tua domanda tramite la sezione *Cittadinanza → Comunicazioni / stato pratica* sullo stesso portale (id:).

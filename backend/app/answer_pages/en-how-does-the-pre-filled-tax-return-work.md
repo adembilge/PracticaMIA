@@ -3,22 +3,23 @@ question: How does the pre-filled tax return work?
 language: en
 checked:
 ---
-The Agenzia delle Entrate makes a **pre‑filled (pre‑compilata) tax return** available through its online portal.  
+The Agenzia delle Entrate makes a **pre‑filled tax return (dichiarazione precompilata)** available in the taxpayer’s personal area on the agency’s website.  
+The pre‑filled return already contains many data that the agency has on file – for example health, university, funeral, insurance, pension contributions, and the amounts of any renovation or energy‑efficiency bonuses that have been reported by third parties.  
 
-* **What is pre‑filled:** the agency already inserts many of the taxpayer’s data – personal details, contacts, land and building information, and any payments already made through a previous electronic succession declaration – into the appropriate sections of the model. The taxpayer’s only task is to verify the information and, if necessary, correct or add data.  
+**How it works**
 
-* **How it is accessed:**  
-  * For the 730 model the pre‑filled declaration can be viewed from 30 April; for the Redditi PF model it becomes available from 20 May.  
-  * Between 14 May and 30 September the taxpayer may accept the pre‑filled version, modify it, or add information, and then submit it directly via the Agenzia’s web application.  
+1. **Access** – Log in to the Agenzia delle Entrate’s “area riservata” with the required credentials (e.g., SPID, CIE or CNS). The pre‑filled 730 or Redditi Persone Fisiche model is then displayed.
 
-* **Advantages:**  
-  * Faster completion because most data are already loaded.  
-  * Automatic calculation of the tax due – for example, the succession tax for deaths occurring from 1 January 2025 onward is computed automatically, showing the amount each heir must pay.  
-  * Automatic calculation of mortgage, cadastral, stamp and related service taxes when real estate is part of the estate.  
-  * The system flags errors caused by incorrect entries or non‑conforming documents, reducing the risk of later rejections.  
-  * After submission the taxpayer can obtain an electronic “Attestazione di avvenuta presentazione” (proof of filing), useful for unlocking bank accounts, and can view or print the electronic receipts directly in the web application.  
+2. **Review** – The taxpayer can view the automatically inserted information, and can either:
+   * **Accept it unchanged** – If no modifications are made, the taxpayer does **not** have to keep the supporting receipts for the deductible or credit items that were pre‑filled.
+   * **Modify or add data** – If any of the pre‑filled items are changed, the taxpayer must provide the documents that justify those changes.
 
-* **Submission deadlines:**  
-  * The last day to file the pre‑filled Redditi or a corrective Redditi form is 2 November; the final day for a corrective 730 type 2 is 10 November.  
+3. **Edit/Integrate** – The service allows the user to modify, integrate or complete the declaration through a guided, simplified compilation mode that uses plain language instead of the technical rows and columns of the paper form.
 
-In summary, the pre‑filled tax return is an online service that loads the taxpayer’s known information, automatically calculates the tax due, lets the user validate or edit the data, and enables electronic submission and receipt within the specified calendar windows.
+4. **Send** – After the review and any edits, the declaration is transmitted electronically to the Agenzia delle Entrate. A protocol number is generated and remains viewable and downloadable in the authenticated area.
+
+5. **Cost** – The whole pre‑filled service is **free** of charge.
+
+6. **Deadlines** – The pre‑filled 730 must be sent **by 30 September**, and the pre‑filled Redditi Persone Fisiche must be sent **by 2 November** of the relevant tax year.
+
+In summary, the pre‑filled tax return lets taxpayers start from a draft already populated with data the tax authority holds, review or adjust it as needed, and submit it electronically without paying a fee, observing the standard filing deadlines.

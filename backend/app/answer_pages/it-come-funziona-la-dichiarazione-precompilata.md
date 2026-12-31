@@ -3,17 +3,23 @@ question: Come funziona la dichiarazione precompilata?
 language: it
 checked:
 ---
-La dichiarazione precompilata è un modello già parzialmente compilato dall’Agenzia delle Entrate con i dati in suo possesso (anagrafici, contatti, terreni, fabbricati, pagamenti già effettuati, contributi, ecc.).  
-Il contribuente accede al servizio tramite l’area web autenticata, visualizza le informazioni inserite automaticamente e ha il compito di **validarle, modificarle o integrarle** prima di inviare la dichiarazione.  
+La dichiarazione precompilata è un modello di 730 o di Redditi persone fisiche che l’Agenzia delle Entrate mette a disposizione dei contribuenti con diversi dati già inseriti (spese sanitarie, universitarie, premi assicurativi, contributi previdenziali, bonifici per ristrutturazioni e riqualificazione energetica, ecc.).  
 
-**Principali funzionalità**
+**Come accedervi**  
+- È disponibile nell’area riservata del sito dell’Agenzia delle Entrate; per accedere occorre essere in possesso delle credenziali di accesso.  
+- Dal 30 aprile è possibile visualizzare e stampare il proprio 730; dal 20 maggio è possibile visualizzare, modificare, integrare e stampare la dichiarazione.  
 
-* **Caricamento automatico dei dati** – anagrafica, contatti, immobili, pagamenti precedenti e altre informazioni già presenti nei database dell’Agenzia vengono inserite nel modello senza intervento del contribuente.  
-* **Scelta del modello** – è possibile scegliere tra 730 ordinario, 730 semplificato o Redditi PF, a seconda della propria situazione (lavoratore dipendente, pensionato, imprenditore, ecc.).  
-* **Modifica e integrazione** – l’utente può accettare il modello così com’è, oppure modificarlo e completarlo tramite un percorso guidato disponibile dal 14 maggio al 30 settembre (per il 730) o dal 20 maggio (per i Redditi).  
-* **Calcolo automatico delle imposte** – per le successioni aperte dal 1 gennaio 2025 l’applicativo calcola in automatico l’imposta di successione e le somme dovute per le formalità ipocatastali (imposta ipotecaria, catastale, di bollo, tassa per i servizi ipotecari e catastali).  
-* **Attestazione di avvenuta presentazione** – contestualmente all’invio è possibile richiedere l’attestazione elettronica di presentazione, utile ad esempio per lo sblocco dei conti bancari.  
-* **Controlli e segnalazione errori** – il sistema verifica la correttezza dei dati inseriti e segnala eventuali errori o documenti non conformi, riducendo le discrepanze nelle fasi successive.  
-* **Ricevute telematiche** – al termine della compilazione è possibile visualizzare e stampare le ricevute elettroniche direttamente dall’applicativo web.  
+**Modalità di utilizzo**  
+- Il contribuente può accettare il 730 precompilato così com’è, senza dover esibire le ricevute che attestano gli oneri detraibili o deducibili comunicati da soggetti terzi.  
+- Se si decide di modificare o integrare i dati (ad esempio cambiando le spese o i sostituti di imposta), è necessario conservare e presentare i documenti che giustificano le modifiche apportate.  
+- È disponibile una modalità di compilazione semplificata e guidata, che consente di visualizzare, modificare e/o integrare la dichiarazione in modo più agevole, usando una terminologia di uso comune senza riferimenti a righi e colonne.  
 
-In sintesi, la dichiarazione precompilata semplifica l’adempimento fiscale fornendo una bozza già popolata, consentendo al contribuente di confermare o correggere le informazioni e di inviarla online, con calcolo automatico delle imposte e possibilità di ottenere attestazioni e ricevute elettroniche.
+**Scadenze e costi**  
+- Il servizio è gratuito.  
+- Il modello 730 precompilato deve essere inviato entro il 30 settembre, mentre il modello Redditi persone fisiche entro il 2 novembre.  
+- Dal 14 maggio al 30 settembre è possibile accettare o modificare il 730 precompilato e presentarlo via web.  
+
+**Annullamento**  
+- Le dichiarazioni 730 presentate direttamente via web possono essere annullate entro le ore 23.59 del 22 giugno 2026, senza conseguenze sui tempi di rimborso.  
+
+In sintesi, il contribuente accede all’area riservata, verifica i dati precompilati, li accetta così come sono (senza dover produrre le ricevute) oppure li modifica, conserva la documentazione delle modifiche, e invia la dichiarazione entro le scadenze indicate, il tutto gratuitamente.
