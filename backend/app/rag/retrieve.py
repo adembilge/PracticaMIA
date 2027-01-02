@@ -60,6 +60,23 @@ _OFFICIAL_TERMS = tuple(
             r"(\bmi sono trasferit[oa]\b)",
             r"\1 (cambio di residenza, dichiarazione anagrafica)",
         ),
+        # joining a relative who lives abroad is "family reunification" in the law
+        (
+            r"(\bbring (?:her|him|them|my (?:wife|husband|spouse|family|parents|children|son|daughter))"
+            r" to italy\b|\b(?:far venire|portare) (?:mia moglie|mio marito|la mia famiglia"
+            r"|i miei (?:figli|genitori))\b)",
+            r"\1 (ricongiungimento familiare)",
+        ),
+        (
+            r"(\bnon (?:è |e' |sono )?iscritt[oaie] (?:al )?(?:servizio sanitario nazionale|ssn)\b)",
+            r"\1 (assistenza sanitaria per gli stranieri non iscritti)",
+        ),
+        # money held abroad is declared in the "quadro RW" of the tax return
+        (
+            r"(\b(?:conto(?: corrente| in banca)? (?:all['’]estero|estero)"
+            r"|foreign bank account|bank account abroad)\b)",
+            r"\1 (quadro RW, attività finanziarie detenute all'estero)",
+        ),
         # the law never says "autocertificazione"; without its term only the ANPR help pages match
         (
             r"\b(autocertificazion[ei])\b",
