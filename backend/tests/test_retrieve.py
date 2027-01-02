@@ -202,6 +202,23 @@ def test_everyday_word_is_searched_by_the_official_term():
             "Come controllo i miei contributi?",
             "Come controllo i miei contributi (estratto conto contributivo)?",
         ),
+        (
+            "Posso far venire mia moglie?",
+            "Posso far venire mia moglie (ricongiungimento familiare)?",
+        ),
+        (
+            "How can I bring her to Italy?",
+            "How can I bring her to Italy (ricongiungimento familiare)?",
+        ),
+        (
+            "Quanto paga chi non è iscritto al SSN?",
+            "Quanto paga chi non è iscritto al SSN (assistenza sanitaria per gli stranieri non iscritti)?",
+        ),
+        (
+            "Do I declare a foreign bank account?",
+            "Do I declare a foreign bank account (quadro RW, attività finanziarie detenute all'estero)?",
+        ),
+        ("Come apro un conto corrente?", "Come apro un conto corrente?"),
         ("Entro quando verso i contributi?", "Entro quando verso i contributi?"),
         (
             "How do I apply for unemployment benefit?",
